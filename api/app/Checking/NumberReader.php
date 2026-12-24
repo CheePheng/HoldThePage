@@ -15,7 +15,7 @@ final class NumberReader
     private const array COUNTED = [
         'dryers' => 'dryers?|drying machines?|tumble dryers?',
         'bays' => '(?:car ?)?park(?:ing)? (?:bays?|spots?|spaces?|lots?)|bays?|cars',
-        'sizes' => '(?:washer |machine |load )?sizes',
+        'sizes' => '(?:washer |machine |load )?sizes|(?:types|kinds|sorts) of (?:washers|machines|washing machines)',
         'washers' => 'washers?|washing machines?|machines?',
     ];
 
@@ -153,8 +153,9 @@ final class NumberReader
             '(?<everyday>\b(?:7|seven)[\s-]days?(?: a week)?\b|\b365 days\b)',
             '(?<house>\b\d+[A-Za-z]?(?=,?\s+Jalan\b))',
             // "one" and "two" count only what comes right after them: "one black ear likes the washers" is about an ear.
+            // And nothing counts across a preposition: "four paws on the warm dryer".
             "(?<count>\\b(?:{$few})\\b(?=\\s+(?:(?:big|small|large|free|parking|washing|tumble|\\w+[\\s-]?kg)\\s+){0,2}(?:{$counted})\\b)"
-                ."|\\b(?!(?:{$few})\\b){$number}\\b(?=\\s+(?:[\\w-]+\\s+){0,4}?(?:{$counted})\\b))",
+                ."|\\b(?!(?:{$few})\\b){$number}\\b(?=\\s+(?:(?!(?:in|on|from|at|to|by|under|with|for|behind|near|beside|over)\\b)[\\w-]+\\s+){0,4}?(?:{$counted})\\b))",
             '(?<other>\b\d+(?:[.,]\d+)?\b)',
         ]).'~iu';
     }

@@ -25,7 +25,7 @@ final class Nearby implements Check
         'behind' => 'behind|at the back of',
         'in front' => 'in front of',
         'corner' => '(?:on|at) the corner (?:by|of|near|with|at)',
-        'near' => 'near|close to|by|past|(?:around|round) the corner from|(?:a|one|two|five)[\s-](?:\w+[\s-])?(?:minute|walk|steps?)(?: walk)? from|(?:steps|metres|minutes) (?:away )?from',
+        'near' => 'near|close to|(?:by|past)(?= (?:the|an?) )|(?:around|round) the corner from|(?:a|one|two|five)[\s-](?:\w+[\s-])?(?:minute|walk|steps?)(?: walk)? from|(?:steps|metres|minutes) (?:away )?from',
     ];
 
     /** What may be said for each side without being wrong. */
@@ -43,7 +43,7 @@ final class Nearby implements Check
         $sides = implode('|', self::SIDES);
         $side = $this->side($sheet->nearby);
 
-        foreach ($proof->find("/\\b(?:{$sides}) (?:(?:the|an?|our|your|this) )?(?:[\\w’'-]+ ){0,2}?(?:{$places})\\b/iu") as [$field, $text, $said, $at]) {
+        foreach ($proof->find("/\\b(?:{$sides}) (?:(?:the|an?|our|your|this) )?(?:(?!(?:and|or|to|then)\\b)[\\w’'-]+ ){0,2}?(?:{$places})\\b/iu") as [$field, $text, $said, $at]) {
             $place = preg_match("/(?:{$places})$/iu", $said, $match) === 1 ? $match[0] : $said;
             if (! $this->isKnown($place, "{$sheet->nearby} {$sheet->more}")
                 || $side !== null && $this->isKnown($place, $sheet->nearby) && ! in_array($this->side($said), self::FINE[$side] ?? [], true)) {

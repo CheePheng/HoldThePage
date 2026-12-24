@@ -12,13 +12,15 @@ final class OtherNumbers implements Check
 {
     public function look(Proof $proof): iterable
     {
-        preg_match_all('/\d+/', $proof->sheet->toText(), $known);
+        // "RM 5.50" makes 5, 50 and 5.50 known.
+        preg_match_all('/\d+(?:\.\d+)?/', $proof->sheet->toText(), $whole);
+        $known = [...$whole[0], ...preg_split('/\D+/', implode(' ', $whole[0])) ?: []];
 
         foreach ($proof->each(NumberKind::Percent) as [$field, $text, $number]) {
             yield Spotted::mistake($field, $text, $number->at, $number->text, "“{$number->text}” isn’t on the fact sheet.");
         }
         foreach ($proof->each(NumberKind::Other) as [$field, $text, $number]) {
-            if (! in_array($number->text, $known[0], true)) {
+            if (! in_array($number->text, $known, true)) {
                 yield Spotted::mistake($field, $text, $number->at, $number->text, "The number {$number->text} isn’t on the fact sheet.");
             }
         }

@@ -26,12 +26,25 @@ final class SentencesTest extends TestCase
         'There are more dryers than washers here.' => 'a comparison without numbers',
         'The dryers run for as long as you like for RM 1.' => 'no number at all',
         'We close late in the evening and open again at breakfast.' => 'no time of day',
+        'Your wash is done in half an hour.' => 'close enough to 32 minutes for a remark',
+        'You need coins for every machine.' => 'good advice, where cards work too',
+        'Payment is by coin.' => 'the same',
+        'One washer takes 25 kg.' => 'each of the four does',
     ];
 
     /** True, but held on purpose: what isn't on the fact sheet doesn't belong on the page. */
     private const array HELD_ANYWAY = [
         'If you start a wash by 11 pm, you are done before midnight.' => 'a time the client never gave',
         'Ribut takes the chair and you get the floor.' => 'a chair the client never mentioned',
+        'A 27 kg load, enough for a Persian rug, costs RM 15.50.' => 'a name that isn’t on the fact sheet',
+        'We never close on weekends.' => 'it reads as open all night',
+        'Buy your detergent before you come, there is none in the shop.' => 'nobody said whether there is any',
+        'Wait at the food court across the road and have a hot drink.' => 'what the food court has, the client never said',
+        'Get a hot drink at the food court across the road while you wait.' => 'the same',
+        'There are chairs in the food court across the road.' => 'the same',
+        'Our only member of staff is Sabun, and he doesn’t move.' => 'nobody said whether there is any staff',
+        'The staff consists of one cat, and Sabun is not going to help you.' => 'the same',
+        'Special delivery: Rambutan' => 'a headline that offers a delivery to anybody in a hurry',
     ];
 
     public function test_right_sentences_stay_and_wrong_ones_are_found(): void

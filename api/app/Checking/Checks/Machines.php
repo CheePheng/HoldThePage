@@ -14,12 +14,14 @@ use App\Writing\FactSheet;
 final class Machines implements Check
 {
     /** "four for 15 kg", "two of them take 25 kg", but not "RM 5 for 10 kg". */
-    private const string OF_ONE_SIZE = '/(?<!RM|RM |[\d.,])\b(?<count>\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b'
+    private const string OF_ONE_SIZE = '/(?<!RM|RM |[\d.,])(?<!of the |of our )\b(?<count>\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b'
         .'(?: (?:of (?:them|these|those|which|our \w+)|(?:big |small |large )?washers?|(?:washing )?machines?|units?|ones?))?'
         .' (?:(?:that|which|each) )?(?:for|of|takes?|taking|holds?|holding|with|fits?|handles?|are|is|at)(?: (?:up to|loads? of|a|each)){0,2} (?<kg>\d+)[\s-]?(?:kg|kilo)/i';
 
-    /** "Half an hour" is only vague for a wash of 32 minutes, and wrong for one of 38. */
+    /** "Half an hour" is only vague for a wash of 32 minutes, and wrong for one of 38, unless it says "a little more than half an hour". */
     private const int CLOSE_ENOUGH = 3;
+
+    private const int A_LITTLE = 10;
 
     public function look(Proof $proof): iterable
     {
@@ -37,13 +39,14 @@ final class Machines implements Check
             return;
         }
         foreach ($proof->each(NumberKind::Weight) as [$field, $text, $weight]) {
-            if (! in_array($weight->value, $sizes, true)) {
+            // "RM 3.50 for 1 kg" is the price of a kilo.
+            if ($weight->value !== 1 && ! in_array($weight->value, $sizes, true)) {
                 yield Spotted::mistake($field, $text, $weight->at, $weight->text,
                     "The page says {$weight->text}. The washers take ".$this->list($sizes).' kg.');
             }
         }
         // "The biggest washer takes 15 kg", when there is one for 25.
-        foreach ($proof->find('/\b(?:smallest|biggest|largest)\b[^.;:,\d]{0,40}?\K\d+[\s-]?(?:kg|kilos?)\b/i') as [$field, $text, $said, $at]) {
+        foreach ($proof->find('/(?<!second )(?<!second-)\b(?:smallest|biggest|largest)\b[^.;:,\d]{0,40}?\K\d+[\s-]?(?:kg|kilos?)\b/i') as [$field, $text, $said, $at]) {
             $before = substr($text, 0, $at);
             $smallest = strripos($before, 'smallest') > max(strripos($before, 'biggest'), strripos($before, 'largest'));
             $right = $smallest ? min($sizes) : max($sizes);
@@ -88,16 +91,26 @@ final class Machines implements Check
     {
         $sheet = $proof->sheet;
         foreach ($proof->each(NumberKind::Minutes) as [$field, $text, $time]) {
-            $sentence = Proof::sentence($text, $time->at)[0];
+            [$before, $after] = Proof::around($text, $time->at, strlen($time->text));
+            if (preg_match(Hours::PER_DAY, $after) === 1) {
+                continue;
+            }
+            // "How long does the dryer run for RM 1?" "32 minutes."
+            $sentence = preg_match('/\bdry|\bwash/i', $before.$after) === 1 ? $before.$after : "{$before}{$after} {$proof->otherHalf($field)}";
             $drying = preg_match('/\bdr(?:y|ie[ds])|\bRM ?1\b(?![.,]?\d)/i', $sentence) === 1;
             $washing = preg_match('/\bwash/i', $sentence) === 1;
             // The only time that would be right here, when the sentence is about one of the two.
             $asked = $drying === $washing ? null : ($drying ? $sheet->dryerMinutes : $sheet->washMinutes);
-            if (in_array($time->value, $asked === null ? [$sheet->washMinutes, $sheet->dryerMinutes] : [$asked], true)) {
+            // "Wash and dry in 32 minutes": how long both take together is on no fact sheet.
+            $both = preg_match('/\bwash(?:ing)? and dry(?:ing)? (?:(?:only )?takes?|in|within)\s*$/i', $before) === 1;
+            if (! $both && in_array($time->value, $asked === null ? [$sheet->washMinutes, $sheet->dryerMinutes] : [$asked], true)) {
+                continue;
+            }
+            if ($drying && $time->value === $sheet->washMinutes && $this->isBeforeDrying($before, $after)) {
                 continue;
             }
             $isExact = preg_match('/\d/', $time->text) === 1 || $asked !== null && stripos($time->text, 'hour') === false;
-            if ($isExact || $asked !== null && abs($time->value - $asked) > self::CLOSE_ENOUGH) {
+            if ($isExact || $asked !== null && ! $this->isAbout($asked, $time->value, $before)) {
                 yield Spotted::mistake($field, $text, $time->at, $time->text, $drying
                     ? "The page says {$time->text}. RM 1 dries for {$sheet->dryerMinutes} minutes, and a wash takes {$sheet->washMinutes}."
                     : "The page says {$time->text}. A wash takes {$sheet->washMinutes} minutes.", $asked === null ? null : "{$asked} minutes");
@@ -105,6 +118,28 @@ final class Machines implements Check
                 yield Spotted::remark($field, $text, $time->at, $time->text, "“{$time->text}” is a guess: the fact sheet gives no such time.");
             }
         }
+    }
+
+    /** "After 38 minutes you can move everything to a dryer", "wait 38 minutes, then dry it": the time of the wash, and not of the dryer. */
+    private function isBeforeDrying(string $before, string $after): bool
+    {
+        // "Ready for the dryer after 38 minutes."
+        return preg_match('/\b(?:ready|hang|move)\b[^.,;]*\bdr(?:y|yers?)\b[^.,;]* after $/i', $before) === 1 || preg_match('/\bdr(?:y|ie[ds])/i', $before) !== 1
+            && preg_match('/^[^.;]*\bin (?:a|the|one of)\b[^.;,]*\bdryer|\b(?:is|are|be|come out) (?:\w+ and )?dry\b/i', $after) !== 1
+            && (preg_match('/\b(?:after|wait|once|when|give (?:it|them))\b[^.,;]*$/i', $before) === 1
+                || preg_match('/^[^.;]*?\b(?:then|later|ready for|not)\b[^.;]*\bdr(?:y|ie)/i', $after) === 1);
+    }
+
+    /** "A little more than half an hour" is a fair word for 35 minutes, and a wrong one for 28. */
+    private function isAbout(int $right, int $said, string $before): bool
+    {
+        $off = $right - $said;
+
+        return match (true) {
+            preg_match('/\b(?:more than|longer than|over) $/i', $before) === 1 => $off > 0 && $off <= self::A_LITTLE,
+            preg_match('/\b(?:less than|under|almost|nearly) $/i', $before) === 1 => $off < 0 && $off >= -self::A_LITTLE,
+            default => abs($off) <= self::CLOSE_ENOUGH,
+        };
     }
 
     /** "Fill two washers at once" is about using them, "there are two washers" about how many the shop has. */
@@ -115,12 +150,16 @@ final class Machines implements Check
         $after = substr($sentence, $count->end() - $start);
 
         return match (true) {
-            preg_match('/^[^.;]*\b(?:side by side|at once|at the same time|together)\b/i', $after) === 1 => true,
+            preg_match('/^[^.;]*\b(?:side by side|at once|at the same time|together)\b|^[^.;,]* (?:is|are) enough\b/i', $after) === 1 => true,
             // "You can use three 15 kg washers for RM 9 a load."
             preg_match('/^[^,.;]*\bRM ?\d/i', $after) === 1 => false,
-            // Nobody says that there is one dryer when there are eight. "One dryer has a cat on it."
-            $count->value === 1 && strtolower($count->text) !== 'single' => preg_match('/\b(?:only|just)\b[^,;]{0,12}$/i', $before) !== 1,
-            default => preg_match('/\b(?:there (?:are|is)|have|has|with|our|offers?|find|choose|choice|of|total|all|equipped)\b[^,;]{0,40}$|\bthe\s*$|^\s*$/i', $before) !== 1,
+            // "One dryer has a cat on it" counts nothing, and neither does "there is one dryer with a cat on it". "The shop has one dryer" does.
+            $count->value === 1 && strtolower($count->text) !== 'single' => preg_match('/\b(?:only|just)\b[^,;]{0,12}$/i', $before) !== 1
+                && (preg_match('/\b(?:there is|(?:shop|laundry|we|it) ha(?:s|ve))\s*$/i', $before) !== 1 || preg_match('/\b(?:with|that|where|which|nobody|cat)\b/i', $after) === 1),
+            // "If you have two washers running", "with two washers you can keep the colours apart"
+            $count->value <= 3 && (preg_match('/\b(?:if|when|once) you (?:have|use|need|fill|take)\b[^,;]{0,20}$/i', $before) === 1
+                || preg_match('/^with\s*$/i', $before) === 1 && preg_match('/^[^.;]*?\byou\b/i', $after) === 1) => true,
+            default => preg_match('/\b(?:there (?:are|is)|have|has|with|our|offers?|find|choose|choice|of|total|all|equipped)\b[^,;]{0,40}$|\bthe\s*$|^(?:an? )?$/i', $before) !== 1,
         };
     }
 
@@ -144,6 +183,10 @@ final class Machines implements Check
                     $one = $sheet->washers[NumberReader::first($size[1])]['howMany'] ?? null;
 
                     return $one === null ? [] : [$one];
+                }
+                // "Three different washers: 12 kg, 18 kg and 27 kg."
+                if (preg_match('/^\s+different\b/i', $after) === 1) {
+                    return [count($sheet->washers)];
                 }
 
                 // "For drying, we have 7 machines": the machines are the dryers. But not in "9 machines, 11 dryers".

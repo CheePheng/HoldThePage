@@ -16,7 +16,7 @@ final class Proof
     private const string NEXT_THOUGHT = 'but|because|so|although|though|while|if|when|then|where|we|you|they|it|he|she|there|which|that|just|leave|bring';
 
     /** A "no" in front of these takes nothing away: "no charge for parking", "not only coins", "don’t forget our ironing". */
-    private const string NO_HARM = 'only|just|charge|costs?|fees?|extra|need|doubt|problem|matter|longer|reason|forget|worry|miss|hesitate';
+    private const string NO_HARM = 'only|just|time|like|(?:get|be) bored|charge|costs?|fees?|extra|need|doubt|problem|matter|longer|reason|forget|worry|miss|hesitate';
 
     /** @var array<string, list<Number>>|null */
     private ?array $numbers = null;
@@ -79,12 +79,27 @@ final class Proof
         return array_values(array_unique(array_filter(array_map(fn (string $word) => mb_substr($word, 0, 4), $own), fn (string $stem) => str_contains($text, $stem))));
     }
 
+    /** The answer to the question in this field, or the question to the answer. Empty for every other field. */
+    public function otherHalf(string $field): string
+    {
+        return preg_match('/^questions\.(\d+)\.(question|answer)$/', $field, $match) === 1
+            ? $this->copy->questions[(int) $match[1]][$match[2] === 'question' ? 'answer' : 'question'] : '';
+    }
+
+    /** A question claims nothing by itself: "Are you open 24 hours?" is fine, as long as the answer isn't "Yes". */
+    public function isOnlyAsked(string $field): bool
+    {
+        return str_ends_with($field, '.question')
+            && preg_match('/^(?:is|are|am|do|does|can|could|will|may|should|must|what if)\b/i', $this->copy->fields()[$field]) === 1
+            && preg_match('/^(?:yes(?!, but)|of course|sure|certainly)\b/i', $this->otherHalf($field)) !== 1;
+    }
+
     /** Whether the sentence is the manager's own story: a cat that lies down on ironed shirts is no ironing service. */
     public function retells(string $text, int $at): bool
     {
         [$sentence] = self::sentence($text, $at);
 
-        return preg_match('/\b(?:s?he|him|hers?|his|'.preg_quote($this->sheet->catName, '/').')\b/iu', $sentence) === 1 && count($this->ownWords($sentence)) >= 2;
+        return preg_match('/\b(?:s?he|him|hers?|his|cat|'.preg_quote($this->sheet->catName, '/').')\b/iu', $sentence) === 1 && count($this->ownWords($sentence)) >= 2;
     }
 
     /**
@@ -108,20 +123,33 @@ final class Proof
     }
 
     /**
-     * Whether a "no" takes this away: "there is no Wi-Fi", "no parking, Wi-Fi or ironing", "cards aren’t accepted", "Wi-Fi? No".
-     * But not in "no charge for Wi-Fi", or in "if you have no coins you can use a card".
+     * The rest of the sentence on both sides of a phrase.
+     *
+     * @return array{string, string}
+     */
+    public static function around(string $text, int $at, int $length): array
+    {
+        [$sentence, $start] = self::sentence($text, $at);
+
+        return [substr($sentence, 0, $at - $start), substr($sentence, $at - $start + $length)];
+    }
+
+    /**
+     * Whether a "no" takes this away: "there is no Wi-Fi", "no parking, Wi-Fi or ironing", "cards aren’t accepted", "Wi-Fi? None",
+     * "what we don’t have: Wi-Fi and parking". But not in "no charge for Wi-Fi", or in "if you have no coins you can use a card".
      */
     public static function isDenied(string $text, int $at, int $length = 0): bool
     {
         [$sentence, $start] = self::sentence($text, $at);
-        $after = substr($sentence, $at - $start + $length);
-        if (preg_match('/^[^,;:.?]{0,40}(?:\b(?:not(?! (?:an? )?(?:problem|issue|only))|unavailable)\b|n[’\']t\b|\black\b)|^\s*[:–-]\s*(?:none|no)\b/iu', $after) === 1
-            || preg_match('/^\?\s+(?:no|none|not|sorry)\b/i', substr($text, $at + $length)) === 1) {
+        [$before, $after] = self::around($text, $at, $length);
+        if (preg_match('/^[^,;:.?]{0,40}(?:(?:\bnot|n[’\']t)\b(?! (?:an? )?(?:problem|issue|only))|\b(?:unavailable|no use|lack)\b)|^\s*[:–-]\s*(?:none|no)\b/iu', $after) === 1
+            || preg_match('/^\?\s+(?:no|none|not|sorry|there (?:is|are) (?:no|none))\b/i', substr($text, $at + $length)) === 1
+            || preg_match('/\b(?:what \w+ (?:don|won|doesn)[’\']t (?:have|find|offer|get)|missing)\b[^.;:]*:[^.;:]*$/iu', $before) === 1) {
             return true;
         }
 
         $word = '(?!(?:'.self::NEXT_THOUGHT.')\b)[\w’\'&-]+';
-        preg_match_all('/(?:\b(?:no|not|nor|without|never|neither|cannot)\b|n[’\']t\b)(?! (?:'.self::NO_HARM.')\b)'
+        preg_match_all('/(?:(?<!why )\b(?:no|not|nor|without|never|neither|cannot)\b|n[’\']t\b)(?! (?:'.self::NO_HARM.')\b)'
             ."(?: {$word}){0,8}(?:(?:, {$word}(?: {$word})?)*,? (?:or|nor|and)(?: {$word}){1,3})?/iu", $sentence, $denials, PREG_OFFSET_CAPTURE);
 
         return array_any($denials[0], fn (array $denial) => $denial[1] < $at - $start && $at - $start < $denial[1] + strlen($denial[0]));

@@ -109,9 +109,12 @@ final class Prices implements Check
             }
         }
         // "The biggest washer", "a large load", unless the size stands beside it.
-        if ($things === [] && $sheet->washers !== [] && preg_match('/\b(?:(smallest)|biggest|largest|(small)(?= load)|(?:big|large)(?= load)) (?:washer|machine|load|size)\b/i', $text, $match, PREG_OFFSET_CAPTURE) === 1) {
-            $kg = ($match[1][0] ?? '') !== '' || ($match[2][0] ?? '') !== '' ? min(array_keys($sheet->washers)) : max(array_keys($sheet->washers));
-            $things[$match[0][1]] = ["{$kg} kg", $sheet->washers[$kg]['sen'], 'a load'];
+        if ($things === [] && $sheet->washers !== [] && preg_match('/\b(?:smallest|biggest|largest|(?:small|big|large)(?= load)) (?:washer|machine|load|size)\b/i', $text) === 1) {
+            preg_match_all('/\b(?:(smallest|small(?= load))|biggest|largest|(?:big|large)(?= load))\b/i', $text, $found, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+            foreach ($found as $match) {
+                $kg = ($match[1][0] ?? '') !== '' ? min(array_keys($sheet->washers)) : max(array_keys($sheet->washers));
+                $things[$match[0][1]] = ["{$kg} kg", $sheet->washers[$kg]['sen'], 'a load'];
+            }
         }
         foreach (self::SERVICES as $slug => $pattern) {
             if (preg_match(isset($sheet->services[$slug]) ? $pattern : Offers::SERVICES[$slug], $text, $match, PREG_OFFSET_CAPTURE) === 1) {
