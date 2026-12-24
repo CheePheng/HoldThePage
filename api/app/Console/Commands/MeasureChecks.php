@@ -27,7 +27,7 @@ final class MeasureChecks extends Command
     {
         /** @var array<string, array{answer: array<string, mixed>|string}> $recorded */
         $recorded = json_decode((string) file_get_contents($this->argument('file')), true, flags: JSON_THROW_ON_ERROR);
-        // Some of the AI's "mistakes" aren't any. A person read them all and wrote down which, and why.
+        // Some of the AI's "mistakes" aren't any. All of them were read, and this file says which, and why.
         $noMistakes = json_decode((string) @file_get_contents(dirname($this->argument('file')).'/no-mistakes.json'), true) ?? [];
         $version = (int) Prompt::query()->max('version');
 

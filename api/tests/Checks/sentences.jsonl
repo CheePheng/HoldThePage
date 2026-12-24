@@ -1580,3 +1580,7 @@
 {"kind":"second-look","wrong":true,"shop":"labis","field":"sections.0.body","text":"Every day from 7 am until 11 pm the machines are yours."}
 {"kind":"second-look","wrong":true,"shop":"labis","field":"sections.0.body","text":"Late shift? We are there until 11 pm."}
 {"kind":"second-look","wrong":true,"shop":"labis","field":"sections.0.body","text":"Late shift? We are open until 11 pm."}
+{"kind":"paying","wrong":false,"shop":"skudai","field":"sections.0.body","text":"We only take coins, cards and e-wallets."}
+{"kind":"paying","wrong":false,"shop":"skudai","field":"questions.0.answer","question":"How can I pay?","text":"We only accept coins, a card or an e-wallet."}
+{"kind":"paying","wrong":true,"shop":"skudai","field":"sections.0.body","text":"We only take coins, cards and e-wallets don’t work here."}
+{"kind":"paying","wrong":true,"shop":"skudai","field":"sections.0.body","text":"We only take coins, not cards and e-wallets."}

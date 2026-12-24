@@ -96,8 +96,9 @@ final class Denied implements Check
                 $fine = $proof->isOnlyAsked($field) || ! str_ends_with($field, '.question') && $this->isCondition($before, $after)
                     // "Not only coins", "you need no coins: cards work too".
                     || preg_match('/\bnot $/i', $before) === 1 || $more !== [] && preg_match('/\bneed $/i', $before) === 1
-                    // "Coins and e-wallets only", "we only take cards and coins".
-                    || preg_match('/\bcoins?(?:,[^.;]*)?,? (?:and|or)(?: an?| your)? $/i', $before) === 1 || preg_match('/^,?(?: [\w-]+,?)? (?:and|or) coins?\b/i', $after) === 1;
+                    // "Coins and e-wallets only", "we only take cards and coins", "we only take coins, cards and e-wallets".
+                    || preg_match('/\bcoins?(?:,[^.;]*)?,? (?:and|or)(?: an?| your)? $/i', $before) === 1
+                    || preg_match('/^(?:,?(?: an?| your)? [\w-]+)?,? (?:and|or)(?: an?| your)? (?:coins?|cards?|e-?wallets?)\b(?! (?:do|are|won|can))/i', $after) === 1;
                 if (! $fine) {
                     yield Spotted::mistake($field, $text, $at, $said, "The page says “{$said}”. {$but}");
                 }
