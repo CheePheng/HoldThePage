@@ -11,5 +11,6 @@ dist/
 api/storage/logs/*.log
 api/bootstrap/cache/*.php
 desk/public/engine/
+desk/public/licences.txt
 .phpunit.result.cache
 .phpunit.cache/

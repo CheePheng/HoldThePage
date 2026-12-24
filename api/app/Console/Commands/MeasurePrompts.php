@@ -61,7 +61,7 @@ final class MeasurePrompts extends Command
     /**
      * @param  Collection<int, Page>  $pages
      * @param  array<string, array{answer: mixed, ms: int, tokensIn: int, tokensOut: int, model: string, at: string}>  $recorded
-     * @return array{version: int, label: string, drafts: int, passed: int, withMistakes: int, averageScore: int, averageSeconds: float, averageTokens: int, mistakes: array<string, int>, alike: array{median: int, highest: int}}
+     * @return array{version: int, label: string, body: string, drafts: int, passed: int, withMistakes: int, averageScore: int, averageSeconds: float, averageTokens: int, mistakes: array<string, int>, alike: array{median: int, highest: int}, pages: list<array{shop: string, score: int, good: bool}>}
      */
     private function measure(Prompt $prompt, Collection $pages, array $recorded, Checker $checker, Lookalikes $lookalikes): array
     {
@@ -69,7 +69,7 @@ final class MeasurePrompts extends Command
         $this->laravel->make('db')->table('fingerprints')->delete();
         $this->laravel->make('db')->table('drafts')->delete();
 
-        $scores = $seconds = $tokens = $shingles = [];
+        $scores = $seconds = $tokens = $shingles = $each = [];
         $passed = $withMistakes = 0;
         $mistakes = [];
         foreach ($pages as $page) {
@@ -89,6 +89,7 @@ final class MeasurePrompts extends Command
             }
             $scores[] = $verdict->score ?? 0;
             $passed += $verdict?->passes() ? 1 : 0;
+            $each[] = ['shop' => $page->shop->slug, 'score' => $verdict->score ?? 0, 'good' => $verdict?->passes() ?? false];
             $withMistakes += $verdict === null || $verdict->mistakes() !== [] ? 1 : 0;
             foreach ($verdict?->mistakes() ?? [] as $mistake) {
                 $mistakes[$mistake->check] = ($mistakes[$mistake->check] ?? 0) + 1;
@@ -103,9 +104,9 @@ final class MeasurePrompts extends Command
         $average = fn (array $numbers): float => $numbers === [] ? 0.0 : array_sum($numbers) / count($numbers);
 
         return [
-            'version' => $prompt->version, 'label' => $prompt->label, 'drafts' => $drafts, 'passed' => $passed, 'withMistakes' => $withMistakes,
+            'version' => $prompt->version, 'label' => $prompt->label, 'body' => $prompt->body, 'drafts' => $drafts, 'passed' => $passed, 'withMistakes' => $withMistakes,
             'averageScore' => (int) round($average($scores)), 'averageSeconds' => round($average($seconds), 1),
-            'averageTokens' => (int) round($average($tokens)), 'mistakes' => $mistakes, 'alike' => self::alike($shingles),
+            'averageTokens' => (int) round($average($tokens)), 'mistakes' => $mistakes, 'alike' => self::alike($shingles), 'pages' => $each,
         ];
     }
 

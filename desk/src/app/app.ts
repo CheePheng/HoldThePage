@@ -153,7 +153,13 @@ import { Session } from './core/session';
     }
     @media (max-width: 700px) {
       header {
+        justify-content: space-between;
+        gap: 4px 8px;
         padding: 8px 16px;
+      }
+      .name {
+        gap: 8px;
+        font-size: 17px;
       }
       nav {
         gap: 18px;

@@ -41,5 +41,6 @@ export class EngineBackend implements HttpBackend {
 
 export const signRequests: HttpInterceptorFn = (request, next) => {
   const token = inject(Session).person()?.token;
-  return next(token === undefined ? request : request.clone({ setHeaders: { authorization: `Bearer ${token}` } }));
+  // A request that says itself who is asking keeps its own token.
+  return next(token === undefined || request.headers.has('authorization') ? request : request.clone({ setHeaders: { authorization: `Bearer ${token}` } }));
 };

@@ -4,7 +4,6 @@ use App\Http\Controllers\DecisionController;
 use App\Http\Controllers\DeskController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PhotoController;
-use App\Http\Controllers\PromptController;
 use App\Http\Controllers\SessionController;
 use Illuminate\Support\Facades\Route;
 
@@ -18,7 +17,6 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('desk', [DeskController::class, 'show']);
     Route::post('desk/start', [DeskController::class, 'start']);
-    Route::get('prompts', PromptController::class);
 
     Route::get('pages', [PageController::class, 'index']);
     Route::get('pages/{page}', [PageController::class, 'show'])->whereNumber('page');

@@ -44,6 +44,8 @@ export class Engine {
   private last = 0;
   private readonly open = new Map<number, { resolve: (value: never) => void; reject: (error: Error) => void }>();
   private readonly listeners = new Set<(news: News) => void>();
+  /** Laravel prints a line in pieces: what each worker has said of its next one so far. */
+  private readonly unfinished = new Map<number, string>();
 
   async start(): Promise<boolean> {
     try {
@@ -65,6 +67,7 @@ export class Engine {
     this.open.clear();
     this.workers.set([]);
     this.output.set([]);
+    this.unfinished.clear();
     this.requests.set([]);
     this.facts.set(null);
     this.step.set('php');
@@ -118,11 +121,18 @@ export class Engine {
           all.map((one) => (one.number === news.outside.worker && one.state !== 'dead' ? { ...one, asks: news.outside.state === 'sent' ? news.outside : null } : one)));
         break;
       case 'output':
-        this.output.update((lines) => [...lines, ...news.text.split('\n').filter((line) => line.trim() !== '').map((line) => `worker ${news.worker} ${line.trimEnd()}`)].slice(-60));
+        this.print(news.worker, news.text);
         break;
       default:
     }
     if (news.type !== 'output') this.pulse.update((count) => count + 1);
+  }
+
+  private print(worker: number, text: string): void {
+    const lines = ((this.unfinished.get(worker) ?? '') + text).split('\n');
+    this.unfinished.set(worker, lines.pop() ?? '');
+    const whole = lines.filter((line) => line.trim() !== '').map((line) => `worker ${worker} ${line.trimEnd()}`);
+    if (whole.length > 0) this.output.update((all) => [...all, ...whole].slice(-60));
   }
 
   private fail(why: string): void {

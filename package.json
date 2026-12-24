@@ -4,7 +4,7 @@
   "type": "module",
   "license": "MIT",
   "scripts": {
-    "pack": "node scripts/pack.mjs",
+    "pack": "node scripts/pack.mjs && node scripts/licences.mjs",
     "engine": "vite build engine",
     "build": "npm run pack && npm run engine && npm run build --prefix desk",
     "check": "node scripts/check.mjs",

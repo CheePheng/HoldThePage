@@ -71,11 +71,11 @@ $ask = function (Closure $question): array {
     $caught = DB::getQueryLog()[0];
     DB::disableQueryLog();
 
-    DB::statement('flush status');
-    DB::select($caught['query'], $caught['bindings']);
-    $rows = 0;
-    foreach (DB::select("show session status like 'Handler_read%'") as $line) {
-        $rows += (int) $line->Value;
+    $rows = PHP_INT_MAX;
+    for ($i = 0; $i < 3; $i++) { // the first time, MySQL also reads about the table itself
+        DB::statement('flush status');
+        DB::select($caught['query'], $caught['bindings']);
+        $rows = min($rows, array_sum(array_map(fn (object $line) => (int) $line->Value, DB::select("show session status like 'Handler_read%'"))));
     }
     $times = [];
     for ($i = 0; $i < 7; $i++) {

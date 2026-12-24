@@ -173,6 +173,36 @@ const checks = {
     }
   },
 
+  /** The two screens about the demo itself: the measured numbers, and questions to the server in the tab. */
+  async "results and how"({ page, expect, begin }) {
+    await page.goto(`${site.url}/#/results`);
+    const strips = page.locator(".strip");
+    const marks = await strips.evaluateAll((all) => all.map((one) => [one.children.length, one.querySelectorAll(".good").length]));
+    expect(marks.length >= 3 && marks.every(([all]) => all === 48), `48 marks for every version: ${JSON.stringify(marks)}`);
+    expect(marks[0][1] < 5 && marks.at(-1)[1] > 45, `the last instructions are better than the first: ${JSON.stringify(marks)}`);
+    await page.getByText("The newest result says so").waitFor();
+    await page.screenshot({ path: picture("results"), fullPage: true });
+
+    await page.goto(`${site.url}/#/`);
+    await begin();
+    await page.goto(`${site.url}/#/how`);
+    for (const [question, status, answer] of [
+      ["All 48 pages", 200, /"counts"/], ["One page with everything about it", 200, /"facts"/], ["Let a page through as a writer", 403, /unauthorized/],
+      ["The same without signing in", 401, /Unauthenticated/], ["Work on an old copy", 409, /This page/],
+    ]) {
+      await page.getByRole("button", { name: question }).click();
+      await page.locator("app-ask .numbers").waitFor();
+      expect((await page.locator("app-ask .numbers b").innerText()) === String(status), `${question}: ${status}`);
+      expect(answer.test(await page.locator("app-ask pre").innerText()), `${question}: the answer fits`);
+    }
+    await page.getByRole("button", { name: "One page with everything about it" }).click();
+    await page.locator("app-ask summary").click();
+    expect(/select \* from "drafts"/.test(await page.locator("app-ask ol").innerText()), "it shows the SQL");
+    await page.waitForFunction(() => /worker \d .*WriteDraft .*DONE/.test(document.querySelector("app-how pre:not(app-ask pre)")?.textContent ?? ""), null, { timeout: 20_000 });
+    await page.screenshot({ path: picture("how"), fullPage: true });
+    expect((await page.request.get(`${site.url}/licences.txt`)).ok(), "the licences are there");
+  },
+
   /** An older browser, without the feature that lets WebAssembly wait by itself. */
   async "older browser"({ page, expect, begin }) {
     const loaded = [];
@@ -197,6 +227,12 @@ async function run(name) {
   const browser = await chromium.launch({ channel, headless: true });
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
   await page.addInitScript(eavesdrop);
+  // What the watcher found this morning comes from GitHub. Here it is a made-up answer, newer than the built-in one.
+  await page.route("https://raw.githubusercontent.com/**", (route) => {
+    const watched = JSON.parse(readFileSync(new URL("../desk/src/proof/watch.json", import.meta.url), "utf8"));
+    const [first, ...others] = watched.sites;
+    return route.fulfill({ json: { ...watched, at: "2099-01-01T00:00:00Z", sites: [{ ...first, state: "broken", says: ["The newest result says so"] }, ...others] }, headers: { "access-control-allow-origin": "*" } });
+  });
   const wrong = [];
   page.on("console", (message) => ["error", "warning"].includes(message.type()) && wrong.push(message.text().slice(0, 300)));
   page.on("pageerror", (error) => wrong.push(String(error).slice(0, 300)));

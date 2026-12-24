@@ -50,6 +50,18 @@ final class ApiTest extends DeskTestCase
         $one->assertJsonPath('pages.0.status', 'written');
     }
 
+    public function test_only_the_browser_shows_its_sql(): void
+    {
+        $token = $this->signIn('writer');
+        $this->as($token)->getJson('/api/desk', ['X-Explain' => '1'])->assertOk()->assertHeaderMissing('X-Sql');
+
+        config(['desk.transport' => 'browser']);
+        $answer = $this->as($token)->getJson('/api/desk', ['X-Explain' => '1'])->assertOk();
+        $queries = json_decode((string) base64_decode((string) $answer->headers->get('X-Sql'), true), true, 512, JSON_THROW_ON_ERROR);
+        $this->assertCount((int) $answer->headers->get('X-Queries'), $queries);
+        $this->as($token)->getJson('/api/desk')->assertHeaderMissing('X-Sql');
+    }
+
     public function test_a_page_shows_its_facts_its_drafts_and_what_was_wrong(): void
     {
         $page = $this->heldPage();
@@ -133,7 +145,6 @@ final class ApiTest extends DeskTestCase
         $this->work(jobs: 1);
 
         $this->assertStringContainsString('ranks well on Google', (string) data_get($this->world->asked, '0.messages.0.content'));
-        $this->as($token)->getJson('/api/prompts')->assertOk()->assertJsonCount(4)->assertJsonPath('3.label', 'Every shop its own story');
     }
 
     public function test_one_click_puts_the_right_prices_in(): void

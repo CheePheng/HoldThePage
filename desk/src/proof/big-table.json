@@ -1,0 +1,58 @@
+{
+    "database": "MySQL 8.4.11",
+    "pages": 200000,
+    "events": 1200000,
+    "list": {
+        "without": {
+            "sql": "select * from `pages` where `status` = ? order by `status_at` desc, `id` desc limit 51",
+            "rowsRead": 200003,
+            "ms": 108,
+            "plan": "-> Limit: 51 row(s)  (cost=2256 rows=51) (actual time=110..110 rows=51 loops=1)\n    -> Sort: pages.status_at DESC, pages.id DESC, limit input to 51 row(s) per chunk  (cost=2256 rows=199104) (actual time=110..110 rows=51 loops=1)\n        -> Filter: (pages.`status` = 'live')  (cost=2256 rows=199104) (actual time=0.0471..80.9 rows=188000 loops=1)\n            -> Table scan on pages  (cost=2256 rows=199104) (actual time=0.0461..65.5 rows=200000 loops=1)\n"
+        },
+        "with": {
+            "sql": "select * from `pages` where `status` = ? order by `status_at` desc, `id` desc limit 51",
+            "rowsRead": 51,
+            "ms": 0.18,
+            "plan": "-> Limit: 51 row(s)  (cost=10749 rows=51) (actual time=0.193..0.205 rows=51 loops=1)\n    -> Index lookup on pages using pages_status_status_at_id_index (status='live') (reverse)  (cost=10749 rows=99552) (actual time=0.193..0.202 rows=51 loops=1)\n"
+        }
+    },
+    "deep": {
+        "screen": 3600,
+        "offset": {
+            "sql": "select * from `pages` where `status` = ? order by `status_at` desc, `id` desc limit 51 offset 180000",
+            "rowsRead": 180051,
+            "ms": 357,
+            "plan": "-> Limit/Offset: 51/180000 row(s)  (cost=10749 rows=0) (actual time=361..361 rows=51 loops=1)\n    -> Index lookup on pages using pages_status_status_at_id_index (status='live') (reverse)  (cost=10749 rows=99552) (actual time=0.206..357 rows=180051 loops=1)\n"
+        },
+        "cursor": {
+            "sql": "select * from `pages` where `status` = ? and (`status_at` < ? or (`status_at` = ? and (`id` < ?))) order by `status_at` desc, `id` desc limit 51",
+            "rowsRead": 52,
+            "ms": 0.21,
+            "plan": "-> Limit: 51 row(s)  (cost=6994 rows=51) (actual time=0.142..0.148 rows=51 loops=1)\n    -> Index range scan on pages using pages_status_status_at_id_index over (status = 'live' AND status_at < '2026-01-01 02:21:51.000') OR (status = 'live' AND status_at = '2026-01-01 02:21:51.000' AND id < 65969) (reverse), with index condition: ((pages.`status` = 'live') and ((pages.status_at < TIMESTAMP'2026-01-01 02:21:51') or ((pages.status_at = TIMESTAMP'2026-01-01 02:21:51') and (pages.id < 65969))))  (cost=6994 rows=15541) (actual time=0.141..0.146 rows=51 loops=1)\n"
+        }
+    },
+    "poll": {
+        "sql": "select * from `pages` where `id` in (select `page_id` from `page_events` where `id` > ?) order by `id` asc",
+        "rowsRead": 62,
+        "ms": 0.08,
+        "plan": "-> Sort: pages.id  (actual time=0.0722..0.074 rows=20 loops=1)\n    -> Stream results  (cost=11.3 rows=20) (actual time=0.0275..0.0621 rows=20 loops=1)\n        -> Nested loop inner join  (cost=11.3 rows=20) (actual time=0.0233..0.0467 rows=20 loops=1)\n            -> Table scan on <subquery2>  (cost=6.41..9.02 rows=20) (actual time=0.0163..0.018 rows=20 loops=1)\n                -> Materialize with deduplication  (cost=6.27..6.27 rows=20) (actual time=0.0157..0.0157 rows=20 loops=1)\n                    -> Filter: (page_events.id > 1510680)  (cost=4.27 rows=20) (actual time=0.0072..0.0119 rows=20 loops=1)\n                        -> Index range scan on page_events using PRIMARY over (1510680 < id)  (cost=4.27 rows=20) (actual time=0.0069..0.0102 rows=20 loops=1)\n            -> Single-row index lookup on pages using PRIMARY (id=`<subquery2>`.page_id)  (cost=0.35 rows=1) (actual time=0.00127..0.00129 rows=1 loops=20)\n"
+    },
+    "counts": {
+        "sql": "select status, count(*) as pages from `pages` group by `status`",
+        "rowsRead": 200002,
+        "ms": 37.9,
+        "plan": "-> Group aggregate: count(0)  (cost=40086 rows=5) (actual time=0.564..41.5 rows=6 loops=1)\n    -> Covering index scan on pages using pages_status_status_at_id_index  (cost=20175 rows=199104) (actual time=0.131..29.1 rows=200000 loops=1)\n"
+    },
+    "index": {
+        "online": {
+            "writes": 78,
+            "longestWaitMs": 73.7,
+            "tookMs": 468
+        },
+        "copying": {
+            "writes": 55,
+            "longestWaitMs": 1934.8,
+            "tookMs": 1949
+        }
+    }
+}

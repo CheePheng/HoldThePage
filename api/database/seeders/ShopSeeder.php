@@ -126,7 +126,9 @@ class ShopSeeder extends Seeder
             $name = 'Wet Cat '.($round === 0 ? $town : 'Taman '.self::THINGS[($i * 7 + $round) % 24].($round > 1 ? " {$round}" : ''));
             [$opens, $closes] = $pick(self::HOURS);
 
+            // The same numbers in every database: the dashboard's addresses and the tests use them.
             $shop = Shop::query()->create([
+                'id' => $i + 1,
                 'client_id' => $client->id,
                 'slug' => Str::slug(Str::after($name, 'Wet Cat ').($round > 0 ? " {$town}" : '')).($round > 1 ? "-{$i}" : ''),
                 'name' => $name,
@@ -163,6 +165,7 @@ class ShopSeeder extends Seeder
             $shop->services()->attach($i % 5 === 4 ? [] : $offered);
 
             Page::query()->create([
+                'id' => $i + 1,
                 'shop_id' => $shop->id,
                 'prompt_id' => $prompt->id,
                 'status' => PageStatus::New,

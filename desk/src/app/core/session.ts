@@ -22,11 +22,16 @@ export class Session {
   }
 
   async signIn(role: Person['role']): Promise<void> {
+    this.person.set(await this.meet(role));
+  }
+
+  /** Signs somebody in on the server, without making them the person at the screen. */
+  async meet(role: Person['role']): Promise<Person> {
     let person = this.known.get(role);
     if (person === undefined) {
       person = await firstValueFrom(this.injector.get(HttpClient).post<Person>('/api/login', LOGINS[role]));
       this.known.set(role, person);
     }
-    this.person.set(person);
+    return person;
   }
 }

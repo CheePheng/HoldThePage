@@ -1,4 +1,455 @@
-import { Component } from '@angular/core';
+import { DatePipe, DecimalPipe } from '@angular/common';
+import { Component, signal } from '@angular/core';
+import table from '../../proof/big-table.json';
+import checks from '../../proof/checks.json';
+import careless from '../../proof/kill-careless.json';
+import kill from '../../proof/kill-tickets.json';
+import prompts from '../../proof/prompts.json';
+import run from '../../proof/run.json';
+import watched from '../../proof/watch.json';
 
-@Component({ selector: 'app-results', template: '<p>Soon</p>' })
-export class Results {}
+/** What each version of the instructions was about, in one sentence. */
+const WHATS_NEW = [
+  'What most people would type: write a friendly page that ranks well on Google.',
+  'Only facts from the fact sheet, nothing invented, and a list of praise it may not use.',
+  'Written the way a neighbour would tell you about the place.',
+  'Every shop’s manager answered one more question, and the page opens with that.',
+];
+const STATES: Record<string, string> = { fine: 'Fine', look: 'Look at it', broken: 'Broken' };
+/** The result of this morning. The one that was built in may be older. */
+const NEWEST = 'https://raw.githubusercontent.com/CheePHeng/HoldThePage/proof/watch.json';
+
+/** Everything that was measured, for people who don't want to take somebody's word for it. */
+@Component({
+  selector: 'app-results',
+  imports: [DatePipe, DecimalPipe],
+  template: `
+    <header>
+      <h1>Test results</h1>
+      <p>
+        Everything here was measured, nothing is an estimate. These numbers are from {{ run.at | date: 'd MMMM y' }} and come from {{ run.where }}.
+        @if (run.url) {
+          <a [href]="run.url" target="_blank" rel="noopener">See that run</a>
+        }
+      </p>
+    </header>
+
+    <section id="instructions">
+      <div>
+        <h2>Better instructions took the AI from {{ first.passed }} good page to {{ best.passed }}</h2>
+        <p>
+          The same AI wrote the first draft for every shop, once with each version of the instructions. Each mark is one page. A green one could go
+          online as it was. A red one had a mistake, or was full of praise that nobody can prove.
+        </p>
+        <p>
+          Version 2 fixed the mistakes, but its pages sounded alike: half of them shared {{ second.alike.median }}% of their wording or more with another shop’s
+          page. So the later versions are about that.
+        </p>
+      </div>
+      <ol class="versions">
+        @for (one of versions; track one.version) {
+          <li>
+            <h3>{{ one.version }}. {{ one.label }}</h3>
+            <p class="soft">{{ whatsNew[one.version - 1] }}</p>
+            <div class="strip" role="img" [attr.aria-label]="one.passed + ' of ' + one.drafts + ' first drafts were good'">
+              @for (page of one.pages; track page.shop) {
+                <i [class.good]="page.good" [title]="page.shop + ': ' + page.score + ' of 100 points'"></i>
+              }
+            </div>
+            <p class="numbers">
+              <span><b>{{ one.passed }}</b> of {{ one.drafts }} good at the first try</span>
+              <span><b>{{ one.alike.median }}%</b> the same wording as the page most like it</span>
+            </p>
+            <details>
+              <summary>Read these instructions</summary>
+              <pre class="typed">{{ one.body }}</pre>
+            </details>
+          </li>
+        }
+      </ol>
+    </section>
+
+    @if (checks.hidden > 0) {
+      <section>
+        <div>
+          <h2>The check found {{ checks.found }} of {{ checks.hidden }} hidden mistakes</h2>
+          <p>
+            Good pages say nothing about a check. So we asked an AI to hide three mistakes in every finished page, as small and believable as it could,
+            and tried them one at a time.
+          </p>
+          <p>
+            We read all of them first. {{ checks.noMistakes }} turned out to be no mistake at all and don’t count.
+          </p>
+          <h3>Two false alarms</h3>
+          <p>
+            Two pages said “9 machines, 11 dryers”, which was right. The check took the dryers for washers and called it a mistake, and one time the AI then
+            “corrected” the right number to a wrong one. We noticed when we read the held page beside its fact sheet. Now there is a test for it.
+          </p>
+        </div>
+        <div>
+          <h3>What it missed</h3>
+          <ul class="missed typed">
+            @for (one of checks.missed; track $index) {
+              <li><s>{{ one.before }}</s> {{ one.after }} <span class="soft">{{ one.what }}</span></li>
+            }
+          </ul>
+        </div>
+      </section>
+    }
+
+    <section>
+      <div>
+        <h2>{{ kill.kills }} workers were killed, and all {{ kill.pages | number }} pages went online once</h2>
+        <p>
+          {{ kill.workers }} workers made {{ kill.pages | number }} pages on a real {{ database }} database. Meanwhile a script killed one of them every 0.4
+          seconds, wherever it was in its work. Some answers came so late that another worker already had the page.
+        </p>
+        <h3>The first run lost two pages</h3>
+        <p>
+          A worker that came back too late was turned away, as it should be. But the queue then deleted its job, which by that time belonged to the next
+          worker. When that one was killed too, nobody was left who knew about the page. Reading the code hadn’t shown us that.
+        </p>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr><td></td><th scope="col">With tickets</th><th scope="col">Without</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Workers killed</th><td>{{ kill.kills }}</td><td>{{ careless.kills }}</td></tr>
+            <tr><th scope="row">Pages online</th><td>{{ kill.website.online | number }} of {{ kill.pages | number }}</td><td>{{ careless.website.online | number }} of {{ careless.pages | number }}</td></tr>
+            <tr><th scope="row">Pages lost</th><td><b class="good">{{ kill.pages - kill.live }}</b></td><td><b class="bad">{{ careless.pages - careless.live }}</b></td></tr>
+            <tr><th scope="row">Pages that went online twice</th><td><b class="good">{{ kill.website.changedTwice }}</b></td><td><b class="bad">{{ careless.website.changedTwice }}</b></td></tr>
+            <tr><th scope="row">Late workers turned away</th><td>{{ kill.refused }}</td><td>{{ careless.refused }}</td></tr>
+            <tr><th scope="row">Time</th><td>{{ kill.seconds }} s</td><td>{{ careless.seconds }} s</td></tr>
+          </tbody>
+        </table>
+        <details>
+          <summary>For engineers</summary>
+          <p>
+            {{ kill.database }}, queue in {{ kill.queue }}, {{ kill.machine }}. SIGKILL to a random worker every 400 ms, 3% of the AI’s answers later than the
+            queue’s retry_after. Both runs use the same seed. The run without tickets also leaves out the search for pages that lost their job. The website
+            was asked again for {{ kill.website.askedAgain }} pages it already had and changed nothing, because every request carries its revision.
+          </p>
+        </details>
+      </div>
+    </section>
+
+    <section>
+      <div>
+        <h2>With {{ table.pages | number }} pages, the list still opens at once</h2>
+        <p>
+          Forty-eight pages are quick whatever you do. So we filled the database with {{ table.pages | number }} pages and {{ table.events | number }} lines of
+          history, and counted how many rows it has to read for each question.
+        </p>
+        <h3>Adding an index while people work</h3>
+        <p>
+          The simple way copies the whole table, and nobody can save anything for {{ table.index.copying.longestWaitMs / 1000 | number: '1.1-1' }} seconds. Done in
+          place, the longest save took {{ table.index.online.longestWaitMs / 1000 | number: '1.1-2' }} seconds.
+        </p>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr><td></td><th scope="col">Rows read</th><th scope="col">Time</th></tr>
+          </thead>
+          <tbody>
+            @for (row of questions; track row.what) {
+              <tr>
+                <th scope="row">{{ row.what }}</th>
+                <td>{{ row.rowsRead | number }}</td>
+                <td>{{ row.ms | number: (row.ms < 1 ? '1.2-2' : '1.0-0') }} ms</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <p class="soft note">The last one is the slowest that is left. With many people looking, those counts belong in a table of their own.</p>
+        <details>
+          <summary>For engineers</summary>
+          @for (row of questions; track row.what) {
+            <h4>{{ row.what }}</h4>
+            <pre class="typed">{{ row.sql }}
+
+{{ row.plan }}</pre>
+          }
+        </details>
+      </div>
+    </section>
+
+    <section>
+      <div>
+        <h2>Every morning, a browser looks at real websites</h2>
+        <p>
+          A page can break after it went online. So a watcher visits websites every morning: these are my other demos. It asks two services whether the name
+          leads anywhere, reads the certificate, asks the registry how long the domain is paid for, and opens the page in a real browser.
+        </p>
+        <p>If one is broken, the run fails and GitHub sends me a mail.</p>
+      </div>
+      <div class="scroll">
+        <table class="sites">
+          <caption>Looked at on {{ watch().at | date: 'd MMMM y, HH:mm' }}</caption>
+          <thead>
+            <tr><td></td><th scope="col">State</th><th scope="col">Shows up after</th><th scope="col">Certificate until</th></tr>
+          </thead>
+          <tbody>
+            @for (site of watch().sites; track site.name) {
+              <tr>
+                <th scope="row"><a [href]="site.url" target="_blank" rel="noopener">{{ site.name }}</a></th>
+                <td>
+                  <b [class]="site.state">{{ states[site.state] }}</b>
+                  @for (line of site.says; track line) {
+                    <span class="soft">{{ line }}</span>
+                  }
+                </td>
+                <td>{{ (site.browser.largestMs ?? 0) / 1000 | number: '1.1-1' }} s</td>
+                <td>{{ site.certificate.until | date: 'd MMM y' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  `,
+  styles: `
+    :host {
+      display: block;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 18px 24px 0;
+    }
+    header p {
+      max-width: 70ch;
+      margin-top: 12px;
+      font-size: 17px;
+    }
+    h1 {
+      font-size: clamp(30px, 3.300vw, 46px);
+      font-weight: 850;
+    }
+    section {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 26px 72px;
+      margin-top: 52px;
+      padding-top: 26px;
+      border-top: 3px solid var(--ink);
+      scroll-margin-top: 12px;
+    }
+    h2 {
+      margin-bottom: 14px;
+      font-size: clamp(23px, 2.200vw, 30px);
+    }
+    h3 {
+      margin-top: 22px;
+      font-size: 17px;
+      letter-spacing: -0.01em;
+    }
+    h3 + p {
+      margin-top: 4px;
+    }
+    p {
+      max-width: 62ch;
+    }
+    p + p {
+      margin-top: 10px;
+    }
+
+    .versions {
+      display: grid;
+      gap: 26px;
+    }
+    .versions h3 {
+      margin: 0;
+    }
+    .versions .soft {
+      font-size: 15px;
+    }
+    .strip {
+      display: grid;
+      grid-template-columns: repeat(48, minmax(0, 1fr));
+      gap: 3px;
+      margin: 9px 0 7px;
+    }
+    .strip i {
+      display: block;
+      aspect-ratio: 3 / 4;
+      border: 1.5px solid var(--red);
+      border-radius: 1px;
+      background: var(--paper);
+    }
+    .strip .good {
+      border-color: var(--good);
+      background: var(--good);
+    }
+    .numbers {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px 28px;
+      max-width: none;
+      font-size: 15px;
+    }
+    .numbers b {
+      font-size: 19px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    details {
+      margin-top: 10px;
+      font-size: 15px;
+    }
+    summary {
+      width: fit-content;
+      min-height: 32px;
+      padding: 4px 0;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    pre {
+      overflow-x: auto;
+      margin: 6px 0 14px;
+      padding: 16px 18px;
+      background: var(--paper);
+      font-size: 14px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+    h4 {
+      margin: 12px 0 0;
+      font-size: 14px;
+    }
+
+    .scroll {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+    }
+    caption {
+      padding-bottom: 6px;
+      color: var(--soft);
+      font-size: 14px;
+      text-align: left;
+    }
+    th,
+    td {
+      padding: 10px 14px 10px 0;
+      border-bottom: 1px solid var(--line);
+      font-weight: 400;
+      text-align: left;
+      vertical-align: top;
+    }
+    thead th {
+      padding-top: 0;
+      border-color: var(--ink);
+      font-weight: 700;
+    }
+    thead td {
+      padding: 0;
+      border-color: var(--ink);
+    }
+    tbody td {
+      white-space: nowrap;
+    }
+    td b.good,
+    b.fine {
+      color: var(--good);
+    }
+    td b.bad,
+    b.broken {
+      color: var(--red);
+    }
+    .sites td span {
+      display: block;
+      min-width: 24ch;
+      font-size: 14px;
+      white-space: normal;
+    }
+    .note {
+      margin-top: 10px;
+      font-size: 14px;
+    }
+    .missed {
+      display: grid;
+      gap: 12px;
+      margin-top: 8px;
+      font-size: 15px;
+      line-height: 1.4;
+    }
+    .missed li {
+      padding-left: 14px;
+      border-left: 3px solid var(--red);
+    }
+    .missed .soft {
+      display: block;
+    }
+
+    @media (max-width: 1000px) {
+      section {
+        grid-template-columns: minmax(0, 1fr);
+        margin-top: 40px;
+      }
+    }
+    @media (max-width: 700px) {
+      :host {
+        padding: 10px 16px 0;
+      }
+      .strip {
+        grid-template-columns: repeat(24, minmax(0, 1fr));
+      }
+      summary {
+        min-height: 40px;
+        padding: 8px 0;
+      }
+      th,
+      td {
+        padding-right: 10px;
+        font-size: 15px;
+      }
+    }
+  `,
+})
+export class Results {
+  protected readonly run = run as { at: string; where: string; url: string | null };
+  protected readonly whatsNew = WHATS_NEW;
+  protected readonly versions = prompts.filter((one) => one.drafts > 0);
+  protected readonly first = this.versions[0]!;
+  protected readonly second = this.versions[1]!;
+  protected readonly best = this.versions.at(-1)!;
+
+  protected readonly checks = checks as { hidden: number; found: number; noMistakes: number; missed: { before: string; after: string; what: string }[] };
+
+  protected readonly kill = kill;
+  protected readonly careless = careless;
+  protected readonly database = kill.database.split(' ')[0];
+
+  protected readonly table = table;
+  protected readonly questions = [
+    { what: 'The newest pages online, without an index', ...table.list.without },
+    { what: 'The same with an index', ...table.list.with },
+    { what: `Screen ${table.deep.screen.toLocaleString('en')} of that list, by skipping what comes before`, ...table.deep.offset },
+    { what: 'The same, by going on after the last row', ...table.deep.cursor },
+    { what: 'What is new since a moment ago', ...table.poll },
+    { what: 'How many pages are in each state', ...table.counts },
+  ];
+
+  protected readonly states = STATES;
+  protected readonly watch = signal(watched);
+
+  constructor() {
+    void this.loadNewest();
+  }
+
+  private async loadNewest(): Promise<void> {
+    try {
+      const answer = await fetch(NEWEST);
+      if (!answer.ok) return;
+      const newest = (await answer.json()) as typeof watched;
+      if (newest.at > this.watch().at) this.watch.set(newest);
+    } catch {
+      // Without a connection the built-in result stays.
+    }
+  }
+}

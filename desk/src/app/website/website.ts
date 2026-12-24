@@ -37,7 +37,7 @@ import { short } from '../core/story';
           <div class="nothing">
             @if (shop(); as shop) {
               <h2>{{ name(shop) }} isn’t online yet</h2>
-              <p>{{ shop.status === 'held' ? 'The page is held because of a mistake.' : desk.startedAt() === null ? 'Nobody has started writing the pages.' : 'The page is still being made.' }}</p>
+              <p>{{ shop.status === 'held' ? 'The page is held until somebody decides about it.' : desk.startedAt() === null ? 'Nobody has started writing the pages.' : 'The page is still being made.' }}</p>
               <a class="button" [routerLink]="shop.status === 'held' ? ['/page', shop.id] : ['/']">{{ shop.status === 'held' ? 'Look at it' : 'Back to the wall' }}</a>
             } @else {
               <h2>{{ desk.isOpen() ? 'Pick a shop' : 'Starting PHP in your browser…' }}</h2>

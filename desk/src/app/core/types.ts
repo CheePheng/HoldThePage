@@ -119,13 +119,6 @@ export interface WholePage extends PageRow {
   events: EventLine[];
 }
 
-/** One version of the AI's instructions. */
-export interface Prompt {
-  version: number;
-  label: string;
-  body: string;
-}
-
 export interface Person {
   token: string;
   name: string;
