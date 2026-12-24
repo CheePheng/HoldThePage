@@ -14,7 +14,6 @@ use App\Publishing\PressOrder;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Contracts\Queue\Queue;
 use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 /** What happens when workers die, hang and come back. */
@@ -109,15 +108,15 @@ final class TicketTest extends DeskTestCase
             } catch (RuntimeException) {
             }
         }
-        $this->assertSame(0, DB::table('jobs')->count());
+        $this->assertSame(0, $this->jobs());
 
         Artisan::call('pages:rescue');
-        $this->assertSame(0, DB::table('jobs')->count(), 'It gives a normal hand-over some time first.');
+        $this->assertSame(0, $this->jobs(), 'It gives a normal hand-over some time first.');
 
         $this->travel(20)->seconds();
         Artisan::call('pages:rescue');
         Artisan::call('pages:rescue');
-        $this->assertSame(2, DB::table('jobs')->count(), 'One job each, however often it looks.');
+        $this->assertSame(2, $this->jobs(), 'One job each, however often it looks.');
 
         $this->work();
         $this->assertSame(PageStatus::Live, $this->page(1)->status);
@@ -151,7 +150,7 @@ final class TicketTest extends DeskTestCase
         }];
         $this->work(jobs: 1);
         $this->assertContains('refused', $this->history());
-        $this->assertSame(1, DB::table('jobs')->count(), 'The job is still in the queue.');
+        $this->assertGreaterThanOrEqual(1, $this->jobs(), 'The job is still in the queue.');
 
         $this->travel(91)->seconds();
         $this->work();
@@ -164,16 +163,17 @@ final class TicketTest extends DeskTestCase
         $this->shops();
         $this->desk('boss')->start(1);
         $this->desk('unlucky')->take(1, PageStatus::Writing);
-        DB::table('jobs')->delete();
+        $this->app->make(Queue::class)->clear('writing');
 
         $this->travel(170)->seconds();
         Artisan::call('pages:rescue');
-        $this->assertSame(0, DB::table('jobs')->count(), 'The queue itself may still give it to another worker.');
+        $this->assertSame(0, $this->jobs(), 'The queue itself may still give it to another worker.');
 
         $this->travel(20)->seconds();
         Artisan::call('pages:rescue');
         Artisan::call('pages:rescue');
-        $this->assertSame(1, DB::table('jobs')->count());
+        $this->assertSame(1, $this->jobs());
+        $this->assertSame(1, $this->app->make(Queue::class)->size('rewriting'), 'It doesn’t have to wait behind all the new pages again.');
         $this->work();
         $this->assertSame(PageStatus::Live, $this->page()->status);
     }

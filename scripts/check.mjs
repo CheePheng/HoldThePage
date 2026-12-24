@@ -1,5 +1,6 @@
 // Plays the whole demo in a real browser, against the built site with its real headers.
 //   node scripts/check.mjs [names…]     without names: all of them, two at a time
+// SITE=https://… checks a site that is online already. PATIENCE=3 waits three times as long, for a slow machine.
 import { mkdirSync, readFileSync } from "node:fs";
 import { chromium } from "playwright-core";
 import { serve } from "./serve.mjs";
@@ -7,7 +8,8 @@ import { serve } from "./serve.mjs";
 const shots = new URL("../.cache/shots/", import.meta.url);
 mkdirSync(shots, { recursive: true });
 const picture = (name) => new URL(`${name}.png`, shots).pathname.slice(process.platform === "win32" ? 1 : 0);
-const site = await serve();
+const site = process.env.SITE === undefined ? await serve() : { url: process.env.SITE.replace(/\/$/, ""), stop() {} };
+const ms = (time) => time * Number(process.env.PATIENCE ?? 1);
 const channel = process.env.BROWSER ?? "msedge";
 
 /** Runs in the page before anything else: keeps hold of the engine, so that a check can ask the API what the screen doesn't show. */
@@ -59,7 +61,7 @@ const checks = {
   /** All 48 pages, and the two that need a person, because the client forgot a fact. */
   async "all pages"({ page, expect, begin }) {
     await begin();
-    await page.waitForFunction(() => document.querySelector(".rest")?.textContent.includes("All pages are done"), null, { timeout: 100_000 });
+    await page.waitForFunction(() => document.querySelector(".rest")?.textContent.includes("All pages are done"), null, { timeout: ms(100_000) });
     const online = Number(await page.locator(".count b").innerText());
     const held = await page.locator("a.decision").allInnerTexts();
     expect(online === 46 && held.length === 2, `46 online and 2 held: ${online} and ${held.join(" / ")}`);
@@ -78,7 +80,7 @@ const checks = {
     await page.getByText("A price looks like 8 or 8.50.").waitFor();
     await price.fill("9");
     await page.getByRole("button", { name: /^Save it/ }).click();
-    await page.locator(".chip.live").waitFor({ timeout: 25_000 });
+    await page.locator(".chip.live").waitFor({ timeout: ms(25_000) });
     expect(/15 kg \(RM 9 a load\)/.test(await page.locator(".facts").innerText()), "the price is on the fact sheet");
     expect(/asked the client about Muar/.test(await page.locator(".history").innerText()), "the history says who asked");
     await page.getByRole("link", { name: "See it on the website" }).click();
@@ -90,7 +92,7 @@ const checks = {
     await page.locator("a.decision", { hasText: "phone number" }).click();
     await page.getByLabel("Phone number").fill("07-555 0125");
     await page.getByRole("button", { name: /^Save it/ }).click();
-    await page.locator(".chip.live").waitFor({ timeout: 25_000 });
+    await page.locator(".chip.live").waitFor({ timeout: ms(25_000) });
     await page.goto(`${site.url}/#/`);
     await page.getByText("48 of 48 online").waitFor();
     return `46 pages in ${seconds}, and 2 after a person asked the client`;
@@ -122,12 +124,12 @@ const checks = {
   /** What a person can do: edit, let through with a reason, put the right price in, ask for another draft. */
   async "decisions"({ page, expect, begin }) {
     await begin();
-    await page.waitForFunction(() => Number(document.querySelector(".count b")?.textContent) >= 2, null, { timeout: 40_000 });
+    await page.waitForFunction(() => Number(document.querySelector(".count b")?.textContent) >= 2, null, { timeout: ms(40_000) });
     await page.goto(`${site.url}/#/page/1`);
     await page.getByRole("button", { name: "Edit the text" }).click();
     await page.getByLabel("Headline").fill("The best laundry in the world, with free coffee");
     await page.getByRole("button", { name: "Save and check it again" }).click();
-    await page.locator(".chip.held").waitFor({ timeout: 25_000 });
+    await page.locator(".chip.held").waitFor({ timeout: ms(25_000) });
     await page.locator(".marks li").first().waitFor();
     const marks = await page.locator(".marks").innerText();
     expect(/best/i.test(marks) && /coffee/i.test(marks), "a person's draft is checked, too");
@@ -137,7 +139,7 @@ const checks = {
     await page.getByRole("button", { name: "Tan, editor" }).click();
     await page.getByLabel(/Or let it through/).fill("The client asked for it");
     await page.getByRole("button", { name: "Let it through" }).click();
-    await page.locator(".chip.live").waitFor({ timeout: 25_000 });
+    await page.locator(".chip.live").waitFor({ timeout: ms(25_000) });
     expect(/client asked for it/.test(await page.locator(".history").innerText()), "the reason is in the history");
 
     const [, kilos, right] = /(\d+) kg \(RM ([\d.]+) a load\)/.exec(await page.locator(".facts").innerText());
@@ -145,14 +147,14 @@ const checks = {
     await page.getByLabel("Headline").fill("Bring the big blankets");
     await page.getByLabel("Text 1", { exact: true }).fill(`A ${kilos} kg load costs RM 99 here. Bring your blankets, sheets and towels, and press start.`);
     await page.getByRole("button", { name: "Save and check it again" }).click();
-    await page.locator(".chip.held").waitFor({ timeout: 25_000 });
+    await page.locator(".chip.held").waitFor({ timeout: ms(25_000) });
     await page.getByRole("button", { name: /^Put the right value/ }).click();
-    await page.locator(".chip.live").waitFor({ timeout: 25_000 });
+    await page.locator(".chip.live").waitFor({ timeout: ms(25_000) });
     expect((await page.locator("article").innerText()).includes(`A ${kilos} kg load costs RM ${right} here`), "one click puts the right price in");
 
     await page.getByRole("button", { name: "Ask the AI for another draft" }).click();
     await page.locator(".chip.live").waitFor({ state: "detached" });
-    await page.locator(".chip.live").waitFor({ timeout: 40_000 });
+    await page.locator(".chip.live").waitFor({ timeout: ms(40_000) });
   },
 
   /** A phone: two workers, nothing wider than the screen, buttons big enough for a thumb. */
@@ -160,7 +162,7 @@ const checks = {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.reload();
     await begin();
-    await page.waitForFunction(() => Number(document.querySelector(".count b")?.textContent) >= 3, null, { timeout: 40_000 });
+    await page.waitForFunction(() => Number(document.querySelector(".count b")?.textContent) >= 3, null, { timeout: ms(40_000) });
     expect(await page.locator("app-crew li").count() === 2, "two workers");
     for (const [name, hash] of [["wall", ""], ["page", "page/1"], ["website", "website/johor-bahru"], ["results", "results"], ["how", "how"]]) {
       await page.goto(`${site.url}/#/${hash}`);
@@ -177,6 +179,7 @@ const checks = {
   async "results and how"({ page, expect, begin }) {
     await page.goto(`${site.url}/#/results`);
     const strips = page.locator(".strip");
+    await strips.first().waitFor();
     const marks = await strips.evaluateAll((all) => all.map((one) => [one.children.length, one.querySelectorAll(".good").length]));
     expect(marks.length >= 3 && marks.every(([all]) => all === 48), `48 marks for every version: ${JSON.stringify(marks)}`);
     expect(marks[0][1] < 5 && marks.at(-1)[1] > 45, `the last instructions are better than the first: ${JSON.stringify(marks)}`);
@@ -198,7 +201,7 @@ const checks = {
     await page.getByRole("button", { name: "One page with everything about it" }).click();
     await page.locator("app-ask summary").click();
     expect(/select \* from "drafts"/.test(await page.locator("app-ask ol").innerText()), "it shows the SQL");
-    await page.waitForFunction(() => /worker \d .*WriteDraft .*DONE/.test(document.querySelector("app-how pre:not(app-ask pre)")?.textContent ?? ""), null, { timeout: 20_000 });
+    await page.waitForFunction(() => /worker \d .*WriteDraft .*DONE/.test(document.querySelector("app-how pre:not(app-ask pre)")?.textContent ?? ""), null, { timeout: ms(20_000) });
     await page.screenshot({ path: picture("how"), fullPage: true });
     expect((await page.request.get(`${site.url}/licences.txt`)).ok(), "the licences are there");
   },
@@ -213,7 +216,7 @@ const checks = {
     });
     await page.reload();
     await begin();
-    await page.waitForFunction(() => Number(document.querySelector(".count b")?.textContent) >= 2, null, { timeout: 50_000 });
+    await page.waitForFunction(() => Number(document.querySelector(".count b")?.textContent) >= 2, null, { timeout: ms(50_000) });
     const file = loaded.find((url) => url.endsWith(".wasm"))?.split("/").at(-1);
     const php = readFileSync(new URL(`../desk/dist/desk/browser/engine/assets/${file}`, import.meta.url));
     expect(php.includes("asyncify_start_unwind"), `it loads the PHP for older browsers (${file})`);
@@ -233,6 +236,7 @@ async function run(name) {
     const [first, ...others] = watched.sites;
     return route.fulfill({ json: { ...watched, at: "2099-01-01T00:00:00Z", sites: [{ ...first, state: "broken", says: ["The newest result says so"] }, ...others] }, headers: { "access-control-allow-origin": "*" } });
   });
+  page.setDefaultTimeout(ms(30_000));
   const wrong = [];
   page.on("console", (message) => ["error", "warning"].includes(message.type()) && wrong.push(message.text().slice(0, 300)));
   page.on("pageerror", (error) => wrong.push(String(error).slice(0, 300)));
@@ -243,7 +247,7 @@ async function run(name) {
   const trouble = async (question, timeout) => {
     const row = page.locator("app-what-if li", { hasText: question }).first();
     await row.getByRole("button").click();
-    await row.getByText("Try it again").waitFor({ timeout }).catch(async () => {
+    await row.getByText("Try it again").waitFor({ timeout: ms(timeout) }).catch(async () => {
       throw new Error(`"${question}" stopped at: ${JSON.stringify(await row.locator("ol li").evaluateAll((all) => all.map((one) => `${one.className} ${one.textContent}`)))}`);
     });
   };

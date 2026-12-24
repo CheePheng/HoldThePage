@@ -1,0 +1,33 @@
+# Tasks
+
+What works, what was decided and why, and what is next. Newest decisions first.
+
+## Works
+
+- The pipeline in Laravel: write, check, correct, draw, publish; tickets; held pages; a missing fact that a person fills in.
+- Four versions of the AI's instructions, measured on 48 shops.
+- PHP and four queue workers in the browser, with recorded answers, and four things that can go wrong on request.
+- The dashboard: wall, page, website, test results, how it works.
+- Kill test, database test with 200,000 pages, watcher for real websites.
+
+## Next
+
+- Record version 4 of the instructions, the missing pictures and the hidden mistakes (needs the AI allowance).
+- First push, first run of the tests on GitHub, first deploy.
+
+## Decisions
+
+- **Tickets instead of a lock per page.** A lock that a dead worker holds has to time out, and then the late worker still
+  hands in. A number that only goes up has neither problem, and it shows in the history who had the page when.
+- **A late worker keeps its job in the queue** (`KeepTheJob`). In a database queue it is the same row that its successor works
+  on. Deleting it lost 2 of 1,000 pages in the first kill test.
+- **An interrupted page goes to the front.** With Redis, a job that ran out of time goes to the end of the list, behind all new
+  pages, and `pages:rescue` found it "lost" again and again.
+- **Ordinary code checks the pages, not an AI.** It finds the same mistake every time, costs nothing, can point at the words and
+  knows the right value. An AI is asked only for pictures, where code can't see.
+- **One PHP at a time in the browser** (`engine/src/turn.ts`). PHP-WASM there grants every file lock, so SQLite can't keep two
+  processes apart.
+- **Recordings instead of a live AI.** The demo costs nothing, works offline after loading, and shows the same thing every
+  time. They were made by this program with real models, and the page says so.
+- **The numbers come from GitHub** (`proof` branch), not from a developer's computer: `scripts/deploy.mjs` refuses to publish
+  results that were measured on other code.

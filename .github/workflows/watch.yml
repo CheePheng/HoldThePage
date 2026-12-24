@@ -1,0 +1,55 @@
+name: Watch the websites
+
+on:
+  schedule:
+    - cron: "23 22 * * *" # 06:23 in Malaysia
+  workflow_dispatch:
+
+permissions:
+  contents: write # the result goes on the proof branch
+
+concurrency:
+  group: proof-branch
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  watch:
+    name: Names, certificates, domains and pages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: "8.5"
+          coverage: none
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26.3.1"
+      - run: composer install --no-dev --no-interaction --no-progress && npm ci --prefix ..
+        working-directory: api
+      - name: Yesterday's result, to compare with
+        run: |
+          mkdir -p results
+          if git fetch --quiet --depth 1 origin proof; then git show FETCH_HEAD:watch.json > results/watch.json || rm -f results/watch.json; fi
+      - name: Look at the websites
+        id: look
+        continue-on-error: true # the result is kept first
+        run: php artisan sites:watch --file=../results/watch.json | tee -a "$GITHUB_STEP_SUMMARY"
+        working-directory: api
+        env:
+          APP_KEY: base64:MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTIzNDU2Nzg5MDE=
+          CACHE_STORE: array
+          BROWSER: chrome
+          NO_COLOR: "1"
+      - name: Keep the result
+        run: sh scripts/publish.sh "Websites on $(date -u +%Y-%m-%d)" results/watch.json
+      - name: Fail when a site is broken, so that GitHub sends a mail
+        if: steps.look.outcome == 'failure'
+        run: |
+          echo "::error::$(jq -r '[.sites[] | select(.state == "broken") | "\(.name): \(.says | join(", "))"] | join("; ")' results/watch.json)"
+          exit 1

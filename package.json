@@ -8,6 +8,9 @@
     "engine": "vite build engine",
     "build": "npm run pack && npm run engine && npm run build --prefix desk",
     "check": "node scripts/check.mjs",
+    "test:desk": "npm test --prefix desk -- --watch=false",
+    "world": "node scripts/world.mjs",
+    "kill": "node scripts/kill-test.mjs",
     "deploy": "node scripts/deploy.mjs"
   },
   "devDependencies": {

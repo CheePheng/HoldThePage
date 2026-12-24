@@ -7,8 +7,6 @@ type Message = { type: "idle"; seconds: number } | ({ type: "http" } & Request);
 
 /** Longer than the queue lets a job take (QUEUE_RETRY_AFTER in scripts/pack.mjs), so a frozen worker is always overtaken. */
 const FROZEN = 11_000;
-/** A new promise each time: one that everybody shares would keep every dead process, with all its memory, alive. */
-const never = () => new Promise<never>(() => {});
 
 interface Member {
   readonly worker: number;
@@ -57,6 +55,7 @@ export class Crew {
       if (member.alive) this.tell({ type: "output", worker, text: String(error).slice(0, 300) });
     }
     this.pause(member);
+    php.exit();
     // Ended by itself (Laravel ends a worker that uses much memory): the next one takes its place.
     if (member.alive) await this.hire(worker, run + 1);
   }
@@ -78,15 +77,18 @@ export class Crew {
     }
   }
 
-  /** A worker says something and stands still until it gets an answer. Not answering is how a process ends here. */
+  /**
+   * A worker says something and stands still until it gets an answer. "die" ends its process on the spot (PageAround.php).
+   * Never answering would do that too, but a browser keeps a program that waits, with all of its 120 MB.
+   */
   private async hear(member: Member, message: Message): Promise<string> {
     this.pause(member);
     const answer = member.alive ? await this.reply(member, message) : "";
     if (member.alive) await this.resume(member);
     if (member.alive) return answer;
-    // It died while it was working, or while it waited for the answer or for its turn.
-    this.pause(member);
-    return never();
+    // It was killed while it was working, or while it waited for the answer or for its turn.
+    if (!member.running) await this.resume(member);
+    return "die";
   }
 
   private async reply(member: Member, message: Message): Promise<string> {
@@ -158,6 +160,7 @@ export class Crew {
     const member = this.find(worker, during);
     if (member === null) return false;
     member.alive = false;
+    member.wake?.();
     this.tell({ type: "worker", worker, state: "dead", run: member.run });
     // On a server a supervisor notices and starts a new process. So does this one.
     setTimeout(() => void this.hire(worker, member.run + 1), 3000);

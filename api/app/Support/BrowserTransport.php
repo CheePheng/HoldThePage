@@ -17,10 +17,9 @@ final class BrowserTransport
     /** @param array<string, mixed> $options */
     public function __invoke(RequestInterface $request, array $options): PromiseInterface
     {
-        // Provided by the WebAssembly build of PHP. It pauses this process until the page has an answer.
         $body = (string) $request->getBody();
         $isText = mb_check_encoding($body, 'UTF-8');
-        $answer = json_decode((string) \post_message_to_js((string) json_encode([
+        $answer = json_decode(PageAround::ask([
             'type' => 'http',
             'method' => $request->getMethod(),
             'url' => (string) $request->getUri(),
@@ -28,7 +27,7 @@ final class BrowserTransport
             'body' => $isText ? $body : base64_encode($body),
             'base64' => ! $isText,
             'timeout' => $options['timeout'] ?? 30,
-        ])), true);
+        ]), true);
 
         if (! is_array($answer) || isset($answer['error'])) {
             return Create::rejectionFor(new ConnectException($answer['error'] ?? 'No answer from the page.', $request));

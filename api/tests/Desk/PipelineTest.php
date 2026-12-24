@@ -6,7 +6,6 @@ use App\Ai\AiBreaker;
 use App\Enums\PageStatus;
 use App\Repositories\PageRepository;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Tests\Support\World;
 
@@ -24,7 +23,7 @@ final class PipelineTest extends DeskTestCase
         $this->assertSame([1, 1, 100], [$page->revision, $page->drafts_written, $page->score]);
         $this->assertSame(['johor-bahru-r1'], $this->world->orders);
         $this->assertSame(['queued', 'taken', 'written', 'taken', 'passed', 'taken', 'drawn', 'taken', 'published'], $this->history());
-        $this->assertSame(0, DB::table('jobs')->count());
+        $this->assertSame(0, $this->jobs());
     }
 
     public function test_a_mistake_goes_back_to_the_ai_with_what_was_wrong(): void

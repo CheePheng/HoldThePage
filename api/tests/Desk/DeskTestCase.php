@@ -7,6 +7,7 @@ use App\Models\Page;
 use Database\Seeders\PromptSeeder;
 use Database\Seeders\ShopSeeder;
 use Illuminate\Contracts\Bus\Dispatcher;
+use Illuminate\Contracts\Queue\Queue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Tests\Support\World;
@@ -15,6 +16,9 @@ use Tests\TestCase;
 abstract class DeskTestCase extends TestCase
 {
     use RefreshDatabase;
+
+    /** In the order in which workers look at them. */
+    private const array QUEUES = ['publishing', 'drawing', 'checking', 'rewriting', 'writing'];
 
     protected World $world;
 
@@ -40,7 +44,13 @@ abstract class DeskTestCase extends TestCase
     /** Runs a real queue worker until there is nothing it may do right now. */
     protected function work(int $jobs = 0): void
     {
-        Artisan::call('queue:work', ['--stop-when-empty' => true, '--queue' => 'publishing,drawing,checking,rewriting,writing', '--max-jobs' => $jobs, '--sleep' => 0]);
+        Artisan::call('queue:work', ['--stop-when-empty' => true, '--queue' => implode(',', self::QUEUES), '--max-jobs' => $jobs, '--sleep' => 0]);
+    }
+
+    /** Jobs in the queue, whether it is in the database or in Redis: waiting, delayed or taken by a worker. */
+    protected function jobs(): int
+    {
+        return array_sum(array_map($this->app->make(Queue::class)->size(...), self::QUEUES));
     }
 
     protected function desk(string $worker): Desk

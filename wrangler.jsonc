@@ -1,0 +1,8 @@
+// Serves the built dashboard (desk/dist) with desk/public/_headers. There is no Worker script: PHP runs in the visitor's
+// browser, so no request runs anything here. Deploy with `npm run deploy` (scripts/deploy.mjs).
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "hold-the-page",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "desk/dist/desk/browser" }
+}

@@ -194,8 +194,10 @@ readonly class Desk
     private function nextJob(Page $page): ?ShouldQueue
     {
         return match ($page->status) {
-            // A page that already has a draft is nearly done: it goes before the new ones.
-            PageStatus::Waiting, PageStatus::Writing => (new WriteDraft($page->id))->onQueue($page->drafts_written > 0 ? 'rewriting' : 'writing'),
+            // A page that already has a draft is nearly done, and one that was being written has waited once: both go before
+            // the new ones.
+            PageStatus::Waiting => (new WriteDraft($page->id))->onQueue($page->drafts_written > 0 ? 'rewriting' : 'writing'),
+            PageStatus::Writing => (new WriteDraft($page->id))->onQueue('rewriting'),
             PageStatus::Written, PageStatus::Checking => new CheckDraft($page->id),
             PageStatus::Approved, PageStatus::Drawing => new DrawPicture($page->id),
             PageStatus::Drawn, PageStatus::Publishing => new PublishPage($page->id),
