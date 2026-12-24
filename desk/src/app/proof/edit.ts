@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, output } from '@angular/core';
+import { afterNextRender, Component, computed, type ElementRef, inject, input, output, viewChild } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import type { Copy } from '../core/types';
 
@@ -8,7 +8,7 @@ import type { Copy } from '../core/types';
   imports: [ReactiveFormsModule],
   template: `
     <form [formGroup]="form()" (ngSubmit)="save()">
-      <label>Title in Google <input formControlName="title" /></label>
+      <label>Title in Google <input #first formControlName="title" /></label>
       <label>Description in Google <textarea formControlName="description" rows="2"></textarea></label>
       <label>Headline <input formControlName="headline" /></label>
       <label>Opening <textarea formControlName="intro" rows="3"></textarea></label>
@@ -100,6 +100,13 @@ export class Edit {
       questions: this.build.array(copy.questions.map((one) => this.build.group({ question: text(one.question, 300), answer: text(one.answer, 2000) }))),
     });
   });
+
+  private readonly first = viewChild.required<ElementRef<HTMLElement>>('first');
+
+  constructor() {
+    // The button that opened the form is gone.
+    afterNextRender(() => this.first().nativeElement.focus());
+  }
 
   protected save(): void {
     if (this.form().valid) this.saved.emit(this.form().getRawValue());

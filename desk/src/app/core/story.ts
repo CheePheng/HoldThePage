@@ -11,11 +11,24 @@ export interface Line {
   tone: 'good' | 'bad' | 'odd' | 'plain';
 }
 
-/** One event as a sentence for the marketing team. Null for the steps that would only be noise. */
-export function tell(event: EventLine, page: PageRow | undefined): Line | null {
+/** "RM 8 became RM 10": whether a finding is about that RM 10. */
+function isOurs(why: string, page: PageRow | undefined, planted: ReadonlyMap<string, string>): boolean {
+  return [...planted].some(([key, change]) => {
+    const wrong = change.split(' became ').at(-1) ?? '';
+    return key.startsWith(`${page?.slug}/`) && new RegExp(`says ${wrong.replace('.', '\\.')}(?!\\.?\\d)`).test(why);
+  });
+}
+
+/**
+ * One event as a sentence for the marketing team. Null for the steps that would only be noise.
+ *
+ * `planted` holds the prices that we changed ourselves (Engine.planted).
+ */
+export function tell(event: EventLine, page: PageRow | undefined, planted: ReadonlyMap<string, string> = new Map()): Line | null {
   const name = short(page);
   const who = worker(event.who);
   const { detail } = event;
+  const found = `${plain(detail.why)}${isOurs(detail.why ?? '', page, planted) ? ' (we changed that price)' : ''}`;
   const line = (text: string, tone: Line['tone'] = 'plain'): Line => ({ id: event.id, page: event.page, text, tone });
 
   switch (event.what) {
@@ -24,9 +37,9 @@ export function tell(event: EventLine, page: PageRow | undefined): Line | null {
     case 'passed':
       return line(`${name}: no mistakes found`);
     case 'sent-back':
-      return line(`${name} goes back to the AI: ${plain(detail.why)}`, 'bad');
+      return line(`${name} goes back to the AI: ${found}`, 'bad');
     case 'held':
-      return line(`${name} is held: ${plain(detail.why)}`, 'bad');
+      return line(`${name} is held: ${found}`, 'bad');
     case 'unreadable':
       return line(`The AI’s answer for ${name} was no page. It gets another try`, 'bad');
     case 'drawn':

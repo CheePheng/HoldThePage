@@ -18,7 +18,9 @@ export class Php {
   ) {}
 
   static async load(): Promise<Php> {
-    const loader = await getPHPLoaderModule();
+    const loader = await getPHPLoaderModule().catch((error: unknown) => {
+      throw new Error("PHP didn’t load.", { cause: error });
+    });
     // Compiled once, used by every process.
     const module = await WebAssembly.compileStreaming(fetch(loader.dependencyFilename));
     const php = new Php(loader, module, undefined as unknown as PHP);
@@ -51,13 +53,16 @@ export class Php {
 
   /** A new PHP process. It isn't started yet. */
   private async process(): Promise<PHP> {
-    const id = await loadPHPRuntime(this.loader, {
-      debug: false,
-      processId: ++this.lastProcess,
-      instantiateWasm: (imports: WebAssembly.Imports, receive: (instance: WebAssembly.Instance, module: WebAssembly.Module) => void) => {
-        void WebAssembly.instantiate(this.module, imports).then((instance) => receive(instance, this.module));
-        return {};
-      },
+    // Nobody tells the loader when WebAssembly can't start, for example without enough memory. It would wait for ever.
+    const id = await new Promise<number>((resolve, reject) => {
+      loadPHPRuntime(this.loader, {
+        debug: false,
+        processId: ++this.lastProcess,
+        instantiateWasm: (imports: WebAssembly.Imports, receive: (instance: WebAssembly.Instance, module: WebAssembly.Module) => void) => {
+          WebAssembly.instantiate(this.module, imports).then((instance) => receive(instance, this.module)).catch(reject);
+          return {};
+        },
+      }).then(resolve, reject);
     });
     const php = new PHP(id);
     // There are no other programs to start in here. Without this, the console looks for the terminal's size and stops.

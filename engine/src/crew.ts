@@ -107,7 +107,7 @@ export class Crew {
     }
 
     this.lastWork = Date.now();
-    const about = World.describe(message, member.worker);
+    const about = World.describe(message, member.worker, member.run);
     this.is(member, about.to === "ai" ? "asking" : "publishing");
     this.tell({ type: "outside", outside: { ...about } });
     const started = performance.now();

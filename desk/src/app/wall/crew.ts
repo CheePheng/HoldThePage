@@ -1,12 +1,13 @@
 import { Component, computed, inject } from '@angular/core';
 import { Desk } from '../core/desk';
-import { Engine, type WorkerView } from '../core/engine';
+import { Engine, ignoreCutOff, type WorkerView } from '../core/engine';
 import { short } from '../core/story';
 
-/** The four PHP processes: what each is doing, and two ways to spoil its day. */
+/** The PHP processes, four or on a phone two: what each is doing, and two ways to spoil its day. */
 @Component({
   selector: 'app-crew',
   template: `
+    <p class="about">{{ workers().length === 2 ? 'Two' : 'Four' }} copies of the program share the work. Stop one in the middle of a page, and another takes over.</p>
     <ul aria-label="The workers">
       @for (one of workers(); track one.number) {
         <li [class]="one.state">
@@ -27,6 +28,11 @@ import { short } from '../core/story';
     </ul>
   `,
   styles: `
+    .about {
+      margin-bottom: 10px;
+      font-size: 15px;
+      text-wrap: pretty;
+    }
     ul {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -42,13 +48,13 @@ import { short } from '../core/story';
       background: var(--mat-dark);
       color: #fff;
     }
-    p {
+    li p {
       display: flex;
       flex-direction: column;
       font-size: 14px;
       line-height: 1.35;
     }
-    p span {
+    li p span {
       overflow: hidden;
       color: #d8e8e1;
       text-overflow: ellipsis;
@@ -110,16 +116,17 @@ export class Crew {
   protected readonly workers = computed(() => this.engine.workers().map((one) => ({ ...one, does: this.does(one) })));
 
   protected kill(worker: number): void {
-    void this.engine.call('kill', { worker });
+    void this.engine.call('kill', { worker }).catch(ignoreCutOff);
   }
 
   protected freeze(worker: number): void {
-    void this.engine.call('freeze', { worker });
+    void this.engine.call('freeze', { worker }).catch(ignoreCutOff);
   }
 
   private does({ state, asks, run }: WorkerView): string {
     if (state === 'dead') return 'Dead. A new one starts in 3 seconds';
     if (state === 'frozen') return 'Frozen';
+    if (this.engine.state() === 'failed') return 'Not running';
     if (state === 'starting') return run > 1 ? 'Starting again' : 'Starting';
     if (asks === null) return state === 'idle' ? 'Waiting for work' : 'Checking a draft';
     const [slug = '', what, , look] = asks.key.split('/');

@@ -4,6 +4,8 @@ export type WorkerState = "starting" | "idle" | "busy" | "asking" | "publishing"
 
 export interface Outside {
   worker: number;
+  /** which process in this worker's place: a killed one's answer may arrive when its successor is at work */
+  run: number;
   to: "ai" | "website";
   /** "muar/v3/2": the shop, the version of the instructions and which draft. "muar/cat/1" is a picture */
   key: string;
@@ -41,8 +43,15 @@ export interface Calls {
   freeze(options: { worker: number; during?: string }): boolean;
   /** The AI service stops answering, or starts again. */
   outage(options: { on: boolean }): void;
-  /** Puts a wrong price into the draft that a worker is waiting for. False when it came already, or has no price in it. */
-  plant(options: { key: string }): boolean;
+  /** The keys of all drafts that can get a wrong price: the AI's real correction was recorded, too. */
+  plantable(options: Record<string, never>): string[];
+  /**
+   * Puts a wrong price into the draft that a worker is waiting for, or with `ahead` into one that nobody has asked for yet.
+   * False when it came already, or isn't one of the plantable ones.
+   */
+  plant(options: { key: string; ahead?: boolean }): boolean;
+  /** Takes the wrong price out again, for whoever asks from now on. */
+  unplant(options: { key: string }): void;
   /** What the client's website shows right now, with the files it uses by their address. */
   website(options: { slug: string }): { revision: number; html: string; files: Record<string, Uint8Array<ArrayBuffer>> } | null;
 }

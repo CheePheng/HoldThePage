@@ -1,7 +1,15 @@
-import { Component, inject } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Component, type ElementRef, inject, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter, skip } from 'rxjs';
 import { Desk } from './core/desk';
+import { Engine } from './core/engine';
 import { Session } from './core/session';
+
+/** What Chrome, Firefox and Safari say, and our engine. "window" is what a worker complains about when a module of it is missing. */
+const LOST = /failed to fetch|network ?error|network connection|\bload failed|HTTP status code|(?:loading|importing) .*module|could not be loaded|didn.t load|window is not defined/i;
+/** A download that didn't arrive can be tried again. Everything else is up to the browser. */
+export const isLostDownload = (problem: string): boolean => LOST.test(problem);
 
 @Component({
   selector: 'app-root',
@@ -24,6 +32,19 @@ import { Session } from './core/session';
       </fieldset>
     </header>
     <main #main id="main" tabindex="-1">
+      @if (engine.state() === 'failed') {
+        <section class="failed" role="alert">
+          @if (isLostDownload(engine.problem())) {
+            <h2>The demo didn’t load completely</h2>
+            <p>Check your connection and try again.</p>
+          } @else {
+            <h2>PHP didn’t start in this browser</h2>
+            <p>The demo runs a whole server inside the browser tab, and this one can’t do that. It works in a recent Chrome, Edge, Firefox or Safari.</p>
+          }
+          <p class="typed">{{ engine.problem() }}</p>
+          <button type="button" class="button" (click)="main.focus(); desk.restart()">Try again</button>
+        </section>
+      }
       <router-outlet />
     </main>
     <footer>
@@ -124,6 +145,15 @@ import { Session } from './core/session';
     main {
       outline: none;
     }
+    .failed {
+      max-width: 1392px;
+      margin: 8px auto 24px;
+      padding: 20px 24px;
+      background: var(--red-wash);
+    }
+    .failed p {
+      margin: 8px 0;
+    }
     footer {
       display: flex;
       flex-wrap: wrap;
@@ -181,9 +211,17 @@ import { Session } from './core/session';
 })
 export class App {
   protected readonly desk = inject(Desk);
+  protected readonly engine = inject(Engine);
   protected readonly session = inject(Session);
+  protected readonly isLostDownload = isLostDownload;
+  private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
 
   constructor() {
     void this.desk.open();
+    // The link that led to a new screen is usually gone with the old one, and the keyboard would start at the top of the page again.
+    inject(Router).events.pipe(filter((event) => event instanceof NavigationEnd), skip(1), takeUntilDestroyed()).subscribe(() => {
+      const main = this.main().nativeElement;
+      if (!main.contains(document.activeElement)) main.focus({ preventScroll: true });
+    });
   }
 }

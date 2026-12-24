@@ -2,7 +2,7 @@ import { HttpClient, HttpErrorResponse, type HttpResponse } from '@angular/commo
 import { Component, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { Desk } from '../core/desk';
-import { Engine } from '../core/engine';
+import { Engine, ignoreCutOff } from '../core/engine';
 import { Session } from '../core/session';
 import type { Person } from '../core/types';
 
@@ -154,21 +154,29 @@ export class Ask {
     this.isBusy.set(true);
     this.asked.set(question);
     this.reply.set(null);
-    const headers: Record<string, string> = { 'x-explain': '1', authorization: question.as === 'nobody' ? '' : `Bearer ${(await this.session.meet(question.as)).token}` };
-    let answer: HttpResponse<unknown> | HttpErrorResponse;
     try {
-      answer = await firstValueFrom(this.http.request(question.method, question.url, { body: question.body, headers, observe: 'response' }));
+      const answer = await this.answer(question);
+      const json = JSON.stringify(answer instanceof HttpErrorResponse ? answer.error : answer.body, null, 2);
+      const sql = answer.headers.get('x-sql');
+      this.reply.set({
+        status: answer.status,
+        ms: this.engine.requests().find((line) => line.url === question.url)?.ms ?? 0,
+        json: json.length > 6000 ? `${json.slice(0, 6000)}\n… and ${(json.length - 6000).toLocaleString('en')} more characters` : json,
+        sql: sql === null ? [] : (JSON.parse(atob(sql)) as string[]),
+      });
     } catch (error) {
-      answer = error as HttpErrorResponse;
+      ignoreCutOff(error);
+    } finally {
+      this.isBusy.set(false);
     }
-    const json = JSON.stringify(answer instanceof HttpErrorResponse ? answer.error : answer.body, null, 2);
-    const sql = answer.headers.get('x-sql');
-    this.reply.set({
-      status: answer.status,
-      ms: this.engine.requests().find((line) => line.url === question.url)?.ms ?? 0,
-      json: json.length > 6000 ? `${json.slice(0, 6000)}\n… and ${(json.length - 6000).toLocaleString('en')} more characters` : json,
-      sql: sql === null ? [] : (JSON.parse(atob(sql)) as string[]),
+  }
+
+  /** "No" is an answer, too. */
+  private async answer({ as, method, url, body }: Question): Promise<HttpResponse<unknown> | HttpErrorResponse> {
+    const headers = { 'x-explain': '1', authorization: as === 'nobody' ? '' : `Bearer ${(await this.session.meet(as)).token}` };
+    return firstValueFrom(this.http.request(method, url, { body, headers, observe: 'response' })).catch((error: unknown) => {
+      if (error instanceof HttpErrorResponse) return error;
+      throw error;
     });
-    this.isBusy.set(false);
   }
 }

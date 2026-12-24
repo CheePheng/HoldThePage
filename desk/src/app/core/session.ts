@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, Injector, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { ignoreCutOff } from './engine';
 import type { Person } from './types';
 
 /** The two people of the demo. Their password is no secret. */
@@ -15,6 +16,8 @@ export class Session {
   private readonly injector = inject(Injector);
   private readonly known = new Map<Person['role'], Person>();
   readonly person = signal<Person | null>(null);
+  /** Goes up with every choice: a login that answers late doesn't undo a newer one. */
+  private choice = 0;
 
   forget(): void {
     this.known.clear();
@@ -22,7 +25,9 @@ export class Session {
   }
 
   async signIn(role: Person['role']): Promise<void> {
-    this.person.set(await this.meet(role));
+    const choice = ++this.choice;
+    const person = await this.meet(role).catch(ignoreCutOff);
+    if (person !== undefined && choice === this.choice) this.person.set(person);
   }
 
   /** Signs somebody in on the server, without making them the person at the screen. */

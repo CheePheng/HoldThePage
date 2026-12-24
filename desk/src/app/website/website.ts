@@ -1,8 +1,8 @@
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
-import { DomSanitizer, type SafeResourceUrl } from '@angular/platform-browser';
+import { Component, computed, DestroyRef, effect, inject, input, signal, untracked } from '@angular/core';
+import { DomSanitizer, type SafeResourceUrl, Title } from '@angular/platform-browser';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { Desk } from '../core/desk';
-import { Engine } from '../core/engine';
+import { Engine, ignoreCutOff } from '../core/engine';
 import { short } from '../core/story';
 
 /** What the client's visitors see. It shows the pages that were sent to the website, not the ones in the database. */
@@ -39,8 +39,16 @@ import { short } from '../core/story';
               <h2>{{ name(shop) }} isn’t online yet</h2>
               <p>{{ shop.status === 'held' ? 'The page is held until somebody decides about it.' : desk.startedAt() === null ? 'Nobody has started writing the pages.' : 'The page is still being made.' }}</p>
               <a class="button" [routerLink]="shop.status === 'held' ? ['/page', shop.id] : ['/']">{{ shop.status === 'held' ? 'Look at it' : 'Back to the wall' }}</a>
+            } @else if (engine.state() !== 'failed' && !desk.isOpen()) {
+              <h2>Starting PHP in your browser…</h2>
+            } @else if (hasPages()) {
+              <h2>Pick a shop</h2>
             } @else {
-              <h2>{{ desk.isOpen() ? 'Pick a shop' : 'Starting PHP in your browser…' }}</h2>
+              <h2>No page is online yet</h2>
+              @if (desk.isOpen()) {
+                <p>{{ desk.startedAt() === null ? 'Start the AI on the wall, and the first pages appear here after a few seconds.' : 'The AI is at work. The first pages appear here after a few seconds.' }}</p>
+                <a class="button" routerLink="/">Back to the wall</a>
+              }
             }
           </div>
         }
@@ -164,10 +172,11 @@ import { short } from '../core/story';
 export class Website {
   readonly slug = input<string>();
   protected readonly desk = inject(Desk);
-  private readonly engine = inject(Engine);
+  protected readonly engine = inject(Engine);
   private readonly safe = inject(DomSanitizer);
   protected readonly name = short;
 
+  protected readonly hasPages = computed(() => this.desk.pages().some((page) => page.revision > 0));
   /** The shop in the address, or the first one that is online. */
   protected readonly shop = computed(() => {
     const slug = this.slug();
@@ -178,6 +187,12 @@ export class Website {
   private open: string[] = [];
 
   constructor() {
+    const title = inject(Title);
+    effect(() => {
+      const shop = this.shop();
+      title.setTitle(`${shop === undefined ? 'The website' : short(shop)} | Hold the Page`);
+    });
+    inject(DestroyRef).onDestroy(() => this.show(null));
     effect((onCleanup) => {
       const [slug = '', revision] = this.showing().split('@');
       let isCurrent = true;
@@ -188,7 +203,7 @@ export class Website {
       }
       void this.engine.call('website', { slug }).then((page) => {
         if (isCurrent) this.show(page);
-      });
+      }).catch(ignoreCutOff);
     });
   }
 

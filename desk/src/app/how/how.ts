@@ -13,7 +13,7 @@ const STEPS = [
   },
   {
     title: 'The page is checked',
-    text: 'Not by an AI. Thirteen checks in ordinary code compare every price, time, name and number with the fact sheet.',
+    text: 'Not by an AI. Sixteen checks in ordinary code compare every price, time, name and number with the fact sheet.',
     but: 'A mistake?',
     then: 'The AI gets the sentence back with the right value beside it. After three drafts, a person decides.',
   },
@@ -120,7 +120,8 @@ const CODE = [
           would cost money for every visitor.
         </p>
         <p>
-          The recordings were made by this same program: the first drafts, the AI’s corrections, and the second versions that a person asked for.
+          The recordings were made by this same program: the first drafts, the AI’s corrections, and the second versions that a person asked for. When you
+          ask for more than that, an old one is played again, and the page says so.
         </p>
       </div>
       <div class="scroll">
@@ -145,7 +146,7 @@ const CODE = [
             PHP {{ facts.php }}, compiled to WebAssembly, runs Laravel {{ facts.laravel }} in a Web Worker: {{ facts.files | number }} files, unpacked into memory.
             From loading PHP to the first answer it took {{ (facts.took.php + facts.took.files + facts.took.first) / 1000 | number: '1.1-1' }} seconds in your browser.
           </p>
-        } @else {
+        } @else if (engine.state() !== 'failed') {
           <p>PHP is still starting in your browser.</p>
         }
         <p>These requests go through its routes, middleware, policies and Eloquent like on any server. The panel shows the SQL too.</p>

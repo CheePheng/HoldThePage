@@ -1,17 +1,11 @@
 import recordings from "../../recordings/drafts.json";
 import { fromBase64, toBase64 } from "./base64";
 import type { Outside } from "./messages";
-import { wrongPrice } from "./plants";
+import { plantable, wrongPrice } from "./plants";
+import { find, missing, type Recordings } from "./recordings";
 
 type Draft = Parameters<typeof wrongPrice>[0];
 
-interface Recording {
-  model: string;
-  ms: number;
-  tokensIn?: number;
-  tokensOut?: number;
-  answer?: unknown;
-}
 export interface Request {
   method: string;
   url: string;
@@ -32,7 +26,8 @@ const lowerCase = (headers: Record<string, string>) => Object.fromEntries(Object
 
 /** Everything outside the app: the AI service, which plays back recorded answers, and the client's website. */
 export class World {
-  private readonly answers = recordings as unknown as Record<string, Recording>;
+  private readonly answers = recordings as unknown as Recordings;
+  readonly plantable = plantable(this.answers);
   /** the requests whose answer gets a wrong price */
   private readonly plants = new Set<string>();
   private readonly pages = new Map<string, { revision: number; html: string }>();
@@ -45,10 +40,13 @@ export class World {
   constructor(private readonly published: (slug: string, revision: number, again: boolean) => void) {}
 
   plant(key: string): boolean {
-    const kept = this.find(key);
-    if (kept === undefined || wrongPrice(kept.answer as Draft) === null) return false;
+    if (!this.plantable.includes(key)) return false;
     this.plants.add(key);
     return true;
+  }
+
+  unplant(key: string): void {
+    this.plants.delete(key);
   }
 
   website(slug: string) {
@@ -59,11 +57,11 @@ export class World {
   }
 
   /** What a request is about, before it is answered. */
-  static describe(request: Request, worker: number): Outside {
+  static describe(request: Request, worker: number, run: number): Outside {
     const key = lowerCase(request.headers)["x-request-key"];
     return key === undefined
-      ? { worker, to: "website", key: new URL(request.url).pathname.replace(/^\/press\//, ""), state: "sent" }
-      : { worker, to: "ai", key, state: "sent" };
+      ? { worker, run, to: "website", key: new URL(request.url).pathname.replace(/^\/press\//, ""), state: "sent" }
+      : { worker, run, to: "ai", key, state: "sent" };
   }
 
   async answer(request: Request, about: Outside): Promise<Reply> {
@@ -76,15 +74,17 @@ export class World {
       await wait(250);
       return json(503, { error: "service unavailable" });
     }
-    let kept = this.find(about.key);
-    if (kept === undefined) return json(404, { error: `nothing recorded for ${about.key}` });
+    let kept = find(this.answers, about.key);
+    if (kept === undefined) return json(404, missing(about.key));
     await wait(kept.ms / this.speed);
     if (this.aiIsDown) return json(503, { error: "service unavailable" });
-    if (this.plants.delete(about.key)) {
+    // It stays planted: when the worker dies with this answer, the next one asks the same again.
+    if (this.plants.has(about.key)) {
       const changed = wrongPrice(kept.answer as Draft);
       if (changed !== null) {
         about.planted = changed.planted;
-        kept = { ...kept, answer: changed.copy };
+        // The desk shows this name beside the draft.
+        kept = { ...kept, answer: changed.copy, model: `${kept.model} (price changed by us)` };
       }
     }
     if (kept.answer === undefined) return this.picture(about.key);
@@ -95,16 +95,11 @@ export class World {
     });
   }
 
-  /** More drafts than were recorded: the second one again, or the first, which are the AI's answers to the same facts. */
-  private find(key: string): Recording | undefined {
-    const as = (number: string) => key.replace(/\/\d+(\/new)?$/, number);
-    return this.answers[key] ?? this.answers[as("/2$1")] ?? this.answers[as("/1")];
-  }
-
   private async picture(key: string): Promise<Reply> {
     const address = photos[`../../recordings/photos/${key.replace("/cat/", "-")}.webp`];
-    const file = address === undefined ? undefined : await fetch(address);
-    if (file === undefined || !file.ok) return json(503, { error: "the picture didn't load" });
+    if (address === undefined) return json(404, missing(key));
+    const file = await fetch(address);
+    if (!file.ok) return json(503, { error: "the picture didn't load" });
     return json(200, { data: [{ b64_json: toBase64(new Uint8Array(await file.arrayBuffer())) }] });
   }
 

@@ -21,8 +21,18 @@ export interface RequestLine {
   queries: number | null;
 }
 
+/** What a call gets when "Start over" threw its PHP away. Nobody has to hear about that. */
+export class CutOff extends Error {}
+
+/** For a catch: every other error still counts. */
+export const ignoreCutOff = (error: unknown): undefined => {
+  if (!(error instanceof CutOff)) throw error;
+};
+
 /** On a phone two workers are enough: every one of them is a whole PHP. */
 const WORKERS = matchMedia('(max-width: 700px), (pointer: coarse)').matches ? 2 : 4;
+/** Their places on the wall, from before PHP is up: nothing has to move when they arrive. */
+const PLACES: WorkerView[] = Array.from({ length: WORKERS }, (_, index) => ({ number: index + 1, state: 'starting', run: 1, asks: null }));
 /** How many times faster than recorded the AI's answers come back. */
 export const SPEED = 6;
 
@@ -33,9 +43,11 @@ export class Engine {
   readonly step = signal<Loading>('php');
   readonly problem = signal('');
   readonly facts = signal<EngineFacts | null>(null);
-  readonly workers = signal<WorkerView[]>([]);
+  readonly workers = signal(PLACES);
   readonly output = signal<string[]>([]);
   readonly requests = signal<RequestLine[]>([]);
+  /** The prices that we changed ourselves, by the request they came back with. Every screen that shows one says so. */
+  readonly planted = signal<ReadonlyMap<string, string>>(new Map());
   /** Goes up with everything that happens in there, so the page knows when it is worth asking for news. */
   readonly pulse = signal(0);
   readonly isBusy = computed(() => this.workers().some((worker) => worker.state !== 'idle' && worker.state !== 'dead'));
@@ -56,19 +68,21 @@ export class Engine {
       this.state.set('ready');
       return true;
     } catch (error) {
-      this.fail(error instanceof Error ? error.message : String(error));
+      if (!(error instanceof CutOff)) this.fail(error instanceof Error ? error.message : String(error));
       return false;
     }
   }
 
-  /** Throws PHP, the workers and the database away. */
+  /** Throws PHP, the workers and the database away. Whoever still waits for an answer gets a CutOff. */
   stop(): void {
     this.worker?.terminate();
+    for (const call of this.open.values()) call.reject(new CutOff());
     this.open.clear();
-    this.workers.set([]);
+    this.workers.set(PLACES);
     this.output.set([]);
     this.unfinished.clear();
     this.requests.set([]);
+    this.planted.set(new Map());
     this.facts.set(null);
     this.step.set('php');
     this.state.set('loading');
@@ -105,6 +119,7 @@ export class Engine {
   }
 
   private take(news: News): void {
+    if (news.type === 'outside' && news.outside.planted !== undefined) this.planted.set(new Map(this.planted()).set(news.outside.key, news.outside.planted));
     switch (news.type) {
       case 'progress':
         this.step.set(news.step);
@@ -118,7 +133,7 @@ export class Engine {
         break;
       case 'outside':
         this.workers.update((all) =>
-          all.map((one) => (one.number === news.outside.worker && one.state !== 'dead' ? { ...one, asks: news.outside.state === 'sent' ? news.outside : null } : one)));
+          all.map((one) => (one.number === news.outside.worker && one.run === news.outside.run ? { ...one, asks: news.outside.state === 'sent' ? news.outside : null } : one)));
         break;
       case 'output':
         this.print(news.worker, news.text);

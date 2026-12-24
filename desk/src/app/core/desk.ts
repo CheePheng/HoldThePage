@@ -1,7 +1,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { Engine } from './engine';
+import { CutOff, Engine, ignoreCutOff } from './engine';
 import { Session } from './session';
 import type { Copy, DeskAnswer, EventLine, PageRow, Status, WholePage } from './types';
 
@@ -40,26 +40,33 @@ export class Desk {
   readonly isWorking = computed(() => this.pages().some((page) => !DONE.includes(page.status)));
 
   private cursor = 0;
+  /** The numbers of all events so far: the server sends the last ones again, or it could miss one that was saved late. */
+  private readonly known = new Set<number>();
   private seen = -1;
   /** Goes up with every restart, so that the old loop knows it is over. */
   private round = 0;
   private readonly listeners = new Set<(event: EventLine) => void>();
+  private readonly restartListeners = new Set<() => void>();
 
   /** Starts PHP, signs in and shows the board. After this it keeps itself up to date. */
   async open(): Promise<void> {
+    const round = this.round;
     if (!(await this.engine.start())) return;
     await this.session.signIn('editor');
-    await this.refresh();
+    if (round === this.round) await this.refresh();
+    if (round !== this.round) return;
     this.isOpen.set(true);
-    void this.follow(++this.round);
+    void this.follow(round);
   }
 
   /** A new PHP with a new database: all pages are empty again. */
   async restart(): Promise<void> {
     this.round++;
+    for (const listener of this.restartListeners) listener();
     this.engine.stop();
     this.session.forget();
     this.cursor = 0;
+    this.known.clear();
     this.isOpen.set(false);
     this.events.set([]);
     this.startedAt.set(null);
@@ -79,10 +86,17 @@ export class Desk {
     return () => this.listeners.delete(listener);
   }
 
+  /** Calls back before a restart throws everything away. */
+  onRestart(listener: () => void): void {
+    this.restartListeners.add(listener);
+  }
+
   async startAll(): Promise<void> {
     const now = Date.now();
     const prompt = this.prompt();
-    await firstValueFrom(this.http.post('/api/desk/start', { prompt }));
+    const round = this.round;
+    await firstValueFrom(this.http.post('/api/desk/start', { prompt })).catch(ignoreCutOff);
+    if (round !== this.round) return;
     this.usedPrompt.set(prompt);
     // Not before the answer: until then all pages are still new, which looks the same as all being done.
     this.startedAt.set(now);
@@ -102,21 +116,22 @@ export class Desk {
 
   /** Every decision names the ticket that was on the screen, so nobody undoes another person's work without noticing. */
   private async decide(page: PageRow, method: 'post' | 'put', what: string, body: object): Promise<PageRow> {
+    const round = this.round;
     try {
-      const row = await firstValueFrom(this.http.request<PageRow>(method, `/api/pages/${page.id}/${what}`, { body: { ...body, ticket: page.ticket } }));
-      this.finishedAt.set(null);
-      return row;
+      return await firstValueFrom(this.http.request<PageRow>(method, `/api/pages/${page.id}/${what}`, { body: { ...body, ticket: page.ticket } }));
     } catch (error) {
+      if (error instanceof CutOff) throw error;
       const said = error instanceof HttpErrorResponse ? (error.error as { message?: string } | null)?.message : undefined;
       throw new Error(said ?? 'That didn’t work. Please try again.');
     } finally {
-      await this.refresh();
+      if (round === this.round) await this.refresh();
     }
   }
 
   async refresh(): Promise<void> {
     const seen = this.engine.pulse();
-    const news = await firstValueFrom(this.http.get<DeskAnswer>('/api/desk', { params: { since: this.cursor } }));
+    const news = await firstValueFrom(this.http.get<DeskAnswer>('/api/desk', { params: { since: this.cursor } })).catch(ignoreCutOff);
+    if (news === undefined) return;
     this.seen = seen;
     this.cursor = news.cursor;
     this.aiPausedUntil.set(news.aiPausedUntil);
@@ -125,9 +140,11 @@ export class Desk {
       for (const page of news.pages) rows.set(page.id, page);
       this.rows.set(rows);
     }
-    if (news.events.length > 0) {
-      this.events.update((events) => [...news.events.toReversed(), ...events].slice(0, 200));
-      for (const event of news.events) for (const listener of this.listeners) listener(event);
+    const fresh = news.events.filter((event) => !this.known.has(event.id));
+    if (fresh.length > 0) {
+      for (const event of fresh) this.known.add(event.id);
+      this.events.update((events) => [...fresh, ...events].toSorted((a, b) => b.id - a.id).slice(0, 200));
+      for (const event of fresh) for (const listener of this.listeners) listener(event);
     }
     if (this.startedAt() !== null && this.finishedAt() === null && !this.isWorking()) this.finishedAt.set(Date.now());
   }

@@ -1,4 +1,5 @@
 /** Mistakes we put into an AI answer on purpose, to show what the desk does with them. Wherever one appears it is labelled. */
+import type { Recordings } from "./recordings";
 
 interface Copy {
   sections?: { heading: string; body: string }[];
@@ -16,4 +17,12 @@ export function wrongPrice(copy: Copy): { copy: Copy; planted: string } | null {
     return { copy: changed, planted: `${price[0]} became ${wrong}` };
   }
   return null;
+}
+
+/** The drafts that can get a wrong price, because what the AI made of it was recorded as the next draft. */
+export function plantable(recordings: Recordings): string[] {
+  return Object.entries(recordings).filter(([key, { answer }]) => {
+    const next = key.replace(/\/(\d+)(\/new)?$/, (_, number) => `/${Number(number) + 1}`);
+    return recordings[next]?.corrects !== undefined && next !== key && wrongPrice(answer as Copy) !== null;
+  }).map(([key]) => key);
 }

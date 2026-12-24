@@ -16,7 +16,7 @@ const WHATS_NEW = [
   'Every shop’s manager answered one more question, and the page opens with that.',
 ];
 const STATES: Record<string, string> = { fine: 'Fine', look: 'Look at it', broken: 'Broken' };
-/** The result of this morning. The one that was built in may be older. */
+/** The watcher's newest result, once it has run on GitHub. The one that was built in may be older. */
 const NEWEST = 'https://raw.githubusercontent.com/CheePHeng/HoldThePage/proof/watch.json';
 
 /** Everything that was measured, for people who don't want to take somebody's word for it. */
@@ -78,7 +78,7 @@ const NEWEST = 'https://raw.githubusercontent.com/CheePHeng/HoldThePage/proof/wa
             and tried them one at a time.
           </p>
           <p>
-            We read all of them first. {{ checks.noMistakes }} turned out to be no mistake at all and don’t count.
+            All of them were read first: {{ checks.noMistakes }} turned out to be no mistake at all and don’t count.
           </p>
           <h3>Two false alarms</h3>
           <p>
@@ -104,6 +104,10 @@ const NEWEST = 'https://raw.githubusercontent.com/CheePHeng/HoldThePage/proof/wa
           {{ kill.workers }} workers made {{ kill.pages | number }} pages on a real {{ database }} database. Meanwhile a script killed one of them every 0.4
           seconds, wherever it was in its work. Some answers came so late that another worker already had the page.
         </p>
+        <p>
+          Whoever takes a page gets a ticket with the next number, and only the newest ticket counts. The same test without tickets shows what they prevent.
+          Both runs also look for pages that lost their place in the queue, so the tickets are the only difference.
+        </p>
         <h3>The first run lost two pages</h3>
         <p>
           A worker that came back too late was turned away, as it should be. But the queue then deleted its job, which by that time belonged to the next
@@ -117,10 +121,14 @@ const NEWEST = 'https://raw.githubusercontent.com/CheePHeng/HoldThePage/proof/wa
           </thead>
           <tbody>
             <tr><th scope="row">Workers killed</th><td>{{ kill.kills }}</td><td>{{ careless.kills }}</td></tr>
-            <tr><th scope="row">Pages online</th><td>{{ kill.website.online | number }} of {{ kill.pages | number }}</td><td>{{ careless.website.online | number }} of {{ careless.pages | number }}</td></tr>
-            <tr><th scope="row">Pages lost</th><td><b class="good">{{ kill.pages - kill.live }}</b></td><td><b class="bad">{{ careless.pages - careless.live }}</b></td></tr>
-            <tr><th scope="row">Pages that went online twice</th><td><b class="good">{{ kill.website.changedTwice }}</b></td><td><b class="bad">{{ careless.website.changedTwice }}</b></td></tr>
             <tr><th scope="row">Late workers turned away</th><td>{{ kill.refused }}</td><td>{{ careless.refused }}</td></tr>
+            @for (row of mishaps; track row.what) {
+              <tr>
+                <th scope="row">{{ row.what }}</th>
+                <td><b [class]="row.tickets === 0 ? 'good' : 'bad'">{{ row.tickets }}</b></td>
+                <td><b [class]="row.without === 0 ? 'good' : 'bad'">{{ row.without }}</b></td>
+              </tr>
+            }
             <tr><th scope="row">Time</th><td>{{ kill.seconds }} s</td><td>{{ careless.seconds }} s</td></tr>
           </tbody>
         </table>
@@ -128,8 +136,11 @@ const NEWEST = 'https://raw.githubusercontent.com/CheePHeng/HoldThePage/proof/wa
           <summary>For engineers</summary>
           <p>
             {{ kill.database }}, queue in {{ kill.queue }}, {{ kill.machine }}. SIGKILL to a random worker every 400 ms, 3% of the AI’s answers later than the
-            queue’s retry_after. Both runs use the same seed. The run without tickets also leaves out the search for pages that lost their job. The website
-            was asked again for {{ kill.website.askedAgain }} pages it already had and changed nothing, because every request carries its revision.
+            queue’s retry_after. pages:rescue runs every few seconds in both. The website was asked again for {{ kill.website.askedAgain }} pages it already had
+            and changed nothing, because every request carries its revision.
+            @if (careless.tries > 1) {
+              The run without tickets is number {{ careless.tries }}: before it, nothing had happened twice.
+            }
           </p>
         </details>
       </div>
@@ -137,15 +148,20 @@ const NEWEST = 'https://raw.githubusercontent.com/CheePHeng/HoldThePage/proof/wa
 
     <section>
       <div>
-        <h2>With {{ table.pages | number }} pages, the list still opens at once</h2>
+        <h2>With {{ table.pages | number }} pages, the database answers the wall in {{ wallMs / 1000 | number: '1.2-2' }} seconds</h2>
         <p>
           Forty-eight pages are quick whatever you do. So we filled the database with {{ table.pages | number }} pages and {{ table.events | number }} lines of
           history, and counted how many rows it has to read for each question.
         </p>
+        <p>
+          When the wall opens, it asks for the first {{ table.wall.shows }} pages, the newest lines of the history, and how many pages are in each state. For more
+          pages than fit on a wall, the server also has a list with 50 pages a screen. This dashboard doesn’t use it.
+        </p>
         <h3>Adding an index while people work</h3>
         <p>
-          The simple way copies the whole table, and nobody can save anything for {{ table.index.copying.longestWaitMs / 1000 | number: '1.1-1' }} seconds. Done in
-          place, the longest save took {{ table.index.online.longestWaitMs / 1000 | number: '1.1-2' }} seconds.
+          An index is like the one at the end of a book: with it, the database doesn’t have to read everything. MySQL can add an index while people save: the
+          longest save took {{ table.index.online.longestWaitMs / 1000 | number: '1.1-2' }} seconds. If it has to copy the table, as some other changes do,
+          nobody can save for {{ table.index.copying.longestWaitMs / 1000 | number: '1.1-1' }} seconds.
         </p>
       </div>
       <div class="scroll">
@@ -163,7 +179,7 @@ const NEWEST = 'https://raw.githubusercontent.com/CheePHeng/HoldThePage/proof/wa
             }
           </tbody>
         </table>
-        <p class="soft note">The last one is the slowest that is left. With many people looking, those counts belong in a table of their own.</p>
+        <p class="soft note">Counting is the slowest thing the wall asks for. With many people looking, those counts belong in a table of their own.</p>
         <details>
           <summary>For engineers</summary>
           @for (row of questions; track row.what) {
@@ -178,12 +194,12 @@ const NEWEST = 'https://raw.githubusercontent.com/CheePHeng/HoldThePage/proof/wa
 
     <section>
       <div>
-        <h2>Every morning, a browser looks at real websites</h2>
+        <h2>A watcher looks at real websites</h2>
         <p>
-          A page can break after it went online. So a watcher visits websites every morning: these are my other demos. It asks two services whether the name
-          leads anywhere, reads the certificate, asks the registry how long the domain is paid for, and opens the page in a real browser.
+          A page can break after it went online. So a watcher visits websites: these are my other demos. It asks two services whether the name leads anywhere,
+          reads the certificate, asks the registry how long the domain is paid for, and opens the page in a real browser.
         </p>
-        <p>If one is broken, the run fails and GitHub sends me a mail.</p>
+        <p>It is set up to run on GitHub every morning, and a broken site makes that run fail. The table shows its newest result.</p>
       </div>
       <div class="scroll">
         <table class="sites">
@@ -424,15 +440,23 @@ export class Results {
   protected readonly kill = kill;
   protected readonly careless = careless;
   protected readonly database = kill.database.split(' ')[0];
+  protected readonly mishaps = [
+    { what: 'Pages written twice', tickets: kill.pagesWithTwoFirstDrafts, without: careless.pagesWithTwoFirstDrafts },
+    { what: 'Pages that went online twice', tickets: kill.website.changedTwice, without: careless.website.changedTwice },
+    { what: 'Pages lost', tickets: kill.pages - kill.live, without: careless.pages - careless.live },
+  ];
 
   protected readonly table = table;
+  protected readonly wallMs = table.wall.pages.ms + table.wall.events.ms + table.wall.counts.ms;
   protected readonly questions = [
-    { what: 'The newest pages online, without an index', ...table.list.without },
-    { what: 'The same with an index', ...table.list.with },
-    { what: `Screen ${table.deep.screen.toLocaleString('en')} of that list, by skipping what comes before`, ...table.deep.offset },
-    { what: 'The same, by going on after the last row', ...table.deep.cursor },
-    { what: 'What is new since a moment ago', ...table.poll },
-    { what: 'How many pages are in each state', ...table.counts },
+    { what: `The wall opens: the first ${table.wall.shows} pages with their shops and pictures`, ...table.wall.pages },
+    { what: 'The wall opens: the newest lines of the history', ...table.wall.events },
+    { what: 'While it is open: what is new', ...table.poll },
+    { what: 'Every time: how many pages are in each state', ...table.wall.counts },
+    { what: 'The list of the pages online, newest first', ...table.list.with },
+    { what: 'The same without its index', ...table.list.without },
+    { what: `Screen ${table.deep.screen.toLocaleString('en')} of that list, going on after the last row`, ...table.deep.cursor },
+    { what: 'The same by skipping what comes before', ...table.deep.offset },
   ];
 
   protected readonly states = STATES;

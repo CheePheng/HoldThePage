@@ -1,12 +1,13 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, computed, effect, inject, input, linkedSignal, numberAttribute, resource, signal } from '@angular/core';
+import { afterNextRender, Component, computed, effect, type ElementRef, EnvironmentInjector, inject, input, linkedSignal, numberAttribute, resource, signal, viewChild } from '@angular/core';
+import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { Desk } from '../core/desk';
-import { SPEED } from '../core/engine';
+import { Engine, SPEED } from '../core/engine';
 import { Photos } from '../core/photos';
 import { Session } from '../core/session';
 import { short, tell, worker } from '../core/story';
-import type { Copy, PageRow, Status } from '../core/types';
+import type { Copy, PageRow, Status, WholePage } from '../core/types';
 import { Edit } from './edit';
 import { type Mark, Marked } from './marked';
 
@@ -17,8 +18,22 @@ const STATUS: Record<Status, string> = {
 /** Which lines of the fact sheet a check looks at. */
 const LINES: Record<string, string[]> = {
   prices: ['Washers', 'Dryers', 'Services'], hours: ['Open'], machines: ['Washers', 'Dryers', 'Wash time', 'Parking'], contact: ['Phone', 'Address'],
-  names: ['Shop', 'Address', 'Shop cat', 'Nearby'], offers: ['Services', 'Wi-Fi', 'Parking', 'Payment'],
+  names: ['Shop', 'Address', 'Shop cat', 'Nearby'], nearby: ['Nearby'], cat: ['Shop cat', 'Anything else'],
+  offers: ['Services', 'Wi-Fi', 'Parking', 'Payment'], denied: ['Services', 'Wi-Fi', 'Parking', 'Payment'],
 };
+/** The points a page needs to go online: pass_score in api/config/desk.php. */
+const NEEDED = 75;
+/** What the engine puts behind the AI's name when there was no other recording to play. */
+const AGAIN = ' (played again)';
+
+/** Why a page is held, in one sentence. Only the check counts mistakes. Without that number, something else stopped the page. */
+export function whyHeld(page: WholePage): string {
+  const { score, mistakes } = page.events.findLast((event) => event.what === 'held')?.detail ?? {};
+  if (mistakes === undefined) return `Held: ${(page.why ?? '').replace(/^./, (first) => first.toLowerCase()).replace(/\.$/, '')}.`;
+  // Praise costs points, and so does a title without the town or a page that is too short.
+  if (mistakes === 0) return `Held: the marks below cost too many points. The page has ${score} of 100 and needs ${NEEDED}.`;
+  return page.versions.at(-1)?.byAi ? 'Held: the AI still has a mistake in it.' : 'Held: there is still a mistake in it.';
+}
 
 /** One page: the draft with the marks in it, the fact sheet beside it, and what a person can do about it. */
 @Component({
@@ -28,14 +43,14 @@ const LINES: Record<string, string[]> = {
     <p class="back"><a routerLink="/">Back to the wall</a></p>
     @if (page(); as page) {
       <div class="title">
-        <h1>{{ name() }}</h1>
-        <p [class]="'chip ' + status()">{{ statusText() }}</p>
+        <h1 #heading tabindex="-1">{{ name() }}</h1>
+        <p role="status" [class]="'chip ' + status()">{{ statusText() }}</p>
         @if (status() === 'live') {
           <a class="see" [routerLink]="['/website', page.slug]">See it on the website</a>
         }
       </div>
 
-      @if (page.versions.length === 0 && gap() === undefined) {
+      @if (page.versions.length === 0 && status() !== 'held') {
         <p class="empty soft">{{ status() === 'new' ? 'Nobody has started this page yet. Go back to the wall and press “Write all 48 pages”.' : 'The AI is writing the first draft…' }}</p>
       }
 
@@ -89,17 +104,22 @@ const LINES: Record<string, string[]> = {
                 <button type="button" [attr.aria-pressed]="one.number === version.number" (click)="chosen.set(one.number)">
                   Draft {{ one.number }}
                   @if (one.score !== null) {
-                    <span>{{ one.score }} points</span>
+                    <span>{{ one.score }} of 100<span class="sr-only"> points</span></span>
                   }
                 </button>
               }
-              <p class="soft">{{ version.byAi ? 'by ' + version.by + ', in ' + (version.tookMs / 1000 * speed | number: '1.0-0') + ' seconds' : 'by ' + version.by }}</p>
+              @if (!isReplay()) {
+                <p class="soft">{{ version.byAi ? 'by ' + version.by + ', in ' + (version.tookMs / 1000 * speed | number: '1.0-0') + ' seconds' : 'by ' + version.by }}</p>
+              }
             </div>
 
             @if (isEditing()) {
-              <app-edit [copy]="version.copy" (saved)="rewrite($event)" (closed)="isEditing.set(false)" />
+              <app-edit [copy]="version.copy" (saved)="rewrite($event)" (closed)="stopEditing()" />
             } @else {
               <div class="draft typed">
+                @if (isReplay()) {
+                  <p class="replay">The same recording again: no other draft was recorded for this shop.</p>
+                }
                 <div class="google">
                   <p class="label">In Google</p>
                   <p class="big"><app-marked [text]="version.copy.title" [marks]="marks('title')" /></p>
@@ -120,9 +140,12 @@ const LINES: Record<string, string[]> = {
           </article>
 
           <aside class="verdict">
+            @if (why(); as why) {
+              <p class="why">{{ why }}</p>
+            }
             <h2>{{ numbered().length === 0 ? 'No marks' : numbered().length === 1 ? '1 mark' : numbered().length + ' marks' }}</h2>
             @if (numbered().length === 0) {
-              <p class="soft">{{ version.score === null ? 'The check comes next.' : 'Every price, time, number and name agrees with the fact sheet.' }}</p>
+              <p class="soft">{{ version.score === null ? 'The check comes next.' : 'The checks compared it with the fact sheet and found nothing.' }}</p>
             }
             <ol class="marks">
               @for (mark of numbered(); track mark.id) {
@@ -140,7 +163,7 @@ const LINES: Record<string, string[]> = {
                   {{ fixes() === 1 ? 'Put the right value in' : 'Put the right values in' }}
                 </button>
               }
-              <button type="button" class="button" [disabled]="isBusy()" (click)="isEditing.set(true)">Edit the text</button>
+              <button #edit type="button" class="button" [disabled]="isBusy()" (click)="isEditing.set(true)">Edit the text</button>
               <button type="button" class="button" [disabled]="isBusy()" (click)="decide(desk.writeAgain(row()!))">Ask the AI for another draft</button>
               @if (status() === 'held') {
                 @if (session.person()?.role === 'editor') {
@@ -158,6 +181,15 @@ const LINES: Record<string, string[]> = {
               <p class="problem" role="alert">{{ problem() }}</p>
             }
           </aside>
+        } @else if (why(); as why) {
+          <section class="ask">
+            <h2>There is no draft yet</h2>
+            <p>{{ why }}</p>
+            <button type="button" class="button main" [disabled]="isBusy()" (click)="decide(desk.writeAgain(row()!))">Ask the AI for another draft</button>
+            @if (problem()) {
+              <p class="problem" role="alert">{{ problem() }}</p>
+            }
+          </section>
         }
       </div>
 
@@ -179,7 +211,10 @@ const LINES: Record<string, string[]> = {
           </p>
         </section>
       }
-    } @else {
+    } @else if (desk.isOpen() && row() === undefined) {
+      <div class="title"><h1>There is no such page</h1></div>
+      <p>The wall has 48 of them, one for each shop.</p>
+    } @else if (engine.state() !== 'failed') {
       <p class="empty soft">{{ desk.isOpen() ? 'Opening the page…' : 'Starting PHP in your browser…' }}</p>
     }
   `,
@@ -299,6 +334,9 @@ const LINES: Record<string, string[]> = {
     .ask form {
       max-width: 320px;
     }
+    .ask > .button {
+      justify-self: start;
+    }
 
     .tabs {
       display: flex;
@@ -353,6 +391,13 @@ const LINES: Record<string, string[]> = {
       border-bottom: 1px dashed #9aa3a8;
       font-size: 16px;
     }
+    .replay {
+      margin-bottom: 26px;
+      padding: 10px 14px;
+      border-left: 4px solid var(--blue);
+      background: var(--blue-wash);
+      font: 400 15px/1.4 var(--sans);
+    }
     .label {
       color: var(--soft);
       font: 500 13.500px/1.4 var(--sans);
@@ -405,7 +450,8 @@ const LINES: Record<string, string[]> = {
       border-radius: 3px;
       background: #fff;
     }
-    .problem {
+    .problem,
+    .why {
       padding: 10px 12px;
       background: var(--red-wash);
     }
@@ -459,8 +505,13 @@ const LINES: Record<string, string[]> = {
 export class Proof {
   readonly id = input.required({ transform: numberAttribute });
   protected readonly desk = inject(Desk);
+  protected readonly engine = inject(Engine);
   protected readonly session = inject(Session);
   private readonly photos = inject(Photos);
+  /** Not the one of this screen: a refusal may come after the visitor has left. */
+  private readonly injector = inject(EnvironmentInjector);
+  private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
+  private readonly editButton = viewChild<ElementRef<HTMLElement>>('edit');
   protected readonly speed = SPEED;
 
   protected readonly row = computed<PageRow | undefined>(() => this.desk.page(this.id()));
@@ -486,6 +537,13 @@ export class Proof {
     const versions = this.page()?.versions ?? [];
     return versions.find((one) => one.number === this.chosen()) ?? versions.at(-1);
   });
+  private readonly isNewest = computed(() => this.version()?.number === this.page()?.versions.at(-1)?.number);
+  protected readonly isReplay = computed(() => this.version()?.by.endsWith(AGAIN) === true);
+  /** Only the newest draft was held. The ones before it went back to the AI. */
+  protected readonly why = computed(() => {
+    const page = this.page();
+    return this.status() === 'held' && page?.status === 'held' && this.isNewest() ? whyHeld(page) : null;
+  });
   protected readonly numbered = computed<Mark[]>(() => {
     const places = ['title', 'description', 'headline', 'intro'];
     const place = (field: string) => (places.includes(field) ? places.indexOf(field) : field.startsWith('sections') ? 10 : 20) * 100 + Number(/\d+/.exec(field)?.[0] ?? 0) * 2 + (/body|answer/.test(field) ? 1 : 0);
@@ -499,10 +557,10 @@ export class Proof {
     return Object.entries(this.page()?.facts ?? {}).map(([label, value]) => ({ label, value, on: on.has(label) }));
   });
   /** Only the newest draft can be decided about, and only when no worker has the page. */
-  protected readonly canDecide = computed(() => (this.status() === 'held' || this.status() === 'live') && this.version()?.number === this.page()?.versions.at(-1)?.number);
+  protected readonly canDecide = computed(() => (this.status() === 'held' || this.status() === 'live') && this.isNewest());
   protected readonly history = computed(() =>
     (this.page()?.events ?? []).flatMap((event) => {
-      const text = tell(event, this.row())?.text ?? (event.what === 'taken' ? `${worker(event.who)} took it for ${event.detail.step}` : event.what === 'queued' ? 'It was put in the queue' : null);
+      const text = tell(event, this.row(), this.engine.planted())?.text ?? (event.what === 'taken' ? `${worker(event.who)} took it for ${event.detail.step}` : event.what === 'queued' ? 'It was put in the queue' : null);
       return text === null ? [] : [{ id: event.id, ticket: event.ticket, text, time: new Date(event.at).toLocaleTimeString('en-GB') }];
     }));
 
@@ -511,6 +569,8 @@ export class Proof {
   protected readonly problem = signal('');
 
   constructor() {
+    const title = inject(Title);
+    effect(() => title.setTitle(`${this.name()} | Hold the Page`));
     effect(() => {
       this.id();
       this.isEditing.set(false);
@@ -526,19 +586,28 @@ export class Proof {
     return this.photos.address(file)();
   }
 
+  protected stopEditing(): void {
+    this.isEditing.set(false);
+    afterNextRender(() => this.editButton()?.nativeElement.focus(), { injector: this.injector });
+  }
+
   protected rewrite(copy: Copy): void {
     this.isEditing.set(false);
     const row = this.row();
     if (row !== undefined) void this.decide(this.desk.rewrite(row, copy));
   }
 
+  /** The buttons are switched off meanwhile and gone afterwards, so the focus has to be put somewhere: at the top, or back where it was. */
   protected async decide(decision: Promise<PageRow>): Promise<void> {
+    const pressed = document.activeElement;
     this.isBusy.set(true);
     this.problem.set('');
     try {
       await decision;
+      this.heading()?.nativeElement.focus();
     } catch (error) {
       this.problem.set(error instanceof Error ? error.message : String(error));
+      afterNextRender(() => (pressed instanceof HTMLElement && pressed.isConnected ? pressed : this.heading()?.nativeElement)?.focus(), { injector: this.injector });
     } finally {
       this.isBusy.set(false);
     }
