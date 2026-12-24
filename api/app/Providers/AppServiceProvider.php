@@ -8,10 +8,13 @@ use App\Desk\AiBreaker;
 use App\Desk\Desk;
 use App\Publishing\HttpPress;
 use App\Publishing\Press;
-use App\Support\BrowserTransport;
+use App\Support\BrowserHttp;
+use App\Support\BrowserWorker;
 use App\Writing\ChatWriter;
 use App\Writing\Writer;
 use Illuminate\Contracts\Bus\Dispatcher;
+use Illuminate\Contracts\Debug\ExceptionHandler;
+use Illuminate\Contracts\Events\Dispatcher as Events;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Eloquent\Model;
@@ -69,6 +72,13 @@ final class AppServiceProvider extends ServiceProvider
         ], config('desk.pass_score')));
 
         $this->app->when(Checks\Copies::class)->needs('$limit')->giveConfig('desk.alike_limit');
+
+        if (config('desk.transport') === 'browser') {
+            $this->app->singleton(Factory::class, fn (Application $app) => new BrowserHttp($app->make(Events::class)));
+            $this->app->extend('queue.worker', fn (mixed $worker, Application $app) => new BrowserWorker(
+                $app->make('queue'), $app->make('events'), $app->make(ExceptionHandler::class), fn () => false,
+            ));
+        }
     }
 
     public function boot(): void
@@ -78,9 +88,5 @@ final class AppServiceProvider extends ServiceProvider
         JsonResource::withoutWrapping();
         // Pages are paged by the time they changed. Without the milliseconds, a cursor skips those of the same second.
         Carbon::setToStringFormat('Y-m-d H:i:s.v');
-
-        if (config('desk.transport') === 'browser') {
-            $this->app->make(Factory::class)->globalOptions(['handler' => new BrowserTransport]);
-        }
     }
 }

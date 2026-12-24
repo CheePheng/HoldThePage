@@ -16,7 +16,7 @@ final class Names implements Check
     {
         $sheet = $proof->sheet;
         $known = [];
-        preg_match_all('/[\p{L}\d’\'-]+/u', $sheet->toText().' '.$sheet->brand.' '.self::FINE, $words);
+        preg_match_all('/[\p{L}\d’\'-]+/u', $sheet->toText().' '.$sheet->brand.' '.self::FINE.($sheet->town === 'Johor Bahru' ? ' JB' : ''), $words);
         foreach ($words[0] as $word) {
             $known[mb_strtolower($word)] = true;
         }

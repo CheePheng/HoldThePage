@@ -24,7 +24,7 @@ final class Offers implements Check
         'staff on site' => '/\b(?:friendly |helpful |our )?(?:staff|attendants?|team members?)\b|\bour (?:friendly )?team\b/i',
         'detergent' => '/\b(?:free |automatic(?:ally)? (?:dispensed )?|premium |quality |eco-friendly )(?:detergent|softener|soap)\b|\b(?:detergent|softener) (?:is |are )?(?:included|provided|dispensed|available)\b|\bvending machines?\b/i',
         'cameras' => '/\bcctv\b|\bsecurity cameras?\b|\b24[\s-]?hour security\b/i',
-        'food and drinks' => '/\b(?:free |hot )?(?:coffee|snacks?|refreshments)\b/i',
+        'food and drinks' => '/\b(?:free|hot|complimentary) (?:coffee|tea|drinks?|snacks?|refreshments)\b|\b(?:coffee|snacks?|refreshments) (?:are |is )?(?:available|provided|for sale)\b/i',
         'seating' => '/\b(?:comfortable |comfy |cosy |cozy )?(?:seating|lounge|waiting area|sofas?|chairs?)\b/i',
         'a television' => '/\b(?:tv|television)\b/i',
         'an app or a loyalty card' => '/\bloyalty\b|\bmember(?:ship|s)\b|\b(?:our|mobile) app\b/i',

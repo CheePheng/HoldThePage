@@ -38,7 +38,7 @@ final readonly class ChatWriter implements Writer
                 ])
                 ->throw();
         } catch (ConnectionException $e) {
-            throw new AiUnavailable('The AI didn’t answer in time.', previous: $e);
+            throw new AiUnavailable('The AI didn’t answer.', previous: $e);
         } catch (RequestException $e) {
             $status = $e->response->status();
             if ($status === 429 || $status >= 500) {

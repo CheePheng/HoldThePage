@@ -92,6 +92,10 @@ final class CheckerTest extends TestCase
         yield 'open all day' => ['We are open 24 hours, day and night.', Sheets::kluang(['opensAt' => 0, 'closesAt' => 1440])];
         yield 'no parking' => ['There is no parking at the shop.', Sheets::kluang(['parkingBays' => 0])];
         yield 'every day' => ['Open 7 days a week.', $sheet];
+        yield 'best clothes' => ['Ironing isn’t offered, so hang up your best outfits.', $sheet];
+        yield 'a snack from next door' => ['Grab a snack at the wet market while you wait.', $sheet];
+        yield 'machines for drying' => ["For drying, we have {$sheet->dryers} machines.", $sheet];
+        yield 'JB' => ['A laundry in JB.', Sheets::kluang(['town' => 'Johor Bahru'])];
         yield 'the cat' => ['Our cat Stokin says hello.', $sheet];
     }
 

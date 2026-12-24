@@ -15,6 +15,9 @@ use App\Writing\WrittenDraft;
 use DateTimeInterface;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Http\Client\RequestException;
+use Illuminate\Queue\MaxAttemptsExceededException;
+use Throwable;
 
 /** Step 1: ask the AI for a draft. It takes seconds, so this is where a worker is most likely to die or be overtaken. */
 final class WriteDraft implements ShouldQueue
@@ -23,6 +26,12 @@ final class WriteDraft implements ShouldQueue
 
     /** Must stay below the queue's retry_after, or a slow worker and its replacement would write at the same time. */
     public int $timeout = 60;
+
+    /** Without the AI a page waits for hours, but an error in our own code won't go away by trying again. */
+    public int $maxExceptions = 3;
+
+    /** @var list<int> seconds between those tries */
+    public array $backoff = [2, 10];
 
     public function __construct(public readonly int $pageId)
     {
@@ -68,9 +77,13 @@ final class WriteDraft implements ShouldQueue
         $desk->handIn($ticket, fn (Page $page) => $this->save($page, $written));
     }
 
-    public function failed(): void
+    public function failed(?Throwable $why): void
     {
-        app(Desk::class)->hold($this->pageId, 'The AI never answered');
+        app(Desk::class)->hold($this->pageId, match (true) {
+            $why instanceof RequestException => "The AI refused the request (error {$why->response->status()})",
+            $why instanceof MaxAttemptsExceededException => 'The AI never answered',
+            default => 'Something broke while it was being written. The log says what',
+        });
     }
 
     private function brief(): Brief

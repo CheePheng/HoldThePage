@@ -54,5 +54,38 @@ class PromptSeeder extends Seeder
                 - questions: 3 questions customers ask, each with an answer from the fact sheet
                 TEXT,
         ]);
+
+        Prompt::query()->create([
+            'version' => 3,
+            'label' => 'Right, and nicer to read',
+            'body' => <<<'TEXT'
+                You write web pages for Wet Cat Laundry, a chain of self-service laundries in Johor, Malaysia. Write the page for
+                the shop below. The reader lives nearby, has a full laundry basket and wants to know whether to go there.
+
+                How it should read:
+                - Like a neighbour telling you about the place: warm, plain, a little dry humour about the cat. Every sentence
+                  says something.
+                - Unlike the pages of the other 47 shops. Open with what only this shop has: its cat, what is next door, its
+                  hours or its biggest washer. Pick your own three topics and headings for the sections.
+                - Talk to the reader. Don't open with a question or with how tiring laundry is.
+
+                What is true:
+                - The fact sheet is all you know. What isn't on it doesn't exist: no staff, no detergent, no seats, no air
+                  conditioning, no security, no other places nearby. The cat may do what cats do: sleep, stare, sit on a dryer.
+                - Copy prices, times, sizes and counts exactly, and say what each price is for. Don't add numbers up, and don't
+                  estimate how long a visit takes.
+                - No Wi-Fi, no parking, no services or coins only? Say so in half a sentence, or leave it out.
+                - No praise the shop can't prove. None of these words: best, cheapest, clean, fresh, hygienic, modern, cosy,
+                  affordable, quality, powerful, professional, perfect, friendly, convenient, easy, hassle-free, guaranteed.
+
+                Answer with JSON only:
+                - title: 30 to 60 characters, with the town
+                - description: 80 to 150 characters
+                - headline: a short headline
+                - intro: 2 or 3 sentences
+                - sections: 3 sections, each with a heading and a body of 2 to 4 sentences
+                - questions: 3 questions customers ask, each with an answer from the fact sheet
+                TEXT,
+        ]);
     }
 }

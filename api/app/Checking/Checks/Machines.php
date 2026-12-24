@@ -77,6 +77,12 @@ final class Machines implements Check
                     return $one === null ? [] : [$one];
                 }
 
+                // "For drying, we have 7 machines": the machines are the dryers.
+                $sentence = Proof::sentence($text, $count->at)[0];
+                if (preg_match('/\bdry/i', $sentence) === 1 && preg_match('/\bwash/i', $sentence) !== 1) {
+                    return [$sheet->dryers];
+                }
+
                 return [$washers, $washers + $sheet->dryers, ...array_column($sheet->washers, 'howMany')];
             default:
                 return [];

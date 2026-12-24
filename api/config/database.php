@@ -39,9 +39,11 @@ return [
             'prefix' => '',
             'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
             'busy_timeout' => 5000,
-            'journal_mode' => env('DB_JOURNAL'),
-            'synchronous' => env('DB_SYNCHRONOUS'),
-            'transaction_mode' => 'DEFERRED',
+            'journal_mode' => env('DB_JOURNAL', 'WAL'),
+            'synchronous' => env('DB_SYNCHRONOUS', 'NORMAL'),
+            // Several workers share this file. Taking the write lock at the start makes them wait for each other; taking it
+            // halfway (DEFERRED) fails at once with "database is locked".
+            'transaction_mode' => 'IMMEDIATE',
         ],
 
         'mysql' => [

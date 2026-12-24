@@ -1,0 +1,9 @@
+// Only for `wrangler dev` while recording drafts. It gives the recorder access to Workers AI through the developer's own
+// login, so no key is stored anywhere. Never deployed.
+{
+  "name": "hold-the-page-recorder",
+  "main": "worker.js",
+  "compatibility_date": "2026-11-18",
+  "ai": { "binding": "AI", "remote": true },
+  "vars": { "MAX_NEURONS": 3000 }
+}

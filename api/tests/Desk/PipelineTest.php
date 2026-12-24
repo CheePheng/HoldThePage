@@ -5,6 +5,7 @@ namespace Tests\Desk;
 use App\Enums\PageStatus;
 use App\Repositories\PageRepository;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Tests\Support\World;
 
 final class PipelineTest extends DeskTestCase
@@ -132,6 +133,22 @@ final class PipelineTest extends DeskTestCase
 
         $this->assertSame(PageStatus::Held, $this->page()->status);
         $this->assertSame([], $this->world->asked);
+    }
+
+    public function test_an_error_that_wont_go_away_holds_the_page_after_three_tries(): void
+    {
+        $this->shops();
+        $this->world->answers = array_fill(0, 9, fn () => Http::response('Wrong key', 401));
+        $this->desk('boss')->start(1);
+
+        for ($try = 0; $try < 6; $try++) {
+            $this->work();
+            $this->travel(15)->seconds();
+        }
+
+        $this->assertCount(3, $this->world->asked);
+        $this->assertSame(PageStatus::Held, $this->page()->status);
+        $this->assertSame('The AI refused the request (error 401)', $this->page()->held_because);
     }
 
     /** @return array<string, int> */
