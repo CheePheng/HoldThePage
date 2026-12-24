@@ -100,8 +100,9 @@ readonly class Desk
             return $page;
         });
 
+        // Outside the transaction, or the note about it would be taken back.
         if ($page === null) {
-            throw new Overtaken("Page {$ticket->pageId} has gone to another worker.");
+            throw Overtaken::with($ticket);
         }
         $this->sendOn($page);
 
@@ -114,16 +115,57 @@ readonly class Desk
         return $page->ticket === $ticket->number;
     }
 
-    /** The step couldn't be done now. The job stays in the queue, so nothing new is sent. */
+    /**
+     * The step couldn't be done now. The job stays in the queue, so nothing new is sent.
+     *
+     * @throws Overtaken when the page isn't this worker's any more, and neither is its job
+     */
     public function putBack(Ticket $ticket, string $why): void
     {
-        $this->db->transaction(function () use ($ticket, $why): void {
-            $page = Page::query()->lockForUpdate()->findOrFail($ticket->pageId);
-            if (! $this->isNewest($page, $ticket)) {
-                return;
-            }
+        $this->whileNewest($ticket, function (Page $page) use ($ticket, $why): void {
             $page->moveTo($page->status->before())->fill(['worker' => null, 'deaths' => 0, 'job_sent_at' => now()])->save();
             $page->note('put-back', $ticket->worker, ['why' => $why]);
+        });
+    }
+
+    /**
+     * The number under which this text goes to the website.
+     *
+     * The website ignores a number that it has. So a text keeps its number until we know that it arrived, and another text
+     * never gets one that was used, not even when nobody heard the website's answer.
+     *
+     * @throws Overtaken
+     */
+    public function revisionFor(Ticket $ticket, string $text): int
+    {
+        $hash = hash('sha256', $text);
+
+        return $this->whileNewest($ticket, function (Page $page) use ($hash): int {
+            $isOnItsWay = $page->sent_revision > $page->revision;
+            if (! $isOnItsWay || $page->sent_hash !== $hash) {
+                $page->fill(['sent_revision' => $page->sent_revision + 1, 'sent_hash' => $hash])->save();
+            }
+
+            return $page->sent_revision;
+        });
+    }
+
+    /**
+     * Does something under the page's lock, if the ticket is still the newest.
+     *
+     * @template T
+     *
+     * @param  Closure(Page): T  $do
+     * @return T
+     *
+     * @throws Overtaken
+     */
+    public function whileNewest(Ticket $ticket, Closure $do): mixed
+    {
+        return $this->db->transaction(function () use ($ticket, $do): mixed {
+            $page = Page::query()->lockForUpdate()->findOrFail($ticket->pageId);
+
+            return $this->isNewest($page, $ticket) ? $do($page) : throw Overtaken::with($ticket);
         });
     }
 

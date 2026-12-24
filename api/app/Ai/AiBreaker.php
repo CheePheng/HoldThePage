@@ -35,6 +35,12 @@ final readonly class AiBreaker
         return $this->cache->add(self::TRIAL, 1, 60) ? 0 : 2;
     }
 
+    /** The one that was let through had no question after all: the next one may go. */
+    public function notAsked(): void
+    {
+        $this->cache->forget(self::TRIAL);
+    }
+
     public function answered(): void
     {
         if ($this->cache->get(self::FAILURES) !== null || $this->pausedUntil() !== null) {

@@ -3,6 +3,7 @@
 namespace App\Jobs\Middleware;
 
 use App\Ai\AiBreaker;
+use App\Ai\AiService;
 use App\Ai\AiUnavailable;
 use App\Jobs\DrawPicture;
 use App\Jobs\WriteDraft;
@@ -11,7 +12,7 @@ use Closure;
 /** Sends a job back to the queue for a while when the AI doesn't answer, instead of failing it. */
 final readonly class WaitForTheAi
 {
-    public function __construct(private AiBreaker $breaker) {}
+    public function __construct(private AiBreaker $breaker, private AiService $ai) {}
 
     /** @param Closure(WriteDraft|DrawPicture): void $next */
     public function handle(WriteDraft|DrawPicture $job, Closure $next): void
@@ -23,12 +24,20 @@ final readonly class WaitForTheAi
             return;
         }
 
+        $this->ai->answered = null;
+        $retryAfter = null;
         try {
             $next($job);
-            $this->breaker->answered();
         } catch (AiUnavailable $e) {
-            $this->breaker->failed($e->retryAfter);
-            $job->release(max($e->retryAfter ?? 0, $this->delay($job->attempts())));
+            $retryAfter = $e->retryAfter;
+            $job->release(max($retryAfter ?? 0, $this->delay($job->attempts())));
+        } finally {
+            // Not how the job ended, but how its last request did: some jobs find out that they have nothing to ask.
+            match ($this->ai->answered) {
+                true => $this->breaker->answered(),
+                false => $this->breaker->failed($retryAfter),
+                null => $this->breaker->notAsked(),
+            };
         }
     }
 

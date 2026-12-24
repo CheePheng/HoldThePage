@@ -8,6 +8,7 @@ use App\Enums\PageStatus;
 use App\Jobs\Middleware\KeepTheJob;
 use App\Jobs\Middleware\WaitForTheAi;
 use App\Models\Page;
+use App\Models\Photo;
 use App\Pictures\Coat;
 use App\Pictures\Looker;
 use App\Pictures\Painter;
@@ -48,7 +49,10 @@ final class DrawPicture implements ShouldQueue
     /** @return list<object> */
     public function middleware(): array
     {
-        return [app(WaitForTheAi::class), app(KeepTheJob::class)];
+        // A page that has its picture only passes through here, and that works without the AI, too.
+        $hasOne = Photo::query()->where('page_id', $this->pageId)->whereNull('problem')->exists();
+
+        return $hasOne ? [app(KeepTheJob::class)] : [app(WaitForTheAi::class), app(KeepTheJob::class)];
     }
 
     public function handle(Desk $desk, Painter $painter, Looker $looker, Filesystem $files): void

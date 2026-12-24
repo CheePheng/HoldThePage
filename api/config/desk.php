@@ -19,6 +19,8 @@ return [
     'pictures' => [
         'model' => env('IMAGE_MODEL', 'flux-2-klein-4b'),
         'eyes' => env('VISION_MODEL', 'gemma-4-26b'),
+        // Looking is quicker than painting, and both have to fit into the time of one job.
+        'look_timeout' => (int) env('LOOK_TIMEOUT', 25),
         'max_tries' => 3,
     ],
 
@@ -42,6 +44,9 @@ return [
 
     // Whether two of the demo's fact sheets have a hole that a person has to fill.
     'with_gaps' => (bool) env('DESK_WITH_GAPS', true),
+
+    // The board loads this many pages at first. For more there is the list (/api/pages), a screen at a time.
+    'wall' => 500,
 
     // Seconds after which a page without a job gets a new one.
     'rescue_after' => (int) env('DESK_RESCUE_AFTER', 15),

@@ -3,18 +3,22 @@
 namespace Tests\Desk;
 
 use App\Desk\Desk;
+use App\Desk\Editor;
 use App\Desk\Overtaken;
 use App\Enums\PageStatus;
 use App\Jobs\PublishPage;
 use App\Jobs\WriteDraft;
 use App\Models\Page;
+use App\Models\User;
 use App\Publishing\PageTemplate;
 use App\Publishing\Press;
 use App\Publishing\PressOrder;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Contracts\Queue\Queue;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Http;
 use RuntimeException;
+use Tests\Support\World;
 
 /** What happens when workers die, hang and come back. */
 final class TicketTest extends DeskTestCase
@@ -176,6 +180,99 @@ final class TicketTest extends DeskTestCase
         $this->assertSame(1, $this->app->make(Queue::class)->size('rewriting'), 'It doesn’t have to wait behind all the new pages again.');
         $this->work();
         $this->assertSame(PageStatus::Live, $this->page()->status);
+    }
+
+    public function test_a_waiting_page_whose_job_vanished_is_rescued(): void
+    {
+        $this->shops();
+        $this->desk('boss')->start(1);
+        $this->app->make(Queue::class)->clear('writing');
+
+        $this->travel(170)->seconds();
+        Artisan::call('pages:rescue');
+        $this->assertSame(0, $this->jobs());
+
+        $this->travel(20)->seconds();
+        Artisan::call('pages:rescue');
+        Artisan::call('pages:rescue');
+        $this->assertSame(1, $this->jobs());
+        $this->work();
+        $this->assertSame(PageStatus::Live, $this->page()->status);
+    }
+
+    public function test_a_page_that_only_waits_for_its_turn_is_left_alone(): void
+    {
+        $this->shops(2);
+        $this->desk('boss')->start(1, 2);
+
+        $this->travel(3)->hours();
+        Artisan::call('pages:rescue');
+
+        $this->assertSame(2, $this->jobs());
+        $this->assertSame(['queued'], $this->history());
+    }
+
+    /** The website took the page, nobody heard its answer, and then a person changed the text. */
+    public function test_a_corrected_page_never_goes_out_under_a_number_that_was_used(): void
+    {
+        $this->shops();
+        $this->desk('boss')->start(1);
+        $this->work(jobs: 3);
+        $this->world->loseTheReceipt = true;
+        $this->work(jobs: 1);
+        $this->assertSame(PageStatus::Drawn, $this->page()->status);
+        $this->desk('boss')->hold(1, 'The website never answered');
+
+        $user = User::query()->create(['name' => 'Tan', 'email' => 'tan@wetcat.test', 'role' => 'editor', 'password' => 'x']);
+        $page = Page::query()->with('latestDraft')->findOrFail(1);
+        $copy = $page->latestDraft?->pageCopy()->with('headline', 'Another headline');
+        $this->assertNotNull($copy);
+        $this->app->make(Editor::class)->rewrite(1, $page->ticket, $user, $copy);
+        $this->work();
+
+        $this->assertSame(PageStatus::Live, $this->page()->status);
+        $this->assertStringContainsString('Another headline', $this->world->site['johor-bahru']);
+        $this->assertSame(['johor-bahru-r1', 'johor-bahru-r2'], $this->world->orders);
+    }
+
+    public function test_a_late_worker_that_gets_no_answer_leaves_the_page_to_its_successor(): void
+    {
+        $this->shops();
+        $this->desk('boss')->start(1);
+        $second = null;
+        $this->world->answers = [function () use (&$second): mixed {
+            $second = $this->desk('second')->take(1, PageStatus::Writing);
+
+            return World::down()();
+        }];
+        $this->work(jobs: 1);
+
+        $this->assertNotNull($second);
+        $this->assertSame([PageStatus::Writing, 'second'], [$this->page()->status, $this->page()->worker]);
+        $this->travel(60)->seconds();
+        $this->work();
+        $this->assertCount(1, $this->world->asked, 'Nobody takes the page from the second worker before its time is over.');
+        $this->desk('second')->handIn($second, fn (Page $page) => $page->moveTo(PageStatus::Held));
+        $this->assertSame(PageStatus::Held, $this->page()->status);
+    }
+
+    public function test_a_late_worker_that_fails_for_good_doesnt_stop_the_page(): void
+    {
+        $this->shops();
+        $this->desk('boss')->start(1);
+        $refused = fn () => Http::response('Wrong key', 401);
+        $this->world->answers = [$refused, $refused, function () use ($refused): mixed {
+            $this->desk('second')->take(1, PageStatus::Writing);
+
+            return $refused();
+        }];
+        for ($try = 0; $try < 3; $try++) {
+            $this->work(jobs: 1);
+            $this->travel(15)->seconds();
+        }
+
+        $this->assertCount(3, $this->world->asked);
+        $this->assertSame([PageStatus::Writing, 'second'], [$this->page()->status, $this->page()->worker]);
     }
 
     private function assertOvertaken(callable $handIn): void

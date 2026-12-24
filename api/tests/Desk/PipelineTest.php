@@ -3,11 +3,26 @@
 namespace Tests\Desk;
 
 use App\Ai\AiBreaker;
+use App\Checking\Check;
+use App\Checking\Checker;
+use App\Checking\Checks\Copies;
+use App\Checking\Proof;
+use App\Desk\Desk;
 use App\Enums\PageStatus;
+use App\Jobs\CheckDraft;
+use App\Jobs\DrawPicture;
+use App\Jobs\PublishPage;
+use App\Jobs\WriteDraft;
+use App\Publishing\HttpPress;
 use App\Repositories\PageRepository;
+use Closure;
+use Illuminate\Console\Scheduling\Event;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Tests\Support\World;
+use TypeError;
 
 final class PipelineTest extends DeskTestCase
 {
@@ -149,6 +164,163 @@ final class PipelineTest extends DeskTestCase
         $this->assertSame(PageStatus::Held, $this->page()->status);
         $this->assertSame('4 workers stopped in the middle of this page', $this->page()->held_because);
         $this->assertSame([], $this->world->asked);
+    }
+
+    public function test_a_job_that_doesnt_ask_the_ai_says_nothing_about_it(): void
+    {
+        $this->shops(2);
+        $this->page()->shop()->firstOrFail()->washers()->where('kg', 18)->update(['price_sen' => null]);
+        $breaker = $this->app->make(AiBreaker::class);
+        foreach (range(1, 3) as $_) {
+            $breaker->failed();
+        }
+        $this->travel(11)->seconds(); // the pause is over, and the first one may try
+
+        $this->desk('boss')->start(1);
+        $this->work();
+        $this->assertSame([PageStatus::Held, 0], [$this->page()->status, count($this->world->asked)]);
+        $this->assertNotNull($breaker->pausedUntil(), 'The AI hasn’t answered anybody yet.');
+
+        $this->desk('boss')->start(2);
+        $this->work();
+        $this->assertSame(PageStatus::Live, $this->page(2)->status, 'The next one may try right away.');
+        $this->assertNull($breaker->pausedUntil());
+    }
+
+    public function test_a_refusal_is_an_answer_too(): void
+    {
+        $this->shops();
+        $breaker = $this->app->make(AiBreaker::class);
+        foreach (range(1, 3) as $_) {
+            $breaker->failed();
+        }
+        $this->travel(11)->seconds();
+        $this->world->answers = [fn () => Http::response('Wrong key', 401)];
+        $this->desk('boss')->start(1);
+        $this->work(jobs: 1);
+
+        $this->assertCount(1, $this->world->asked);
+        $this->assertNull($breaker->pausedUntil());
+    }
+
+    public function test_a_refusal_says_why(): void
+    {
+        $this->shops();
+        $this->world->answers = array_fill(0, 3, fn () => Http::response(['error' => ['message' => 'There is no such model']], 404));
+        $this->desk('boss')->start(1);
+        for ($try = 0; $try < 3; $try++) {
+            $this->work();
+            $this->travel(15)->seconds();
+        }
+
+        $this->assertSame([PageStatus::Held, 'The AI refused the request (error 404): There is no such model'], [$this->page()->status, $this->page()->held_because]);
+    }
+
+    /** The painter works, but the one that looks at its pictures doesn't: every try would cost another picture. */
+    public function test_half_an_ai_that_is_down_stops_the_workers_too(): void
+    {
+        $this->shops(4);
+        $this->world->seen = array_fill(0, 50, World::down());
+        $this->desk('boss')->start(1, 2, 3, 4);
+        $this->work(queues: ['checking', 'writing']);
+        $this->assertSame(['approved' => 4], $this->counts());
+        $this->work();
+
+        $this->assertCount(3, $this->world->wishes);
+        $this->assertNotNull($this->app->make(AiBreaker::class)->pausedUntil());
+    }
+
+    public function test_a_check_with_a_bug_is_not_a_dead_worker(): void
+    {
+        $this->shops();
+        $broken = new class implements Check
+        {
+            public function look(Proof $proof): iterable
+            {
+                throw new TypeError('a bug in a check');
+            }
+        };
+        $this->app->bind(Checker::class, fn () => new Checker(['broken' => $broken], 75));
+        $this->desk('boss')->start(1);
+        for ($try = 0; $try < 4; $try++) {
+            $this->work();
+            $this->travel(15)->seconds();
+        }
+
+        $this->assertSame([PageStatus::Held, 'The check itself failed'], [$this->page()->status, $this->page()->held_because]);
+        $this->assertNotContains('taken-over', $this->history());
+        $this->assertSame(1, DB::table('failed_jobs')->count());
+    }
+
+    /** Two workers look at two pages that read alike, in the same moment. */
+    public function test_two_copies_cant_slip_past_each_other(): void
+    {
+        config(['desk.alike_limit' => 0.45]);
+        $this->shops(2);
+        $this->desk('boss')->start(1, 2);
+        $this->work(queues: ['writing']);
+        $this->assertSame(['written' => 2], $this->counts());
+
+        $copies = $this->app->make(Copies::class);
+        $meanwhile = fn () => $this->app->call([new CheckDraft(2), 'handle']);
+        $slow = new class($copies, $meanwhile) implements Check
+        {
+            private bool $isFirst = true;
+
+            public function __construct(private readonly Copies $copies, private readonly Closure $meanwhile) {}
+
+            public function look(Proof $proof): iterable
+            {
+                $found = iterator_to_array($this->copies->look($proof), false);
+                if ($this->isFirst) {
+                    $this->isFirst = false;
+                    ($this->meanwhile)();
+                }
+
+                return $found;
+            }
+        };
+        $this->app->bind(Checker::class, fn () => new Checker(['copies' => $slow], 75));
+        $this->app->call([new CheckDraft(1), 'handle']);
+
+        $this->assertLessThan(2, $this->counts()['approved'] ?? 0, 'One of the two has to be noticed.');
+    }
+
+    public function test_every_job_has_time_for_all_its_requests(): void
+    {
+        $ai = config('desk.ai.timeout');
+        $jobs = [
+            'one text' => [new WriteDraft(1), $ai],
+            'a picture and a look at it' => [new DrawPicture(1), $ai + config('desk.pictures.look_timeout')],
+            'a picture and a page for the website' => [new PublishPage(1), 2 * HttpPress::TIMEOUT],
+        ];
+        foreach ($jobs as $what => [$job, $needs]) {
+            $this->assertGreaterThan($needs, $job->timeout, $what);
+            $this->assertLessThan(config('queue.connections.database.retry_after'), $job->timeout, $what);
+        }
+    }
+
+    public function test_a_rescue_that_was_killed_doesnt_stop_the_next_ones(): void
+    {
+        $rescue = collect($this->app->make(Schedule::class)->events())->first(fn (Event $event) => str_contains((string) $event->command, 'pages:rescue'));
+
+        $this->assertTrue($rescue?->withoutOverlapping);
+        $this->assertSame(1, $rescue->expiresAt, 'minutes');
+    }
+
+    public function test_a_long_name_of_a_computer_fits(): void
+    {
+        $name = (string) getenv('WORKER_NAME');
+        putenv('WORKER_NAME=a-computer-with-a-name-that-somebody-thought-about-for-a-long-time-4711');
+        try {
+            $this->app->forgetInstance(Desk::class);
+            $worker = $this->app->make(Desk::class)->worker;
+        } finally {
+            putenv("WORKER_NAME={$name}");
+        }
+
+        $this->assertSame(40, strlen($worker));
+        $this->assertStringEndsWith('-4711', $worker);
     }
 
     public function test_a_long_outage_costs_no_page(): void

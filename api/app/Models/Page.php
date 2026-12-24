@@ -25,6 +25,8 @@ use Illuminate\Support\Carbon;
  * @property int|null $score
  * @property string|null $held_because
  * @property int $revision
+ * @property int $sent_revision
+ * @property string|null $sent_hash
  * @property Carbon|null $live_at
  * @property Carbon|null $job_sent_at
  * @property Carbon $updated_at

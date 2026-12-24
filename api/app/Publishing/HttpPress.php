@@ -8,6 +8,9 @@ use Illuminate\Http\Client\Response;
 
 final readonly class HttpPress implements Press
 {
+    /** Seconds for one request. PublishPage makes two. */
+    public const int TIMEOUT = 20;
+
     public function __construct(private Factory $http, private string $url, private string $key) {}
 
     public function publish(PressOrder $order): PressReceipt
@@ -29,7 +32,7 @@ final readonly class HttpPress implements Press
     {
         try {
             $response = $this->http->baseUrl($this->url)->withToken($this->key)->withHeaders($headers)
-                ->connectTimeout(5)->timeout(20)->withBody($body, $type)->put($path);
+                ->connectTimeout(5)->timeout(self::TIMEOUT)->withBody($body, $type)->put($path);
         } catch (ConnectionException) {
             throw new PressUnavailable('The website didn’t answer.');
         }

@@ -48,6 +48,22 @@ enum PageStatus: string
         };
     }
 
+    /**
+     * Where the job for a waiting page can be. The first step has two queues: Desk::nextJob() picks one.
+     *
+     * @return list<string>
+     */
+    public function queues(): array
+    {
+        return match ($this) {
+            self::Waiting => ['rewriting', 'writing'],
+            self::Written => ['checking'],
+            self::Approved => ['drawing'],
+            self::Drawn => ['publishing'],
+            default => [],
+        };
+    }
+
     public function needsWorker(): bool
     {
         return in_array($this, [self::Waiting, self::Written, self::Approved, self::Drawn], true);

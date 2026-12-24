@@ -14,6 +14,7 @@ use DateTimeInterface;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Throwable;
 
 /**
  * Step 4: put the page on the website.
@@ -26,9 +27,13 @@ final class PublishPage implements ShouldQueue
 {
     use Queueable;
 
-    public int $timeout = 30;
+    /** Enough for the picture and the page, one request each. */
+    public int $timeout = 50;
 
     public int $maxExceptions = 3;
+
+    /** @var list<int> seconds between those tries */
+    public array $backoff = [2, 10];
 
     public function __construct(public readonly int $pageId)
     {
@@ -54,17 +59,20 @@ final class PublishPage implements ShouldQueue
             return;
         }
 
-        $page = Page::query()->with(['latestDraft', 'photo', 'shop' => ['client', 'washers', 'services']])->findOrFail($this->pageId);
-
         try {
+            $page = Page::query()->with(['latestDraft', 'photo', 'shop' => ['client', 'washers', 'services']])->findOrFail($this->pageId);
             $photo = $page->photo?->file === null ? null : $press->upload($page->photo->file, (string) $files->get("photos/{$page->photo->file}"));
-            $order = new PressOrder(slug: $page->shop->slug, revision: $page->revision + 1, html: $template->render($page, $photo));
+            $html = $template->render($page, $photo);
+            $order = new PressOrder(slug: $page->shop->slug, revision: $desk->revisionFor($ticket, $html), html: $html);
             $receipt = $press->publish($order);
         } catch (PressUnavailable $e) {
             $desk->putBack($ticket, $e->getMessage());
             $this->release(random_int(2, 5) * min(12, $this->attempts()));
 
             return;
+        } catch (Throwable $e) {
+            $desk->putBack($ticket, GaveUp::because($e, 'The website'));
+            throw $e;
         }
 
         $desk->handIn($ticket, function (Page $live) use ($page, $order, $receipt, $ticket): void {
@@ -80,8 +88,8 @@ final class PublishPage implements ShouldQueue
         });
     }
 
-    public function failed(): void
+    public function failed(?Throwable $why): void
     {
-        app(Desk::class)->hold($this->pageId, 'The website didn’t take the page');
+        app(Desk::class)->hold($this->pageId, GaveUp::because($why, 'The website'));
     }
 }

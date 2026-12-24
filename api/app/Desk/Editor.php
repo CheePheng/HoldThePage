@@ -9,6 +9,7 @@ use App\Models\Page;
 use App\Models\Shop;
 use App\Models\User;
 use App\Writing\FactSheet;
+use App\Writing\Gap;
 use App\Writing\PageCopy;
 
 /** What a person can do with a page that was held back. */
@@ -43,28 +44,34 @@ final readonly class Editor
     {
         return $this->desk->decide($pageId, $ticketSeen, function (Page $page) use ($user, $reason): void {
             $this->draftOf($page);
+            // The website shows the fact sheet's prices and phone number beside the text.
+            $gap = $this->gapsOf($page)[0] ?? null;
+            if ($gap !== null) {
+                throw new OutOfTurn($gap->why);
+            }
             $page->moveTo(PageStatus::Approved);
             $page->note('approved', $user->name, ['why' => $reason]);
         });
     }
 
-    /** Writes down what the client answered about a missing fact. Then the AI may start. */
+    /** Writes down what the client answered about a missing fact. Then the AI may start, or the check if there is a text already. */
     public function fillIn(int $pageId, int $ticketSeen, User $user, string $fact, string|int $value): Page
     {
         return $this->desk->decide($pageId, $ticketSeen, function (Page $page) use ($user, $fact, $value): void {
+            if (! in_array($fact, array_column($this->gapsOf($page), 'fact'), true)) {
+                throw new OutOfTurn('That isn’t missing on the fact sheet.');
+            }
             $shop = Shop::query()->findOrFail($page->shop_id);
             if ($fact === 'phone') {
                 $shop->update(['phone' => $value]);
                 $what = "the phone number is {$value}";
             } else {
                 $kg = (int) substr($fact, strlen('price-'));
-                $changed = $shop->washers()->where('kg', $kg)->update(['price_sen' => $value]);
-                if ($changed !== 1) {
-                    throw new OutOfTurn("This shop has no {$kg} kg washer.");
-                }
+                $shop->washers()->where('kg', $kg)->update(['price_sen' => $value]);
                 $what = "a {$kg} kg load costs ".FactSheet::money((int) $value);
             }
-            $page->moveTo(PageStatus::Waiting)->fill(['held_because' => null]);
+            $isWritten = $page->latestDraft()->exists();
+            $page->moveTo($isWritten ? PageStatus::Written : PageStatus::Waiting)->fill(['held_because' => null]);
             $page->note('filled-in', $user->name, ['why' => $what]);
         });
     }
@@ -76,6 +83,12 @@ final readonly class Editor
             $page->moveTo(PageStatus::Waiting)->fill(['held_because' => null]);
             $page->note('queued', $user->name);
         });
+    }
+
+    /** @return list<Gap> */
+    private function gapsOf(Page $page): array
+    {
+        return FactSheet::of(Shop::query()->with(['client', 'washers', 'services'])->findOrFail($page->shop_id))->gaps();
     }
 
     private function draftOf(Page $page): Draft

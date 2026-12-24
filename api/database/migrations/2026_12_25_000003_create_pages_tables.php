@@ -30,6 +30,8 @@ return new class extends Migration
             $table->unsignedTinyInteger('score')->nullable();
             $table->string('held_because', 200)->nullable();
             $table->unsignedInteger('revision')->default(0)->comment('the revision that is live, 0 if none');
+            $table->unsignedInteger('sent_revision')->default(0)->comment('the last one that was sent, whether or not it arrived');
+            $table->char('sent_hash', 64)->nullable()->comment('its text');
             $table->timestamp('live_at', 3)->nullable();
             // Null while the next job hasn't reached the queue yet: pages:rescue looks for it.
             $table->timestamp('job_sent_at', 3)->nullable();
@@ -37,7 +39,6 @@ return new class extends Migration
 
             // The dashboard lists one status at a time, newest first.
             $table->index(['status', 'status_at', 'id']);
-            $table->index(['updated_at', 'id']);
         });
 
         Schema::create('drafts', function (Blueprint $table) {

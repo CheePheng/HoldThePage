@@ -28,6 +28,12 @@ final class World
     /** @var array<string, int> the revision that is online, by slug */
     public array $online = [];
 
+    /** @var array<string, string> what the website shows, by slug */
+    public array $site = [];
+
+    /** Whether the website takes the next page and its answer gets lost on the way back. */
+    public bool $loseTheReceipt = false;
+
     /** @var list<callable(array<string, mixed>): mixed> answers for the next requests: they get the right page and may change it */
     public array $answers = [];
 
@@ -96,7 +102,13 @@ final class World
         $revision = (int) $request->header('X-Revision')[0];
         $this->orders[] = $request->header('Idempotency-Key')[0];
         $already = ($this->online[$slug] ?? 0) >= $revision;
-        $this->online[$slug] = max($this->online[$slug] ?? 0, $revision);
+        if (! $already) {
+            [$this->online[$slug], $this->site[$slug]] = [$revision, $request->body()];
+        }
+        if ($this->loseTheReceipt) {
+            $this->loseTheReceipt = false;
+            throw new ConnectionException('Connection reset');
+        }
 
         return Http::response(['url' => "https://wetcat.test/{$slug}", 'already' => $already], $already ? 200 : 201);
     }

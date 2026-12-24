@@ -41,10 +41,14 @@ abstract class DeskTestCase extends TestCase
         return Page::query()->findOrFail($id);
     }
 
-    /** Runs a real queue worker until there is nothing it may do right now. */
-    protected function work(int $jobs = 0): void
+    /**
+     * Runs a real queue worker until there is nothing it may do right now.
+     *
+     * @param  list<string>  $queues
+     */
+    protected function work(int $jobs = 0, array $queues = self::QUEUES): void
     {
-        Artisan::call('queue:work', ['--stop-when-empty' => true, '--queue' => implode(',', self::QUEUES), '--max-jobs' => $jobs, '--sleep' => 0]);
+        Artisan::call('queue:work', ['--stop-when-empty' => true, '--queue' => implode(',', $queues), '--max-jobs' => $jobs, '--sleep' => 0]);
     }
 
     /** Jobs in the queue, whether it is in the database or in Redis: waiting, delayed or taken by a worker. */

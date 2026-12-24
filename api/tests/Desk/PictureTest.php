@@ -2,8 +2,10 @@
 
 namespace Tests\Desk;
 
+use App\Ai\AiBreaker;
 use App\Enums\PageStatus;
 use App\Pictures\Coat;
+use App\Pictures\Picture;
 use App\Pictures\Seen;
 use App\Pictures\Wish;
 use Illuminate\Support\Facades\Http;
@@ -93,6 +95,39 @@ final class PictureTest extends DeskTestCase
         $this->travel(5)->seconds();
         $this->work();
         $this->assertSame(PageStatus::Live, $this->page()->status);
+    }
+
+    public function test_a_picture_that_cannot_be_saved_is_never_put_online_empty(): void
+    {
+        // A folder with the name of the first picture is in the way. The second one gets another name.
+        $names = array_map(fn (int $number) => (new Picture("\xFF\xD8 a picture of {$number}", 'image/jpeg', 'test', 0))->fileName('johor-bahru'), [1, 2]);
+        Storage::disk('local')->makeDirectory("photos/{$names[0]}");
+        $this->desk('boss')->start(1);
+        for ($try = 0; $try < 3; $try++) {
+            $this->work();
+            $this->travel(15)->seconds();
+        }
+
+        $this->assertSame([PageStatus::Live, $names[1]], [$this->page()->status, $this->page()->photo?->file]);
+        $this->assertSame([$names[1] => 1], $this->world->uploads);
+        $this->assertStringContainsString($names[1], $this->world->site['johor-bahru']);
+    }
+
+    public function test_a_page_that_has_its_picture_doesnt_wait_for_the_ai(): void
+    {
+        $this->desk('boss')->start(1);
+        $this->work(jobs: 3);
+        $this->assertSame(PageStatus::Drawn, $this->page()->status);
+        $this->page()->moveTo(PageStatus::Approved)->save();
+        $this->desk('boss')->sendOn($this->page());
+        $this->app->make(AiBreaker::class)->failed(300);
+        $this->app->make(AiBreaker::class)->failed(300);
+        $this->app->make(AiBreaker::class)->failed(300);
+
+        $this->work();
+
+        $this->assertSame(PageStatus::Live, $this->page()->status);
+        $this->assertNotNull($this->app->make(AiBreaker::class)->pausedUntil(), 'Nobody has heard from the AI yet.');
     }
 
     #[DataProvider('pictures')]

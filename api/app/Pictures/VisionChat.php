@@ -7,7 +7,7 @@ use App\Ai\AiService;
 /** Shows the picture to a chat model that can see. It isn't told what the shop's cat looks like, or it would just agree. */
 final readonly class VisionChat implements Looker
 {
-    public function __construct(private AiService $ai, private string $model) {}
+    public function __construct(private AiService $ai, private string $model, private int $timeout) {}
 
     public function look(string $about, Picture $picture): Seen
     {
@@ -36,7 +36,7 @@ final readonly class VisionChat implements Looker
                 ],
                 'required' => ['cats', 'coat', 'writing', 'people', 'body_is_right'],
             ]]],
-        ]);
+        ], $this->timeout);
 
         $said = $response->json('choices.0.message.content');
         if (is_string($said)) {

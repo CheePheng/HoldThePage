@@ -4,9 +4,13 @@ namespace Tests\Api;
 
 use App\Enums\PageStatus;
 use App\Models\Page;
+use App\Models\PageEvent;
+use App\Models\Shop;
 use App\Writing\FactSheet;
 use Database\Seeders\DatabaseSeeder;
+use Illuminate\Support\Facades\Hash;
 use Tests\Desk\DeskTestCase;
+use Tests\Support\World;
 
 final class ApiTest extends DeskTestCase
 {
@@ -22,6 +26,89 @@ final class ApiTest extends DeskTestCase
         $this->postJson('/api/desk/start')->assertUnauthorized();
         $this->postJson('/api/login', ['email' => 'editor@wetcat.test', 'password' => 'wrong'])
             ->assertUnprocessable()->assertJsonPath('message', 'That email and password don’t match.');
+    }
+
+    public function test_without_a_token_the_answer_is_401_for_every_client(): void
+    {
+        $this->get('/api/desk')->assertUnauthorized();
+        $this->get('/api/pages/1', ['Accept' => 'text/html'])->assertUnauthorized();
+    }
+
+    /** The time an answer takes would tell who has an account, if only a known address cost the work of a password check. */
+    public function test_an_unknown_address_costs_as_much_work_as_a_wrong_password(): void
+    {
+        $hash = Hash::partialMock();
+        $hash->shouldReceive('make')->once()->andReturn('a hash');
+        $this->postJson('/api/login', ['email' => 'nobody@wetcat.test', 'password' => 'wrong'])->assertUnprocessable();
+    }
+
+    public function test_a_page_number_nobody_could_have_is_not_found(): void
+    {
+        $this->as($this->signIn('writer'))->getJson('/api/pages/99999999999999999999')->assertNotFound();
+        $this->as($this->signIn('writer'))->getJson('/api/pages/999')->assertNotFound();
+    }
+
+    /** Two workers save at the same time, and the one with the lower event number is a moment later. */
+    public function test_the_board_doesnt_miss_a_change_that_was_saved_late(): void
+    {
+        $token = $this->signIn('writer');
+        $this->desk('boss')->start(1, 2);
+        $ask = fn (int $since) => $this->as($token)->getJson("/api/desk?since={$since}")->assertOk();
+        $start = $ask(0)->json('cursor');
+
+        PageEvent::query()->create(['id' => $start + 2, 'page_id' => 2, 'what' => 'taken', 'who' => 'quick']);
+        $first = $ask($start);
+        $this->assertSame(['quick'], array_column($first->json('events'), 'who'));
+
+        PageEvent::query()->create(['id' => $start + 1, 'page_id' => 1, 'what' => 'taken', 'who' => 'slow']);
+        $second = $ask($first->json('cursor'));
+        $this->assertContains('slow', array_column($second->json('events'), 'who'));
+        $this->assertContains(1, array_column($second->json('pages'), 'id'));
+
+        $ask($second->json('cursor'))->assertJsonCount(0, 'pages')->assertJsonCount(0, 'events');
+    }
+
+    /** A worker's changes were taken back, and its number is gone for good. */
+    public function test_a_number_that_never_comes_doesnt_stop_the_board(): void
+    {
+        $token = $this->signIn('writer');
+        $this->desk('boss')->start(1);
+        $ask = fn (int $since) => $this->as($token)->getJson("/api/desk?since={$since}")->assertOk();
+        $start = $ask(0)->json('cursor');
+        PageEvent::query()->create(['id' => $start + 2, 'page_id' => 1, 'what' => 'taken', 'who' => 'quick']);
+
+        $this->travel(11)->seconds();
+        $cursor = $ask($start)->json('cursor');
+        $this->assertSame($start + 2, $cursor);
+        $ask($cursor)->assertJsonCount(0, 'events');
+    }
+
+    public function test_a_board_that_was_away_for_long_gets_the_newest_events(): void
+    {
+        $token = $this->signIn('writer');
+        $this->desk('boss')->start(...range(1, 48));
+        for ($i = 0; $i < 100; $i++) {
+            PageEvent::query()->create(['page_id' => 1 + $i % 48, 'what' => 'taken']);
+        }
+
+        [$first, $last] = [PageEvent::query()->min('id'), PageEvent::query()->max('id')];
+        $news = $this->as($token)->getJson("/api/desk?since={$first}")->assertOk()->assertJsonCount(48, 'pages')->assertJsonCount(100, 'events');
+        $this->assertSame([$last, $last], [$news->json('cursor'), $news->json('events.99.id')]);
+    }
+
+    public function test_the_first_number_may_be_any(): void
+    {
+        $token = $this->signIn('writer');
+        PageEvent::query()->create(['id' => 5000, 'page_id' => 1, 'what' => 'taken']);
+
+        $this->as($token)->getJson('/api/desk')->assertOk()->assertJsonPath('cursor', 5000);
+    }
+
+    public function test_the_board_never_loads_more_pages_than_fit_on_a_wall(): void
+    {
+        config(['desk.wall' => 10]);
+
+        $this->as($this->signIn('writer'))->getJson('/api/desk')->assertOk()->assertJsonCount(10, 'pages')->assertJsonPath('counts.new', 48);
     }
 
     public function test_signing_out_ends_the_token(): void
@@ -135,6 +222,56 @@ final class ApiTest extends DeskTestCase
 
         $this->as($token)->getJson("/api/pages/{$id}")->assertJsonPath('status', 'live')->assertJsonPath('gaps', [])
             ->assertJsonPath('mail', null)->assertJsonPath('facts.Washers', '2 of 10 kg (RM 5 a load), 4 of 15 kg (RM 9 a load)');
+    }
+
+    public function test_a_missing_price_keeps_a_page_off_the_website_whoever_writes_it(): void
+    {
+        $id = Page::query()->whereRelation('shop', 'slug', 'muar')->valueOrFail('id');
+        $this->desk('boss')->start($id);
+        $this->work();
+        $editor = $this->signIn('editor');
+        $ticket = fn () => $this->page($id)->ticket;
+
+        $copy = World::rightPage(FactSheet::of(Shop::query()->with(['client', 'washers', 'services'])->where('slug', 'muar')->firstOrFail())->toText());
+        $this->as($editor)->putJson("/api/pages/{$id}/copy", ['ticket' => $ticket(), 'copy' => $copy])->assertOk();
+        $this->work();
+        $this->assertSame([PageStatus::Held, 'The fact sheet has no price for the 15 kg washer.'], [$this->page($id)->status, $this->page($id)->held_because]);
+
+        $this->as($editor)->postJson("/api/pages/{$id}/approval", ['ticket' => $ticket(), 'reason' => 'Looks fine to me'])
+            ->assertConflict()->assertJsonPath('message', 'The fact sheet has no price for the 15 kg washer.');
+        $this->work();
+        $this->assertSame([], $this->world->orders);
+    }
+
+    public function test_a_text_that_a_person_wrote_is_checked_again_when_the_price_is_known(): void
+    {
+        $id = Page::query()->whereRelation('shop', 'slug', 'muar')->valueOrFail('id');
+        $this->desk('boss')->start($id);
+        $this->work();
+        $editor = $this->signIn('editor');
+        $copy = [...World::rightPage(FactSheet::of(Shop::query()->with(['client', 'washers', 'services'])->where('slug', 'muar')->firstOrFail())->toText()), 'headline' => 'Written by a person'];
+        $this->as($editor)->putJson("/api/pages/{$id}/copy", ['ticket' => $this->page($id)->ticket, 'copy' => $copy])->assertOk();
+        $this->work();
+
+        $this->as($editor)->putJson("/api/pages/{$id}/facts", ['ticket' => $this->page($id)->ticket, 'fact' => 'price-15', 'value' => '9'])->assertOk();
+        $this->work();
+
+        $this->assertSame([], $this->world->asked, 'The AI has nothing to write here.');
+        $this->assertSame(PageStatus::Live, $this->page($id)->status);
+        $this->assertStringContainsString('Written by a person', $this->world->site['muar']);
+    }
+
+    public function test_only_what_is_missing_can_be_filled_in(): void
+    {
+        $this->desk('boss')->start(1);
+        $this->work();
+        $price = fn () => $this->page()->shop()->firstOrFail()->washers()->where('kg', 12)->value('price_sen');
+        $before = $price();
+
+        $this->as($this->signIn('writer'))->putJson('/api/pages/1/facts', ['ticket' => $this->page()->ticket, 'fact' => 'price-12', 'value' => '99'])
+            ->assertConflict()->assertJsonPath('message', 'That isn’t missing on the fact sheet.');
+
+        $this->assertSame([$before, PageStatus::Live], [$price(), $this->page()->status]);
     }
 
     public function test_the_pages_can_start_with_older_instructions(): void

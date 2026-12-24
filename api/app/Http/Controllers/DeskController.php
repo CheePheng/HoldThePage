@@ -27,7 +27,7 @@ final class DeskController extends Controller
             'counts' => $pages->counts(),
             'pages' => PageRow::collection($pages->changedSince($since)),
             'events' => EventLine::collection($events),
-            'cursor' => $events->last()->id ?? $since,
+            'cursor' => $pages->goOnFrom($since, $events),
             'aiPausedUntil' => $breaker->pausedUntil(),
         ]);
     }

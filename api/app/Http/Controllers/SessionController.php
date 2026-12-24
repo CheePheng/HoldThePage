@@ -18,7 +18,11 @@ final class SessionController extends Controller
         $input = $request->validate(['email' => ['required', 'email'], 'password' => ['required', 'string', 'max:200']]);
         $user = User::query()->where('email', $input['email'])->first();
 
-        // The same answer for a wrong address and a wrong password, so nobody can find out who has an account.
+        // The same answer for a wrong address and a wrong password, so nobody can find out who has an account. It takes the
+        // same time, too: checking a password is slow on purpose, and so is this.
+        if ($user === null) {
+            Hash::make($input['password']);
+        }
         if ($user === null || ! Hash::check($input['password'], $user->password)) {
             throw ValidationException::withMessages(['email' => 'That email and password don’t match.']);
         }

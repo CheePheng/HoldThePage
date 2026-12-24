@@ -41,7 +41,8 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->singleton(Desk::class, fn (Application $app) => new Desk(
             $app->make(ConnectionInterface::class),
             $app->make(Dispatcher::class),
-            getenv('WORKER_NAME') ?: gethostname().'-'.getmypid(),
+            // The end tells two workers apart, so a long name loses its beginning.
+            substr(getenv('WORKER_NAME') ?: gethostname().'-'.getmypid(), -40),
             config('desk.deaths'),
         ));
 
@@ -58,7 +59,9 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->bind(Writer::class, fn (Application $app) => new ChatWriter($app->make(AiService::class), config('desk.ai.model')));
         $this->app->bind(HiddenMistakes::class, fn (Application $app) => new HiddenMistakes($app->make(AiService::class), config('desk.ai.model')));
         $this->app->bind(Painter::class, fn (Application $app) => new ImagesApi($app->make(AiService::class), config('desk.pictures.model')));
-        $this->app->bind(Looker::class, fn (Application $app) => new VisionChat($app->make(AiService::class), config('desk.pictures.eyes')));
+        $this->app->bind(Looker::class, fn (Application $app) => new VisionChat(
+            $app->make(AiService::class), config('desk.pictures.eyes'), config('desk.pictures.look_timeout'),
+        ));
 
         $this->app->bind(Press::class, fn (Application $app) => new HttpPress(
             $app->make(Factory::class),
