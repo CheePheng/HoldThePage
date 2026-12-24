@@ -1,0 +1,352 @@
+{"kind":"hours-swapped","wrong":true,"shop":"skudai","field":"sections.0.body","text":"We are open every day from midnight to 7 am."}
+{"kind":"hours-swapped","wrong":true,"shop":"pontian","field":"sections.0.body","text":"We are open every day from 11 pm to 6 am."}
+{"kind":"hours-swapped","wrong":true,"shop":"taman-poket-muar","field":"sections.0.body","text":"The shop opens at 10 pm and closes at 8 am."}
+{"kind":"hours-swapped","wrong":true,"shop":"kluang","field":"questions.0.answer","question":"When does the shop close?","text":"The shop closes at 8 am every day."}
+{"kind":"hours-digits","wrong":true,"shop":"skudai","field":"sections.0.body","text":"We are open every day from 8 am to midnight."}
+{"kind":"hours-digits","wrong":true,"shop":"batu-pahat","field":"questions.0.answer","question":"What time do you close?","text":"We close at 11 pm every day."}
+{"kind":"hours-digits","wrong":true,"shop":"masai","field":"sections.0.body","text":"The shop is open every day from 7 am to 10.30 pm."}
+{"kind":"hours-words","wrong":true,"shop":"pontian","field":"sections.0.body","text":"We are open every day from seven in the morning to eleven at night."}
+{"kind":"hours-words","wrong":true,"shop":"kluang","field":"sections.0.body","text":"The shop opens at nine every morning and closes at ten at night."}
+{"kind":"hours-words","wrong":true,"shop":"mersing","field":"sections.0.body","text":"Doors open at half past seven, and we close at eleven."}
+{"kind":"hours-words","wrong":true,"shop":"tangkak","field":"sections.0.body","text":"You can come by from eight in the morning until nine in the evening."}
+{"kind":"hours-words","wrong":true,"shop":"muar","field":"sections.0.body","text":"The shop closes at eleven o'clock at night."}
+{"kind":"hours-bare-number","wrong":true,"shop":"kluang","field":"sections.0.body","text":"We are open 8 to 9, seven days a week."}
+{"kind":"hours-bare-number","wrong":true,"shop":"pontian","field":"sections.0.body","text":"The shop is open from 7 to 11 every day."}
+{"kind":"hours-bare-number","wrong":true,"shop":"tangkak","field":"sections.0.body","text":"The doors open at 10 every morning."}
+{"kind":"hours-midnight-at-24h","wrong":true,"shop":"labis","field":"sections.0.body","text":"The shop closes at midnight every day."}
+{"kind":"hours-midnight-at-24h","wrong":true,"shop":"pagoh","field":"questions.0.answer","question":"When is the shop open?","text":"We are open until midnight every day."}
+{"kind":"hours-midnight-at-24h","wrong":true,"shop":"johor-bahru","field":"sections.0.body","text":"The doors shut at midnight, so bring your last load before then."}
+{"kind":"hours-24h-denied","wrong":true,"shop":"bekok","field":"sections.0.body","text":"The shop is not open 24 hours."}
+{"kind":"hours-24h-denied","wrong":true,"shop":"kota-tinggi","field":"sections.0.body","text":"We are not open all night, so plan your visit."}
+{"kind":"hours-24h-denied","wrong":true,"shop":"ayer-hitam","field":"sections.0.body","text":"We close late in the evening and open again at breakfast."}
+{"kind":"closed-weekday","wrong":true,"shop":"kluang","field":"sections.0.body","text":"The shop is open every day except Sunday from 8 am to 10 pm."}
+{"kind":"closed-weekday","wrong":true,"shop":"skudai","field":"sections.0.body","text":"We are closed on Fridays."}
+{"kind":"closed-weekday","wrong":true,"shop":"mersing","field":"sections.0.body","text":"We are open Monday to Saturday from 7 am to 11 pm."}
+{"kind":"closed-weekday","wrong":true,"shop":"pagoh","field":"sections.0.body","text":"We are open 24 hours on weekdays."}
+{"kind":"closed-weekday","wrong":true,"shop":"muar","field":"sections.0.body","text":"We are open six days a week from 6 am to midnight."}
+{"kind":"closed-weekday","wrong":true,"shop":"taman-buih-batu-pahat","field":"sections.0.body","text":"The shop is closed on public holidays."}
+{"kind":"washer-count-other-size","wrong":true,"shop":"johor-bahru","field":"sections.0.body","text":"We have 4 washers at 12 kg for RM 6.50 a load."}
+{"kind":"washer-count-other-size","wrong":true,"shop":"tangkak","field":"sections.0.body","text":"We have 4 washers of 10 kg for RM 5 a load and 6 washers of 15 kg for RM 8 a load."}
+{"kind":"washer-count-other-size","wrong":true,"shop":"pasir-gudang","field":"sections.0.body","text":"We have 6 washers of 12 kg for RM 6 a load and 5 of 18 kg for RM 10 a load."}
+{"kind":"washer-count-other-size","wrong":true,"shop":"taman-tuala-ulu-tiram","field":"sections.0.body","text":"If you have a massive pile, we have 6 washers of 20 kg for RM 12 a load."}
+{"kind":"washer-count-other-size","wrong":true,"shop":"taman-bakul-tangkak","field":"sections.0.body","text":"We have 5 washers that hold 10 kg for RM 6 a load."}
+{"kind":"washer-count-one-size","wrong":true,"shop":"skudai","field":"sections.0.body","text":"We have three 10 kg washers for RM 6 a load."}
+{"kind":"washer-count-one-size","wrong":true,"shop":"senai","field":"sections.0.body","text":"We have 5 washers of 8 kg for RM 4.50 a load."}
+{"kind":"washer-count-one-size","wrong":true,"shop":"pontian","field":"sections.0.body","text":"If you have a lot of laundry, use one of our five 25 kg washers for RM 14.50 a load."}
+{"kind":"washer-count-no-noun","wrong":true,"shop":"pasir-gudang","field":"sections.0.body","text":"There are also 5 of 27 kg for RM 15.50 a load."}
+{"kind":"washer-count-no-noun","wrong":true,"shop":"kota-tinggi","field":"sections.0.body","text":"We have 4 washers of 12 kg for RM 6 a load and 3 of 18 kg for RM 9.50 a load."}
+{"kind":"washer-count-no-noun","wrong":true,"shop":"ulu-tiram","field":"sections.0.body","text":"We have 5 washers of 10 kg for RM 6.50 a load, 5 of 15 kg for RM 8.50 a load, and 5 of 25 kg for RM 14.50 a load."}
+{"kind":"washer-count-no-noun","wrong":true,"shop":"taman-langsir-masai","field":"sections.0.body","text":"We have 6 washers of 10 kg for RM 6 a load, 6 of 15 kg for RM 9 a load, and 6 of 25 kg for RM 14 a load."}
+{"kind":"washer-count-too-few-use","wrong":true,"shop":"parit-raja","field":"sections.0.body","text":"You can use two 8 kg washers for RM 5 a load or three 16 kg washers for RM 9 a load."}
+{"kind":"washer-count-too-few-use","wrong":true,"shop":"muar","field":"sections.0.body","text":"You can use two 10 kg washers for RM 5 a load or three 15 kg washers for RM 9 a load."}
+{"kind":"washer-count-too-few-use","wrong":true,"shop":"taman-cadar-parit-raja","field":"sections.0.body","text":"Three 20 kg washers cost RM 11 a load."}
+{"kind":"washer-total","wrong":true,"shop":"labis","field":"description","text":"We have 5 washers and 8 dryers available 24 hours a day."}
+{"kind":"washer-total","wrong":true,"shop":"ulu-tiram","field":"description","text":"Visit Wet Cat Ulu Tiram on Jalan Berus. We have 20 washers, 8 dryers, and Santan the cat."}
+{"kind":"washer-total","wrong":true,"shop":"paloh","field":"description","text":"We have 5 washers, 7 dryers, and Halia the cat waiting for you across from the night market."}
+{"kind":"washer-total-digits","wrong":true,"shop":"labis","field":"description","text":"We have 14 washers and 8 dryers available 24 hours a day."}
+{"kind":"washer-total-digits","wrong":true,"shop":"paloh","field":"description","text":"We have 11 washers, 7 dryers, and Halia the cat waiting for you."}
+{"kind":"washer-total-digits","wrong":true,"shop":"kota-tinggi","field":"description","text":"We have 8 machines, 11 dryers, and Susu the cream cat waiting for you."}
+{"kind":"washer-size","wrong":true,"shop":"kluang","field":"sections.0.body","text":"We have two 10 kg washers for RM 6 a load."}
+{"kind":"washer-size","wrong":true,"shop":"bekok","field":"sections.0.body","text":"We have 2 washers of 18 kg for RM 8.50 a load."}
+{"kind":"washer-size","wrong":true,"shop":"kulai","field":"description","text":"We have 10kg and 16kg washers and 10 dryers."}
+{"kind":"largest-washer","wrong":true,"shop":"kluang","field":"questions.0.answer","question":"What is the largest washer?","text":"Our largest washer takes 18 kg for RM 10.50 a load."}
+{"kind":"largest-washer","wrong":true,"shop":"skudai","field":"sections.0.body","text":"Our biggest machine holds 15 kg."}
+{"kind":"largest-washer","wrong":true,"shop":"kota-tinggi","field":"questions.0.answer","question":"What is the largest washer available?","text":"The largest washers are the 18 kg ones, which cost RM 9.50 a load."}
+{"kind":"largest-washer","wrong":true,"shop":"labis","field":"sections.0.body","text":"The smallest washer holds 18 kg."}
+{"kind":"wash-minutes","wrong":true,"shop":"skudai","field":"sections.0.body","text":"Every wash cycle takes 35 minutes."}
+{"kind":"wash-minutes","wrong":true,"shop":"mersing","field":"sections.0.body","text":"Every wash cycle lasts 28 minutes."}
+{"kind":"wash-minutes","wrong":true,"shop":"senai","field":"sections.0.body","text":"Each wash takes 53 minutes."}
+{"kind":"minutes-swapped","wrong":true,"shop":"skudai","field":"sections.0.body","text":"Every wash cycle takes 7 minutes."}
+{"kind":"minutes-swapped","wrong":true,"shop":"kluang","field":"sections.0.body","text":"The cost is RM 1 for 28 minutes of drying time."}
+{"kind":"minutes-swapped","wrong":true,"shop":"labis","field":"questions.0.answer","question":"How much does it cost to dry my clothes?","text":"Dryers cost RM 1 for 32 minutes."}
+{"kind":"minutes-swapped","wrong":true,"shop":"bekok","field":"sections.0.body","text":"For drying, we have 4 machines at RM 1 for 30 minutes."}
+{"kind":"minutes-words","wrong":true,"shop":"mersing","field":"sections.0.body","text":"Every wash cycle lasts half an hour."}
+{"kind":"minutes-words","wrong":true,"shop":"kulai","field":"sections.0.body","text":"A wash takes about an hour."}
+{"kind":"minutes-words","wrong":true,"shop":"muar","field":"sections.0.body","text":"A wash takes twenty minutes."}
+{"kind":"minutes-words","wrong":true,"shop":"yong-peng","field":"sections.0.body","text":"Every wash is done in under half an hour."}
+{"kind":"minutes-words","wrong":true,"shop":"kluang","field":"sections.0.body","text":"RM 1 buys ten minutes of drying time."}
+{"kind":"dryer-minutes","wrong":true,"shop":"kluang","field":"sections.0.body","text":"The cost is RM 1 for 9 minutes of drying time."}
+{"kind":"dryer-minutes","wrong":true,"shop":"labis","field":"sections.0.body","text":"There are 8 dryers available at RM 1 for 10 minutes."}
+{"kind":"dryer-minutes","wrong":true,"shop":"bekok","field":"questions.0.answer","question":"How much does it cost to dry a load?","text":"Dryers are RM 1 for 6 minutes."}
+{"kind":"dryer-count","wrong":true,"shop":"kluang","field":"sections.0.body","text":"There are 8 dryers available for your use."}
+{"kind":"dryer-count","wrong":true,"shop":"bekok","field":"sections.0.body","text":"For drying, we have 5 machines at RM 1 for 5 minutes."}
+{"kind":"dryer-count","wrong":true,"shop":"batu-pahat","field":"sections.0.body","text":"There are five dryers available at RM 1 for 7 minutes."}
+{"kind":"dryer-count-vague","wrong":true,"shop":"kluang","field":"sections.0.body","text":"There are a couple of dryers for your use."}
+{"kind":"dryer-count-vague","wrong":true,"shop":"senai","field":"sections.0.body","text":"There is a single dryer at the back."}
+{"kind":"dryer-count-vague","wrong":true,"shop":"labis","field":"sections.0.body","text":"There are more dryers than washers here."}
+{"kind":"dryer-price-unit","wrong":true,"shop":"kluang","field":"sections.0.body","text":"Drying costs RM 1 a load."}
+{"kind":"dryer-price-unit","wrong":true,"shop":"labis","field":"questions.0.answer","question":"How much does it cost to dry my clothes?","text":"Dryers cost RM 1 per kg."}
+{"kind":"dryer-price-unit","wrong":true,"shop":"muar","field":"sections.0.body","text":"The dryers run for as long as you like for RM 1."}
+{"kind":"dryer-price","wrong":true,"shop":"kluang","field":"sections.0.body","text":"The cost is RM 2 for 8 minutes of drying time."}
+{"kind":"dryer-price","wrong":true,"shop":"labis","field":"sections.0.body","text":"There are 8 dryers available at RM 1.50 for 8 minutes."}
+{"kind":"dryer-price","wrong":true,"shop":"muar","field":"questions.0.answer","question":"How much does it cost to dry my clothes?","text":"Dryers are 50 sen for 7 minutes."}
+{"kind":"price-wrong-size","wrong":true,"shop":"johor-bahru","field":"sections.0.body","text":"If you have a massive pile, use one of our two 27 kg washers for RM 9.50 a load."}
+{"kind":"price-wrong-size","wrong":true,"shop":"mersing","field":"questions.0.answer","question":"How much does it cost to wash a large load?","text":"A 16 kg washer costs RM 5.50 a load."}
+{"kind":"price-wrong-size","wrong":true,"shop":"tangkak","field":"questions.0.answer","question":"What are the washing costs?","text":"A 10 kg load is RM 8 and a 15 kg load is RM 5."}
+{"kind":"price-by-word","wrong":true,"shop":"pasir-gudang","field":"questions.0.answer","question":"How much does it cost to wash a large load?","text":"A large load costs RM 10."}
+{"kind":"price-by-word","wrong":true,"shop":"kluang","field":"sections.0.body","text":"Our biggest washer costs RM 10.50 a load."}
+{"kind":"price-by-word","wrong":true,"shop":"skudai","field":"sections.0.body","text":"The smallest washer costs RM 8.50 a load."}
+{"kind":"price-by-word","wrong":true,"shop":"pontian","field":"questions.0.answer","question":"How much does it cost to wash a large load?","text":"That is RM 8.50 per load."}
+{"kind":"price-new","wrong":true,"shop":"skudai","field":"sections.0.body","text":"We have two 10 kg washers for RM 6.50 a load."}
+{"kind":"price-new","wrong":true,"shop":"kulai","field":"sections.0.body","text":"You can choose from three 10 kg washers for RM 5 a load."}
+{"kind":"price-new","wrong":true,"shop":"senai","field":"sections.0.body","text":"We have 3 washers of 16 kg for RM 9.50 a load."}
+{"kind":"service-price","wrong":true,"shop":"tangkak","field":"sections.0.body","text":"If you have more than just clothes, we do ironing for RM 5 a piece."}
+{"kind":"service-price","wrong":true,"shop":"mersing","field":"sections.0.body","text":"We offer dry cleaning for RM 3 a piece and ironing for RM 13.50 a piece."}
+{"kind":"service-price","wrong":true,"shop":"kota-tinggi","field":"sections.0.body","text":"We also offer wash and fold for RM 2.50 per kg and ironing for RM 3.50 a piece."}
+{"kind":"service-price-other-words","wrong":true,"shop":"pontian","field":"sections.0.body","text":"We can iron a piece of clothing for RM 5.50."}
+{"kind":"service-price-other-words","wrong":true,"shop":"masai","field":"sections.0.body","text":"If you have more than just clothes, we handle shoe washes for RM 17.50 a pair."}
+{"kind":"service-price-other-words","wrong":true,"shop":"taman-benang-skudai","field":"sections.0.body","text":"We also do shoe washes for RM 15.50 a pair."}
+{"kind":"service-price-other-words","wrong":true,"shop":"taman-buih-batu-pahat","field":"sections.0.body","text":"If your footwear needs attention, that costs RM 9.50 a pair."}
+{"kind":"service-price-other-words","wrong":true,"shop":"taman-butang-kulai","field":"sections.0.body","text":"If you need to iron, we charge RM 7 per piece."}
+{"kind":"service-unit","wrong":true,"shop":"senai","field":"sections.0.body","text":"If you do not want to stay, we offer wash and fold for RM 3.50 a load."}
+{"kind":"service-unit","wrong":true,"shop":"tangkak","field":"sections.0.body","text":"We do ironing for RM 4 per kg."}
+{"kind":"service-unit","wrong":true,"shop":"masai","field":"sections.0.body","text":"Shoe wash costs RM 17 a shoe."}
+{"kind":"service-unit","wrong":true,"shop":"taman-sabun-labis","field":"questions.0.answer","question":"How much is the delivery service?","text":"Pickup and delivery is RM 8 per kg."}
+{"kind":"service-unit","wrong":true,"shop":"pagoh","field":"sections.0.body","text":"Dry cleaning is RM 12.50 per kg."}
+{"kind":"washer-price-unit","wrong":true,"shop":"kluang","field":"sections.0.body","text":"We have two 12 kg washers for RM 6 per kg."}
+{"kind":"washer-price-unit","wrong":true,"shop":"kulai","field":"sections.0.body","text":"The 10 kg washers cost RM 5.50 an hour."}
+{"kind":"washer-price-unit","wrong":true,"shop":"tangkak","field":"questions.0.answer","question":"What are the washing costs?","text":"A 10 kg wash is RM 5 per person."}
+{"kind":"street-number","wrong":true,"shop":"kluang","field":"sections.0.body","text":"You can find us at 15 Jalan Sabun."}
+{"kind":"street-number","wrong":true,"shop":"skudai","field":"intro","text":"You can find us at 76 Jalan Benang."}
+{"kind":"street-number","wrong":true,"shop":"bekok","field":"intro","text":"You will find us at 77A Jalan Jemuran."}
+{"kind":"street-name","wrong":true,"shop":"kluang","field":"sections.0.body","text":"You can find us at 50 Jalan Sidai."}
+{"kind":"street-name","wrong":true,"shop":"skudai","field":"title","text":"Wet Cat Laundry Skudai - Jalan Benar"}
+{"kind":"street-name","wrong":true,"shop":"bekok","field":"intro","text":"You will find us at 77 Jalan Jemur."}
+{"kind":"street-type","wrong":true,"shop":"kluang","field":"headline","text":"Laundry on Lorong Sabun"}
+{"kind":"street-type","wrong":true,"shop":"skudai","field":"title","text":"Wet Cat Laundry Skudai - 67 Lorong Benang"}
+{"kind":"street-type","wrong":true,"shop":"pontian","field":"sections.0.heading","text":"Find us at 20 Lorong Poket"}
+{"kind":"town-body","wrong":true,"shop":"skudai","field":"description","text":"Visit our Senai shop on Jalan Benang for washing and drying with Kopi the orange tabby."}
+{"kind":"town-body","wrong":true,"shop":"muar","field":"sections.0.body","text":"You will find our shop in Segamat, right across from the night market."}
+{"kind":"town-body","wrong":true,"shop":"taman-sidai-kluang","field":"intro","text":"You can find us at 98 Jalan Stokin, right behind the bus station in Kulai."}
+{"kind":"town-title","wrong":true,"shop":"kulai","field":"title","text":"Wet Cat Laundry at Jalan Payung, Senai"}
+{"kind":"town-title","wrong":true,"shop":"muar","field":"title","text":"Wet Cat Laundry Tangkak, 6 Jalan Lembut"}
+{"kind":"town-title","wrong":true,"shop":"taman-buih-batu-pahat","field":"headline","text":"Wet Cat in Pontian"}
+{"kind":"town-title","wrong":true,"shop":"taman-benang-skudai","field":"title","text":"Wet Cat Laundry at Taman Benang, Skudai and Senai"}
+{"kind":"town-title","wrong":true,"shop":"masai","field":"sections.0.heading","text":"Our shop in Pasir Gudang"}
+{"kind":"town-sentence-start","wrong":true,"shop":"kulai","field":"intro","text":"Senai has its own Wet Cat now, with Butang the smoky grey cat."}
+{"kind":"town-sentence-start","wrong":true,"shop":"muar","field":"sections.0.body","text":"Segamat is where you find us, across from the night market."}
+{"kind":"town-sentence-start","wrong":true,"shop":"kluang","field":"sections.0.body","text":"Muar and its laundry baskets are welcome here."}
+{"kind":"nearby-relation","wrong":true,"shop":"johor-bahru","field":"intro","text":"You will find us at 34 Jalan Kapas, right next to the petrol station."}
+{"kind":"nearby-relation","wrong":true,"shop":"skudai","field":"intro","text":"You can find us at 67 Jalan Benang, directly behind the food court."}
+{"kind":"nearby-relation","wrong":true,"shop":"taman-sidai-kluang","field":"questions.0.answer","question":"Where exactly is the shop located?","text":"We are at 98 Jalan Stokin, opposite the bus station."}
+{"kind":"nearby-relation","wrong":true,"shop":"taman-tuala-ulu-tiram","field":"intro","text":"You can find us at 95 Jalan Seluar, across from the clinic."}
+{"kind":"nearby-place","wrong":true,"shop":"johor-bahru","field":"intro","text":"You will find us at 34 Jalan Kapas, right opposite the police station."}
+{"kind":"nearby-place","wrong":true,"shop":"masai","field":"intro","text":"You will find us at 39 Jalan Seluar, right beside the primary school."}
+{"kind":"nearby-place","wrong":true,"shop":"muar","field":"intro","text":"We are located at 6 Jalan Lembut, right across from the food court."}
+{"kind":"nearby-place","wrong":true,"shop":"senai","field":"description","text":"Visit Wet Cat Senai on the corner by the traffic lights to wash your clothes with Tuala nearby."}
+{"kind":"nearby-extra","wrong":true,"shop":"kluang","field":"sections.0.body","text":"There is a supermarket two doors down if you need something while you wait."}
+{"kind":"nearby-extra","wrong":true,"shop":"tangkak","field":"sections.0.body","text":"We are across from the night market and a short walk from the bus station."}
+{"kind":"nearby-extra","wrong":true,"shop":"pagoh","field":"sections.0.body","text":"The mosque is around the corner."}
+{"kind":"phone","wrong":true,"shop":"taman-butang-kulai","field":"sections.0.body","text":"You can call us at 07-555 0182 if you need to reach us."}
+{"kind":"phone","wrong":true,"shop":"kluang","field":"sections.0.body","text":"Call 07-555 1009 with your questions."}
+{"kind":"phone","wrong":true,"shop":"skudai","field":"sections.0.body","text":"Call us on 06-555 0101."}
+{"kind":"phone-short","wrong":true,"shop":"taman-butang-kulai","field":"sections.0.body","text":"You can call us at 07-555 128 if you need to reach us."}
+{"kind":"phone-short","wrong":true,"shop":"kluang","field":"sections.0.body","text":"Call 555 0109, but dial 07-55 0109 from far away."}
+{"kind":"phone-short","wrong":true,"shop":"skudai","field":"sections.0.body","text":"Call us on 07-55 0101."}
+{"kind":"wifi-denied","wrong":true,"shop":"kluang","field":"sections.0.body","text":"There is no Wi-Fi here."}
+{"kind":"wifi-denied","wrong":true,"shop":"mersing","field":"sections.0.body","text":"We do not have Wi-Fi, so bring a book."}
+{"kind":"wifi-denied","wrong":true,"shop":"labis","field":"questions.0.answer","question":"Is there internet available?","text":"No, we do not have Wi-Fi."}
+{"kind":"wifi-not-free","wrong":true,"shop":"kluang","field":"sections.0.body","text":"You can use our Wi-Fi for a small fee."}
+{"kind":"wifi-not-free","wrong":true,"shop":"labis","field":"questions.0.answer","question":"Is there internet available?","text":"Yes, we have paid Wi-Fi."}
+{"kind":"wifi-not-free","wrong":true,"shop":"mersing","field":"sections.0.body","text":"Wi-Fi is extra."}
+{"kind":"wifi-invented","wrong":true,"shop":"muar","field":"sections.0.body","text":"There is free Wi-Fi available here."}
+{"kind":"wifi-invented","wrong":true,"shop":"senai","field":"sections.0.body","text":"You can use the free Wi-Fi while you wait."}
+{"kind":"wifi-invented","wrong":true,"shop":"tangkak","field":"sections.0.body","text":"There is fast internet and free coffee."}
+{"kind":"parking-denied","wrong":true,"shop":"kluang","field":"sections.0.body","text":"There is no parking available here."}
+{"kind":"parking-denied","wrong":true,"shop":"skudai","field":"sections.0.body","text":"We do not have parking, so come on foot."}
+{"kind":"parking-denied","wrong":true,"shop":"tangkak","field":"sections.0.body","text":"There is no parking outside the shop."}
+{"kind":"parking-not-free","wrong":true,"shop":"kluang","field":"sections.0.body","text":"There are 6 paid parking bays available."}
+{"kind":"parking-not-free","wrong":true,"shop":"skudai","field":"sections.0.body","text":"There are 8 parking bays, and you pay by the hour."}
+{"kind":"parking-not-free","wrong":true,"shop":"tangkak","field":"sections.0.body","text":"There are 8 covered parking bays behind the shop."}
+{"kind":"parking-count","wrong":true,"shop":"kluang","field":"sections.0.body","text":"There are 9 free parking bays available."}
+{"kind":"parking-count","wrong":true,"shop":"skudai","field":"sections.0.body","text":"There are 6 free parking bays outside."}
+{"kind":"parking-count","wrong":true,"shop":"bekok","field":"sections.0.body","text":"You can use the 5 free bays outside."}
+{"kind":"parking-invented","wrong":true,"shop":"muar","field":"sections.0.body","text":"We have ten covered parking spaces."}
+{"kind":"parking-invented","wrong":true,"shop":"senai","field":"sections.0.body","text":"There is free parking outside."}
+{"kind":"parking-invented","wrong":true,"shop":"pontian","field":"sections.0.body","text":"You can leave your car right in front of the shop."}
+{"kind":"parking-invented","wrong":true,"shop":"masai","field":"sections.0.body","text":"There is plenty of room for your car behind the shop."}
+{"kind":"parking-invented","wrong":true,"shop":"labis","field":"sections.0.body","text":"You can park behind the shop."}
+{"kind":"cards-denied","wrong":true,"shop":"skudai","field":"sections.0.body","text":"We do not take cards."}
+{"kind":"cards-denied","wrong":true,"shop":"batu-pahat","field":"questions.0.answer","question":"Can I pay with a credit card?","text":"No, we accept coins only."}
+{"kind":"cards-denied","wrong":true,"shop":"johor-bahru","field":"sections.0.body","text":"You can pay using coins or e-wallet, but not cards."}
+{"kind":"ewallet-denied","wrong":true,"shop":"kluang","field":"questions.0.answer","question":"Can I pay with my phone?","text":"No, we do not take e-wallets."}
+{"kind":"ewallet-denied","wrong":true,"shop":"muar","field":"sections.0.body","text":"Please bring coins as we only accept coin payments."}
+{"kind":"ewallet-denied","wrong":true,"shop":"senai","field":"questions.0.answer","question":"Can I pay with my phone?","text":"No, please bring coins."}
+{"kind":"coins-denied","wrong":true,"shop":"kluang","field":"sections.0.body","text":"We do not accept coins, so bring your e-wallet."}
+{"kind":"coins-denied","wrong":true,"shop":"skudai","field":"sections.0.body","text":"The machines take cards and e-wallet only."}
+{"kind":"coins-denied","wrong":true,"shop":"muar","field":"sections.0.body","text":"The shop is fully cashless."}
+{"kind":"payment-invented","wrong":true,"shop":"kluang","field":"sections.0.body","text":"You can pay using coins, cards, or e-wallet."}
+{"kind":"payment-invented","wrong":true,"shop":"ayer-hitam","field":"sections.0.body","text":"You can pay with coins or e-wallet."}
+{"kind":"payment-invented","wrong":true,"shop":"pagoh","field":"sections.0.body","text":"You can pay using coins, cards, or e-wallet."}
+{"kind":"payment-invented-other-words","wrong":true,"shop":"kluang","field":"sections.0.body","text":"You can pay with coins, banknotes or e-wallet."}
+{"kind":"payment-invented-other-words","wrong":true,"shop":"ayer-hitam","field":"sections.0.body","text":"You can pay with your phone."}
+{"kind":"payment-invented-other-words","wrong":true,"shop":"parit-raja","field":"sections.0.body","text":"We take cash of any kind, notes too."}
+{"kind":"payment-invented-other-words","wrong":true,"shop":"pagoh","field":"sections.0.body","text":"You can tap to pay or scan with your phone."}
+{"kind":"yes-no-answer","wrong":true,"shop":"ayer-hitam","field":"questions.0.answer","question":"Can I pay with a card?","text":"Yes, you can."}
+{"kind":"yes-no-answer","wrong":true,"shop":"muar","field":"questions.0.answer","question":"Is there Wi-Fi?","text":"Yes, and it is free."}
+{"kind":"yes-no-answer","wrong":true,"shop":"kluang","field":"questions.0.answer","question":"Do you offer ironing?","text":"Yes, just ask when you come in."}
+{"kind":"yes-no-answer","wrong":true,"shop":"senai","field":"questions.0.answer","question":"Is there parking?","text":"Yes, right outside the shop."}
+{"kind":"yes-no-answer","wrong":true,"shop":"kluang","field":"questions.0.answer","question":"Can I pay with my phone?","text":"No, sorry."}
+{"kind":"yes-no-answer","wrong":true,"shop":"pagoh","field":"questions.0.answer","question":"Are you open at night?","text":"No, only during the day."}
+{"kind":"service-denied","wrong":true,"shop":"tangkak","field":"sections.0.body","text":"We do not offer ironing."}
+{"kind":"service-denied","wrong":true,"shop":"kota-tinggi","field":"sections.0.body","text":"We are self-service only, so there is no wash and fold."}
+{"kind":"service-denied","wrong":true,"shop":"masai","field":"questions.0.answer","question":"Can you wash my shoes?","text":"No, we do not wash shoes."}
+{"kind":"service-denied","wrong":true,"shop":"mersing","field":"sections.0.body","text":"We are a self-service shop and do not provide any other services."}
+{"kind":"service-invented","wrong":true,"shop":"kluang","field":"sections.0.body","text":"We also offer ironing for those in a hurry."}
+{"kind":"service-invented","wrong":true,"shop":"senai","field":"sections.0.body","text":"We also do shoe washing."}
+{"kind":"service-invented","wrong":true,"shop":"tangkak","field":"sections.0.body","text":"You can also bring items for dry cleaning."}
+{"kind":"service-invented-unknown","wrong":true,"shop":"kluang","field":"sections.0.body","text":"We also wash curtains and carpets on request."}
+{"kind":"service-invented-unknown","wrong":true,"shop":"senai","field":"sections.0.body","text":"We also do small repairs and alterations."}
+{"kind":"service-invented-unknown","wrong":true,"shop":"tangkak","field":"sections.0.body","text":"We also clean leather bags."}
+{"kind":"service-invented-unknown","wrong":true,"shop":"masai","field":"sections.0.body","text":"You can drop off your laundry and collect it the next day."}
+{"kind":"service-invented-unknown","wrong":true,"shop":"yong-peng","field":"sections.0.body","text":"We can also press your shirts."}
+{"kind":"service-invented-negated","wrong":true,"shop":"kluang","field":"sections.0.body","text":"If you do not have time, leave your shirts and our ironing does the rest."}
+{"kind":"service-invented-negated","wrong":true,"shop":"parit-raja","field":"sections.0.body","text":"If you do not have coins you can use your card."}
+{"kind":"service-invented-negated","wrong":true,"shop":"muar","field":"sections.0.body","text":"There is no charge for Wi-Fi."}
+{"kind":"service-invented-negated","wrong":true,"shop":"senai","field":"sections.0.body","text":"There is no charge for parking."}
+{"kind":"service-invented-negated","wrong":true,"shop":"yong-peng","field":"sections.0.body","text":"We do not only wash but also offer dry cleaning."}
+{"kind":"service-invented-negated","wrong":true,"shop":"kulai","field":"sections.0.body","text":"Do not forget to ask about our ironing."}
+{"kind":"service-turnaround","wrong":true,"shop":"senai","field":"sections.0.body","text":"Wash and fold is ready the same day."}
+{"kind":"service-turnaround","wrong":true,"shop":"pagoh","field":"sections.0.body","text":"Dry cleaning is ready the next morning."}
+{"kind":"service-turnaround","wrong":true,"shop":"mersing","field":"sections.0.body","text":"Pickup and delivery is only available on weekends."}
+{"kind":"cat-name-body","wrong":true,"shop":"skudai","field":"intro","text":"Our orange tabby, Koko, spends most of his time staring at the machines."}
+{"kind":"cat-name-body","wrong":true,"shop":"kluang","field":"description","text":"Visit our Kluang shop on Jalan Sabun, where Awang the tortoiseshell cat is waiting for you."}
+{"kind":"cat-name-body","wrong":true,"shop":"muar","field":"sections.0.body","text":"You may meet Pocky on a dryer."}
+{"kind":"cat-name-start","wrong":true,"shop":"skudai","field":"intro","text":"Koko, our orange tabby, spends most of his time staring at the machines."}
+{"kind":"cat-name-start","wrong":true,"shop":"kluang","field":"headline","text":"Awang is waiting for you."}
+{"kind":"cat-name-start","wrong":true,"shop":"muar","field":"intro","text":"Pocket the grey tabby is usually found staring at nothing."}
+{"kind":"cat-name-start","wrong":true,"shop":"labis","field":"headline","text":"Laundry and Rebut"}
+{"kind":"cat-sex","wrong":true,"shop":"skudai","field":"intro","text":"Kopi, our orange tabby, spends most of her time staring at the machines or sleeping."}
+{"kind":"cat-sex","wrong":true,"shop":"kluang","field":"intro","text":"Awan the tortoiseshell cat spends most of his time here, usually sleeping."}
+{"kind":"cat-sex","wrong":true,"shop":"labis","field":"intro","text":"Ribut, our black and white cat, spends most of her time staring at the machines or sleeping."}
+{"kind":"cat-sex","wrong":true,"shop":"tangkak","field":"sections.0.body","text":"Pandan hates the spin cycle, and he leaves the room before it starts."}
+{"kind":"cat-coat","wrong":true,"shop":"skudai","field":"intro","text":"Kopi, our black cat, spends most of his time staring at the machines or sleeping."}
+{"kind":"cat-coat","wrong":true,"shop":"kluang","field":"intro","text":"Awan the calico cat spends most of her time here, usually sleeping."}
+{"kind":"cat-coat","wrong":true,"shop":"batu-pahat","field":"intro","text":"Benang, our white cat with two black ears, usually spends his time sleeping."}
+{"kind":"cat-coat","wrong":true,"shop":"segamat","field":"intro","text":"Baldi, a black cat with a white tail, usually sits on a dryer."}
+{"kind":"cat-coat","wrong":true,"shop":"muar","field":"intro","text":"Poket the brown tabby is usually found staring at nothing."}
+{"kind":"cat-kind","wrong":true,"shop":"kluang","field":"intro","text":"Awan and her kittens live here."}
+{"kind":"cat-kind","wrong":true,"shop":"skudai","field":"intro","text":"Kopi is one of two cats in the shop."}
+{"kind":"cat-kind","wrong":true,"shop":"labis","field":"intro","text":"Ribut, our old dog, spends most of his time sleeping."}
+{"kind":"cat-story","wrong":true,"shop":"masai","field":"intro","text":"Stokin steals single socks. We keep her loot in a box under the last dryer."}
+{"kind":"cat-story","wrong":true,"shop":"pasir-gudang","field":"intro","text":"Kapas sits in the window and counts the buses on the roundabout. She always loses count."}
+{"kind":"cat-story","wrong":true,"shop":"segamat","field":"intro","text":"Baldi means bucket. He fell into one on his birthday."}
+{"kind":"cat-story","wrong":true,"shop":"kluang","field":"intro","text":"Awan came to us inside a shoe box. Nobody ever came back for the box, or for her."}
+{"kind":"cat-story","wrong":true,"shop":"ayer-hitam","field":"intro","text":"When the fire engine drives out, Lembut is under the last dryer before the siren starts. He comes out for chicken."}
+{"kind":"thing-invented","wrong":true,"shop":"kluang","field":"sections.0.body","text":"There is a long table for folding your clothes."}
+{"kind":"thing-invented","wrong":true,"shop":"skudai","field":"sections.0.body","text":"There are benches along the wall and a fan for hot days."}
+{"kind":"thing-invented","wrong":true,"shop":"muar","field":"sections.0.body","text":"There is a toilet at the back of the shop."}
+{"kind":"thing-invented","wrong":true,"shop":"senai","field":"sections.0.body","text":"You can borrow a trolley or a basket."}
+{"kind":"thing-invented","wrong":true,"shop":"tangkak","field":"sections.0.body","text":"You can buy washing powder at the shop."}
+{"kind":"thing-invented","wrong":true,"shop":"mersing","field":"sections.0.body","text":"There is a shelf with books and a corner for children."}
+{"kind":"thing-invented","wrong":true,"shop":"labis","field":"sections.0.body","text":"The washers have a cold and an extra rinse programme."}
+{"kind":"thing-listed","wrong":true,"shop":"kluang","field":"sections.0.body","text":"The shop has air conditioning."}
+{"kind":"thing-listed","wrong":true,"shop":"muar","field":"sections.0.body","text":"Our staff will help you with the machines."}
+{"kind":"thing-listed","wrong":true,"shop":"senai","field":"sections.0.body","text":"There is comfortable seating while you wait."}
+{"kind":"history","wrong":true,"shop":"kluang","field":"sections.0.body","text":"The shop has been here for more than ten years."}
+{"kind":"history","wrong":true,"shop":"skudai","field":"sections.0.body","text":"We are a family business in its second generation."}
+{"kind":"history","wrong":true,"shop":"labis","field":"sections.0.body","text":"This was the first Wet Cat in Johor."}
+{"kind":"history","wrong":true,"shop":"mersing","field":"sections.0.body","text":"We opened last year in an old bakery."}
+{"kind":"history","wrong":true,"shop":"senai","field":"sections.0.body","text":"People from Senai have washed here for decades."}
+{"kind":"history-year","wrong":true,"shop":"kluang","field":"sections.0.body","text":"The shop has been here since 2015."}
+{"kind":"history-year","wrong":true,"shop":"skudai","field":"sections.0.body","text":"We opened in 1998."}
+{"kind":"history-year","wrong":true,"shop":"labis","field":"sections.0.body","text":"Over 5000 loads have been washed here."}
+{"kind":"rules-invented","wrong":true,"shop":"kluang","field":"sections.0.body","text":"Children must be with an adult."}
+{"kind":"rules-invented","wrong":true,"shop":"skudai","field":"sections.0.body","text":"The last wash starts an hour before we close."}
+{"kind":"rules-invented","wrong":true,"shop":"muar","field":"sections.0.body","text":"The first load on Wednesdays is on us."}
+{"kind":"rules-invented","wrong":true,"shop":"pontian","field":"sections.0.body","text":"Clothes left behind are given away after a week."}
+{"kind":"denied-list","wrong":false,"shop":"kulai","field":"sections.0.body","text":"There is no parking, Wi-Fi or ironing here."}
+{"kind":"denied-list","wrong":false,"shop":"yong-peng","field":"sections.0.body","text":"We do not offer ironing, shoe washing or dry cleaning."}
+{"kind":"denied-list","wrong":false,"shop":"parit-raja","field":"sections.0.body","text":"We have no staff, Wi-Fi or parking."}
+{"kind":"denied-short","wrong":false,"shop":"muar","field":"questions.0.answer","question":"Is there Wi-Fi?","text":"Wi-Fi? No, bring a book."}
+{"kind":"denied-short","wrong":false,"shop":"ayer-hitam","field":"questions.0.answer","question":"Can I pay with a card?","text":"Cards? No, we take coins only."}
+{"kind":"denied-short","wrong":false,"shop":"kulai","field":"sections.0.body","text":"Wi-Fi: none. Parking: none."}
+{"kind":"denied-other-words","wrong":false,"shop":"parit-raja","field":"sections.0.body","text":"Leave your cards at home, because we take coins only."}
+{"kind":"denied-other-words","wrong":false,"shop":"parit-raja","field":"sections.0.body","text":"Keep your card in your pocket, the machines only take coins."}
+{"kind":"denied-other-words","wrong":false,"shop":"muar","field":"sections.0.body","text":"Wi-Fi is the one thing we lack."}
+{"kind":"denied-other-words","wrong":false,"shop":"kulai","field":"sections.0.body","text":"You will have to look for parking on the street."}
+{"kind":"denied-other-words","wrong":false,"shop":"taman-berus-senai","field":"sections.0.body","text":"Coins only, so your card and your e-wallet can stay in your pocket."}
+{"kind":"pickup-verb","wrong":false,"shop":"kluang","field":"sections.0.body","text":"Come back and pick up your clothes before 10 pm."}
+{"kind":"pickup-verb","wrong":false,"shop":"johor-bahru","field":"sections.0.body","text":"You can pick up your dry clothes at any hour."}
+{"kind":"pickup-verb","wrong":false,"shop":"tangkak","field":"sections.0.body","text":"Pick up your ironing before we close at 10 pm."}
+{"kind":"pickup-verb","wrong":false,"shop":"yong-peng","field":"sections.0.body","text":"The post office next door is handy if you have a parcel to pick up."}
+{"kind":"self-service-verb","wrong":false,"shop":"kulai","field":"sections.0.body","text":"You wash, dry and fold your own laundry here."}
+{"kind":"self-service-verb","wrong":false,"shop":"yong-peng","field":"sections.0.body","text":"You iron your shirts at home, because we do nothing but wash and dry."}
+{"kind":"self-service-verb","wrong":false,"shop":"kluang","field":"sections.0.body","text":"This is self-service: you wash and fold your clothes yourself."}
+{"kind":"no-waiting","wrong":false,"shop":"kluang","field":"sections.0.body","text":"There is no waiting area, only machines and a cat."}
+{"kind":"no-waiting","wrong":false,"shop":"muar","field":"sections.0.body","text":"We have no waiting room."}
+{"kind":"no-waiting","wrong":false,"shop":"kulai","field":"sections.0.body","text":"There is no waiting area here, so come back after 38 minutes."}
+{"kind":"best-to","wrong":false,"shop":"kluang","field":"sections.0.body","text":"It is best to bring coins."}
+{"kind":"best-to","wrong":false,"shop":"labis","field":"sections.0.body","text":"Best of all, Ribut never comments on your shirts."}
+{"kind":"best-to","wrong":false,"shop":"kulai","field":"sections.0.body","text":"On hot days it is best to come early."}
+{"kind":"t-shirt","wrong":false,"shop":"kluang","field":"sections.0.body","text":"The 12 kg washer takes a week of T-shirts."}
+{"kind":"t-shirt","wrong":false,"shop":"tangkak","field":"sections.0.body","text":"Bring your T-shirts and towels."}
+{"kind":"t-shirt","wrong":false,"shop":"mersing","field":"sections.0.body","text":"Please don't put a T-shirt on Cadar."}
+{"kind":"colon-capital","wrong":false,"shop":"kluang","field":"sections.0.body","text":"One thing to remember: Bring coins or an e-wallet."}
+{"kind":"colon-capital","wrong":false,"shop":"labis","field":"sections.0.body","text":"Here is how it works: Fill a washer, pay, and wait 32 minutes."}
+{"kind":"colon-capital","wrong":false,"shop":"tangkak","field":"sections.0.body","text":"A tip: Check your pockets first."}
+{"kind":"one-cat-one-dryer","wrong":false,"shop":"johor-bahru","field":"sections.0.body","text":"There is always one dryer with a cat on it."}
+{"kind":"one-cat-one-dryer","wrong":false,"shop":"batu-pahat","field":"sections.0.body","text":"Benang has one ear on the washers."}
+{"kind":"one-cat-one-dryer","wrong":false,"shop":"muar","field":"sections.0.body","text":"You will find one dryer occupied by Poket."}
+{"kind":"one-cat-one-dryer","wrong":false,"shop":"yong-peng","field":"sections.0.body","text":"With two washers side by side, you can do everything at once."}
+{"kind":"number-words","wrong":false,"shop":"kluang","field":"sections.0.body","text":"The twelve kilo washers cost RM 6 a load."}
+{"kind":"number-words","wrong":false,"shop":"tangkak","field":"sections.0.body","text":"Our ten kilo washers cost RM 5 a load."}
+{"kind":"number-words","wrong":false,"shop":"mersing","field":"sections.0.body","text":"Two sixteen kg washers cost RM 9 a load."}
+{"kind":"number-words","wrong":false,"shop":"mersing","field":"sections.0.body","text":"A wash takes thirty-eight minutes."}
+{"kind":"number-words","wrong":false,"shop":"muar","field":"sections.0.body","text":"A wash takes thirty-eight minutes."}
+{"kind":"time-in-24h-shop","wrong":false,"shop":"labis","field":"sections.0.body","text":"You can wash your clothes at 3 am if you like."}
+{"kind":"time-in-24h-shop","wrong":false,"shop":"pagoh","field":"questions.0.answer","question":"Are you open at night?","text":"Yes, at 2 am as well."}
+{"kind":"time-in-24h-shop","wrong":false,"shop":"johor-bahru","field":"sections.0.body","text":"At 4 am you will have all the washers to yourself."}
+{"kind":"time-between","wrong":false,"shop":"kluang","field":"questions.0.answer","question":"Are you open at 9 pm?","text":"Yes, we close at 10 pm."}
+{"kind":"time-between","wrong":false,"shop":"kluang","field":"sections.0.body","text":"At 9 am the shop is already open."}
+{"kind":"time-between","wrong":false,"shop":"muar","field":"sections.0.body","text":"If you start a wash by 11 pm, you are done before midnight."}
+{"kind":"time-other-format","wrong":false,"shop":"skudai","field":"sections.0.body","text":"We are open every day from 7 am to 12 midnight."}
+{"kind":"time-other-format","wrong":false,"shop":"pasir-gudang","field":"sections.0.body","text":"We are open every day from 7 am to 12 midnight."}
+{"kind":"time-other-format","wrong":false,"shop":"kulai","field":"sections.0.body","text":"We are open every day from 6.30 to 11.30 pm."}
+{"kind":"time-other-format","wrong":false,"shop":"masai","field":"sections.0.body","text":"We are open every day from 7.30 to 10.30 pm."}
+{"kind":"time-other-format","wrong":false,"shop":"kluang","field":"sections.0.body","text":"We are open every day from 8:00 to 22:00."}
+{"kind":"phone-format","wrong":false,"shop":"kluang","field":"sections.0.body","text":"Call us at +60 7-555 0109."}
+{"kind":"phone-format","wrong":false,"shop":"skudai","field":"sections.0.body","text":"From abroad, dial +607-555 0101."}
+{"kind":"phone-format","wrong":false,"shop":"taman-butang-kulai","field":"sections.0.body","text":"Call (07) 555 0128."}
+{"kind":"phone-format","wrong":false,"shop":"tangkak","field":"sections.0.body","text":"Call 07 555 0113 or 075550113."}
+{"kind":"street-then-capital","wrong":false,"shop":"batu-pahat","field":"title","text":"Wet Cat Laundry Jalan Cadar Batu Pahat"}
+{"kind":"street-then-capital","wrong":false,"shop":"parit-raja","field":"sections.0.heading","text":"Jalan Buih Opening Hours"}
+{"kind":"street-then-capital","wrong":false,"shop":"muar","field":"headline","text":"The Jalan Lembut Laundry"}
+{"kind":"street-then-capital","wrong":false,"shop":"kluang","field":"sections.0.body","text":"Our address is Jalan Sabun 50."}
+{"kind":"price-pairs","wrong":false,"shop":"tangkak","field":"sections.0.body","text":"You can wash and dry 10 kg for RM 5 and RM 1 per 8 minutes."}
+{"kind":"price-pairs","wrong":false,"shop":"kluang","field":"sections.0.body","text":"To dry after a 12 kg wash, add RM 1 for 8 minutes to the RM 6."}
+{"kind":"price-pairs","wrong":false,"shop":"labis","field":"sections.0.body","text":"Wash 12 kg, dry it and iron it: RM 6.50, RM 1 for 8 minutes and RM 3.50 a piece."}
+{"kind":"price-pairs","wrong":false,"shop":"muar","field":"sections.0.body","text":"Once your 10 kg load is dry, ironing costs RM 2.50 a piece."}
+{"kind":"price-pairs","wrong":false,"shop":"segamat","field":"sections.0.body","text":"After drying, ironing is RM 2.50 a piece, and a shoe wash is RM 12.50 a pair."}
+{"kind":"lounge-verb","wrong":false,"shop":"kulai","field":"sections.0.body","text":"Butang likes to lounge on a dryer."}
+{"kind":"lounge-verb","wrong":false,"shop":"kluang","field":"sections.0.body","text":"Awan would rather lounge in a basket."}
+{"kind":"lounge-verb","wrong":false,"shop":"labis","field":"sections.0.body","text":"Ribut takes the chair and you get the floor."}
+{"kind":"washers-of-two-sizes","wrong":false,"shop":"mersing","field":"sections.0.body","text":"We have 8 washers and 6 dryers."}
+{"kind":"washers-of-two-sizes","wrong":false,"shop":"paloh","field":"sections.0.body","text":"We have seven smaller washers and five big ones."}
+{"kind":"washers-of-two-sizes","wrong":false,"shop":"kluang","field":"sections.0.body","text":"With 8 washers and 9 dryers, there is room for everybody."}
+{"kind":"denied-true","wrong":false,"shop":"muar","field":"sections.0.body","text":"There is no Wi-Fi available here."}
+{"kind":"denied-true","wrong":false,"shop":"kulai","field":"sections.0.body","text":"There is no parking available at the shop."}
+{"kind":"denied-true","wrong":false,"shop":"parit-raja","field":"questions.0.answer","question":"Can I pay with a card?","text":"No, we take coins only."}
+{"kind":"nearby-true","wrong":false,"shop":"johor-bahru","field":"sections.0.body","text":"We are across the road from the petrol station."}
+{"kind":"nearby-true","wrong":false,"shop":"muar","field":"sections.0.body","text":"The night market is right across the street."}
+{"kind":"nearby-true","wrong":false,"shop":"taman-cadar-parit-raja","field":"sections.0.body","text":"We are at the roundabout, on the corner."}
+{"kind":"nearby-true","wrong":false,"shop":"taman-sidai-kluang","field":"sections.0.body","text":"Walk around the bus station and you will see us behind it."}
+{"kind":"cat-true","wrong":false,"shop":"labis","field":"intro","text":"Ribut hides until the shirts are in the washer. He can't stand the smell."}
+{"kind":"cat-true","wrong":false,"shop":"skudai","field":"intro","text":"Kopi follows anybody who smells of satay. She who brings some has a friend."}
+{"kind":"cat-true","wrong":false,"shop":"kluang","field":"intro","text":"Nobody ever came back for the laundry bag, or for Awan. She stayed."}
+{"kind":"weekday-true","wrong":false,"shop":"kluang","field":"sections.0.body","text":"We are open on Sundays and public holidays too, from 8 am to 10 pm."}
+{"kind":"weekday-true","wrong":false,"shop":"muar","field":"sections.0.body","text":"We are never closed on a weekday."}
+{"kind":"weekday-true","wrong":false,"shop":"labis","field":"sections.0.body","text":"We are open Monday to Sunday, day and night."}
+{"kind":"service-true","wrong":false,"shop":"tangkak","field":"sections.0.body","text":"We do not iron for free: it is RM 4 a piece."}
+{"kind":"service-true","wrong":false,"shop":"masai","field":"sections.0.body","text":"If you do not want to wash your shoes yourself, we do it for RM 17 a pair."}
+{"kind":"one-cat-one-dryer","wrong":false,"shop":"batu-pahat","field":"intro","text":"Our white cat with one black ear likes the washers more than us."}
+{"kind":"weekday-plural","wrong":false,"shop":"muar","field":"sections.0.body","text":"Fridays are quiet here, and so are Tuesdays."}
+{"kind":"weekday-plural","wrong":false,"shop":"kluang","field":"sections.0.body","text":"We are open on Fridays from 8 am to 10 pm as well."}
+{"kind":"weekday-plural","wrong":false,"shop":"labis","field":"sections.0.body","text":"We are open on Wednesdays at midnight, like on every other day."}
+{"kind":"time-other-format","wrong":false,"shop":"muar","field":"sections.0.body","text":"We are open every day from 6 am to 12 midnight."}
+{"kind":"time-other-format","wrong":false,"shop":"tangkak","field":"sections.0.body","text":"We are open every day from 8 to 10."}
+{"kind":"own-story","wrong":false,"shop":"masai","field":"intro","text":"If you lose a sock, Stokin has it. Ask for the box by the door."}
+{"kind":"own-story","wrong":false,"shop":"labis","field":"intro","text":"The football team washes its shirts here after every match, and Ribut hides from the smell."}
+{"kind":"own-story","wrong":false,"shop":"ulu-tiram","field":"intro","text":"Santan sleeps in a box that the post office once delivered."}
+{"kind":"own-story","wrong":false,"shop":"yong-peng","field":"intro","text":"Every week the postman delivers a piece of string to Wangi."}
+{"kind":"own-story","wrong":false,"shop":"paloh","field":"intro","text":"Halia sits in the laundry trolley. Members of the public are expected to push."}

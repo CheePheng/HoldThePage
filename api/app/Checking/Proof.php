@@ -12,6 +12,12 @@ final class Proof
     private const string SMALL_WORDS = '/^(?:that|this|with|when|them|they|your|yours|from|here|there|before|after|never|always|means|every|everybody|somebody|anybody'
         .'|nobody|have|been|just|very|into|over|than|then|what|where|whom|even|else|does|will|would|could|only|most|half)$/';
 
+    /** Words that start another thought, where a "no" ends: "we have no Wi-Fi, but there is a cat". */
+    private const string NEXT_THOUGHT = 'but|because|so|although|though|while|if|when|then|where|we|you|they|it|he|she|there|which|that|just|leave|bring';
+
+    /** A "no" in front of these takes nothing away: "no charge for parking", "not only coins", "don’t forget our ironing". */
+    private const string NO_HARM = 'only|just|charge|costs?|fees?|extra|need|doubt|problem|matter|longer|reason|forget|worry|miss|hesitate';
+
     /** @var array<string, list<Number>>|null */
     private ?array $numbers = null;
 
@@ -101,14 +107,23 @@ final class Proof
         return [substr($text, $start), $start];
     }
 
-    /** Whether the words just before say no: "there is no Wi-Fi", "we don’t iron". */
+    /**
+     * Whether a "no" takes this away: "there is no Wi-Fi", "no parking, Wi-Fi or ironing", "cards aren’t accepted", "Wi-Fi? No".
+     * But not in "no charge for Wi-Fi", or in "if you have no coins you can use a card".
+     */
     public static function isDenied(string $text, int $at, int $length = 0): bool
     {
         [$sentence, $start] = self::sentence($text, $at);
-        $before = substr($sentence, 0, $at - $start);
         $after = substr($sentence, $at - $start + $length);
+        if (preg_match('/^[^,;:.?]{0,40}(?:\b(?:not(?! (?:an? )?(?:problem|issue|only))|unavailable)\b|n[’\']t\b|\black\b)|^\s*[:–-]\s*(?:none|no)\b/iu', $after) === 1
+            || preg_match('/^\?\s+(?:no|none|not|sorry)\b/i', substr($text, $at + $length)) === 1) {
+            return true;
+        }
 
-        return preg_match('/(?:\b(?:no|not|nor|without|never|neither|cannot)\b|n[’\']t\b)[^,;:]{0,60}$/iu', $before) === 1
-            || preg_match('/^[^,;:.]{0,40}(?:\b(?:not|unavailable)\b|n[’\']t\b)/iu', $after) === 1;
+        $word = '(?!(?:'.self::NEXT_THOUGHT.')\b)[\w’\'&-]+';
+        preg_match_all('/(?:\b(?:no|not|nor|without|never|neither|cannot)\b|n[’\']t\b)(?! (?:'.self::NO_HARM.')\b)'
+            ."(?: {$word}){0,8}(?:(?:, {$word}(?: {$word})?)*,? (?:or|nor|and)(?: {$word}){1,3})?/iu", $sentence, $denials, PREG_OFFSET_CAPTURE);
+
+        return array_any($denials[0], fn (array $denial) => $denial[1] < $at - $start && $at - $start < $denial[1] + strlen($denial[0]));
     }
 }
