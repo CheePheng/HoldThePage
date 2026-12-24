@@ -38,6 +38,58 @@ class ShopSeeder extends Seeder
         'Rambutan', 'Manggis', 'Nangka', 'Betik', 'Ciku', 'Belimbing', 'Bulan', 'Bintang', 'Mentari', 'Senja', 'Embun', 'Pelangi',
         'Guntur', 'Kilat', 'Kacang', 'Selimut', 'Keropok', 'Bubur', 'Cendol', 'Laksa'];
 
+    /** What the managers wrote in the last field of the form, "Anything else we should know?". One per shop, in the same order. */
+    private const array ANYTHING_ELSE = [
+        'Sabun sits on the warm dryer and won’t move for anyone. Not even for us.',
+        'Kopi follows anybody who smells of satay. He usually gets some.',
+        'Stokin steals single socks. We keep her loot in a box by the door.',
+        'Kapas sits in the window and counts the lorries on the roundabout. She always loses count.',
+        'When school is out, half the children stop to wave at Butang. He never waves back.',
+        'Tuala naps in empty laundry baskets. Look before you throw your towels in, he bites.',
+        'Hujan means rain. She walks in when it rains, and so does everybody else.',
+        'Benang turns his black ear to the washers when they start to spin.',
+        'On market nights Poket comes home smelling of grilled fish. He won’t say from whom.',
+        'Awan came to us inside a laundry bag. Nobody ever came back for the bag, or for her.',
+        'Baldi means bucket. He fell into one on his first day here.',
+        'Susu only drinks from a running tap. Somebody always turns it on for her.',
+        'Cadar hides under bed sheets. If yours start to purr, that’s her.',
+        'Pandan hates the spin cycle. She leaves the room just before it starts, and we don’t know how she knows.',
+        'The postman brings Wangi a piece of string every week. She has a collection.',
+        'When the fire engine drives out, Lembut is under the last dryer before the siren starts. He comes out for tuna.',
+        'The fish seller across the road knows Kabus by name, and not because he pays.',
+        'The football team washes its shirts here after every match. Ribut hides until they are in the washer. He can’t stand the smell.',
+        'Roti folds his paws under and sits there like a loaf of bread. That’s how he got his name.',
+        'Teh once walked across a white shirt with her wet paws. The owner framed it.',
+        'Kaya lies down on any library book you open. She has never finished one.',
+        'Santan lives in a box from the post office. He doesn’t fit, and he doesn’t care.',
+        'Gula greets everybody at the door, even the neighbour’s dog. She means it.',
+        'Halia sits in the laundry trolley and expects to be pushed. Most people push her.',
+        'Serai hides hair ties behind the last washer. We found a whole jar of them, so we gave it to her.',
+        'Kunyit knows when the chicken seller at the market packs up. She is there before he is done.',
+        'Cili hunts the fluff that the dryers blow out. She has never caught any.',
+        'Durian sheds so much that we could knit a second cat. Please empty the lint filter after him.',
+        'Rambutan turned up in a parcel bag from the post office. Nobody had ordered her.',
+        'Manggis has a basket with her name on it. Please don’t wash it. She will know.',
+        'Nangka weighs as much as a small load. We put her on the scale once. She was not amused.',
+        'Betik hits the washer door whenever she sees a soap bubble. The bubbles are winning.',
+        'Ciku checks every pocket you empty and keeps the small coins. Ask her nicely.',
+        'When the last bus has left, Belimbing walks past all the washers, one by one, like a night guard. Nobody asked her to.',
+        'People forget their umbrellas here when the rain stops. Bulan sleeps on the pile, so wake her before you take yours.',
+        'The firemen wash their blankets here. Bintang tests every blanket first. She is thorough.',
+        'There is a patch of sun on our floor. Mentari lies in it all morning and moves when it moves. Step over her.',
+        'Senja means dusk. We never see her before that.',
+        'Embun presses her nose against the washer door until the glass fogs up. We wipe it every evening.',
+        'Pelangi means rainbow. She is black. My husband named her.',
+        'Guntur means thunder. When his bowl is empty you can hear him over the spin cycle.',
+        'Kilat means lightning. He has never run, not even for dinner.',
+        'Kacang lies down on ironed shirts and never on towels. We tried towels.',
+        'Selimut means blanket. Open a dryer and he is inside before your laundry is out.',
+        'Keropok can hear a bag of crisps being opened across the road. He will come and look at you.',
+        'Bubur is on a diet. The clinic next door says so. Don’t believe him if he tells you otherwise.',
+        'Cendol answers when you talk on the phone. He has opinions.',
+        'Laksa can open the front door by himself. He has not learnt to close it.',
+    ];
+
     private const array HOURS = [[0, 1440], [360, 1440], [420, 1380], [480, 1320], [390, 1410], [450, 1350], [360, 1380], [420, 1440]];
 
     /** Sizes in kg, each with its usual price in sen. */
@@ -93,6 +145,7 @@ class ShopSeeder extends Seeder
                 'takes_ewallet' => $dice->getInt(1, 10) <= 7,
                 'cat_name' => self::CATS[$i % count(self::CATS)],
                 'cat_coat' => $pick(Coat::cases())->value,
+                'anything_else' => self::ANYTHING_ELSE[$i % count(self::ANYTHING_ELSE)],
             ]);
 
             $washers = [];

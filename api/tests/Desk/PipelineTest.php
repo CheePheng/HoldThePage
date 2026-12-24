@@ -139,16 +139,48 @@ final class PipelineTest extends DeskTestCase
 
     public function test_a_page_that_stops_every_worker_is_held(): void
     {
-        config(['desk.give_up_after' => 2]);
         $this->shops();
         $this->desk('boss')->start(1);
-        // Two workers died with this job in their hands.
-        DB::table('jobs')->update(['attempts' => 2]);
+        foreach (['one', 'two', 'three', 'four'] as $worker) {
+            $this->assertNotNull($this->desk($worker)->take(1, PageStatus::Writing)); // and then it dies
+        }
 
         $this->work();
 
         $this->assertSame(PageStatus::Held, $this->page()->status);
+        $this->assertSame('4 workers stopped in the middle of this page', $this->page()->held_because);
         $this->assertSame([], $this->world->asked);
+    }
+
+    public function test_a_long_outage_costs_no_page(): void
+    {
+        $this->shops();
+        $this->world->answers = array_fill(0, 200, World::down());
+        $this->desk('boss')->start(1);
+        for ($minute = 0; $minute < 90; $minute++) {
+            $this->work();
+            $this->travel(1)->minutes();
+        }
+        $this->assertSame(PageStatus::Waiting, $this->page()->status);
+        $this->assertGreaterThan(25, count($this->world->asked));
+
+        $this->world->answers = [];
+        $this->travel(2)->minutes();
+        $this->work();
+        $this->assertSame(PageStatus::Live, $this->page()->status);
+    }
+
+    public function test_a_missing_fact_is_asked_for_and_not_made_up(): void
+    {
+        $this->shops();
+        $washers = $this->page()->shop()->firstOrFail()->washers();
+        $washers->where('kg', 18)->update(['price_sen' => null]);
+        $this->desk('boss')->start(1);
+        $this->work();
+
+        $page = $this->page();
+        $this->assertSame([PageStatus::Held, 'The fact sheet has no price for the 18 kg washer.', 0], [$page->status, $page->held_because, $page->drafts_written]);
+        $this->assertSame([], $this->world->asked, 'The AI isn’t even asked.');
     }
 
     public function test_an_error_that_wont_go_away_holds_the_page_after_three_tries(): void

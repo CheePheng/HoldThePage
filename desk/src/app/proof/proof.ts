@@ -35,7 +35,7 @@ const LINES: Record<string, string[]> = {
         }
       </div>
 
-      @if (page.versions.length === 0) {
+      @if (page.versions.length === 0 && gap() === undefined) {
         <p class="empty soft">{{ status() === 'new' ? 'Nobody has started this page yet. Go back to the wall and press “Write all 48 pages”.' : 'The AI is writing the first draft…' }}</p>
       }
 
@@ -44,7 +44,7 @@ const LINES: Record<string, string[]> = {
           <h2>Fact sheet</h2>
           <dl class="typed">
             @for (fact of facts(); track fact.label) {
-              <div [class.on]="fact.on">
+              <div [class.on]="fact.on" [class.missing]="fact.label === gap()?.line">
                 <dt>{{ fact.label }}</dt>
                 <dd>{{ fact.value }}</dd>
               </div>
@@ -63,7 +63,26 @@ const LINES: Record<string, string[]> = {
           }
         </aside>
 
-        @if (version(); as version) {
+        @if (gap(); as gap) {
+          <section class="ask">
+            <h2>{{ gap.question }}</h2>
+            <p>{{ gap.why }} An AI that isn’t told makes something up, so it hasn’t been asked to write this page yet.</p>
+            @if (page.mail) {
+              <figure>
+                <blockquote class="typed">{{ page.mail }}</blockquote>
+                <figcaption>What Wet Cat Laundry answered when we asked</figcaption>
+              </figure>
+            }
+            <form (submit)="$event.preventDefault(); decide(desk.fillIn(row()!, gap.fact, value.value))">
+              <label for="fact">{{ gap.fact === 'phone' ? 'Phone number' : 'Price in RM' }}</label>
+              <input #value id="fact" required maxlength="20" autocomplete="off" [placeholder]="gap.fact === 'phone' ? '07-555 …' : ''" />
+              <button type="submit" class="button main" [disabled]="isBusy()">Save it, and let the AI write</button>
+            </form>
+            @if (problem()) {
+              <p class="problem" role="alert">{{ problem() }}</p>
+            }
+          </section>
+        } @else if (version(); as version) {
           <article>
             <div class="tabs" role="group" aria-label="Drafts">
               @for (one of page.versions; track one.number) {
@@ -227,6 +246,10 @@ const LINES: Record<string, string[]> = {
       background: var(--blue-wash);
       box-shadow: inset 3px 0 var(--blue);
     }
+    .facts dl > .missing {
+      background: var(--red-wash);
+      box-shadow: inset 3px 0 var(--red);
+    }
     dt {
       color: var(--soft);
       font-size: 13.500px;
@@ -245,6 +268,36 @@ const LINES: Record<string, string[]> = {
     .cat img {
       flex: none;
       object-fit: cover;
+    }
+
+    .ask {
+      display: grid;
+      grid-column: 2 / -1;
+      gap: 14px;
+      max-width: 620px;
+      padding: 26px 30px 30px;
+      background: var(--paper);
+      box-shadow: 0 1px 2px rgb(20 23 26 / 0.2);
+    }
+    .ask h2 {
+      margin: 0;
+      font-size: 26px;
+    }
+    .ask figure {
+      padding: 14px 18px;
+      border-left: 4px solid var(--blue);
+      background: var(--blue-wash);
+    }
+    blockquote {
+      margin: 0;
+    }
+    figcaption {
+      margin-top: 8px;
+      color: var(--soft);
+      font-size: 14px;
+    }
+    .ask form {
+      max-width: 320px;
     }
 
     .tabs {
@@ -380,6 +433,9 @@ const LINES: Record<string, string[]> = {
         grid-column: 1 / -1;
         order: 3;
       }
+      .ask {
+        grid-column: 1 / -1;
+      }
     }
     @media (max-width: 700px) {
       :host {
@@ -435,6 +491,8 @@ export class Proof {
     const place = (field: string) => (places.includes(field) ? places.indexOf(field) : field.startsWith('sections') ? 10 : 20) * 100 + Number(/\d+/.exec(field)?.[0] ?? 0) * 2 + (/body|answer/.test(field) ? 1 : 0);
     return (this.version()?.findings ?? []).toSorted((a, b) => place(a.field) - place(b.field) || a.at - b.at).map((finding, index) => ({ ...finding, number: index + 1 }));
   });
+  /** What a person has to find out before the AI may write. */
+  protected readonly gap = computed(() => (this.status() === 'held' ? this.page()?.gaps[0] : undefined));
   protected readonly fixes = computed(() => this.numbered().filter((mark) => mark.shouldBe !== null).length);
   protected readonly facts = computed(() => {
     const on = new Set(this.numbered().filter((mark) => mark.level === 'mistake').flatMap((mark) => LINES[mark.check] ?? []));

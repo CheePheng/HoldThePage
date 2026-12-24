@@ -18,6 +18,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon $status_at
  * @property int $ticket
  * @property string|null $worker
+ * @property int $deaths
  * @property int $drafts_written
  * @property int|null $photos_count
  * @property-read Photo|null $photo

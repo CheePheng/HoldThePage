@@ -56,35 +56,44 @@ const ticketProblems = (page) => page.evaluate(async () => {
 });
 
 const checks = {
-  /** All 48 pages, and what a person does with the one that is held. */
+  /** All 48 pages, and the two that need a person, because the client forgot a fact. */
   async "all pages"({ page, expect, begin }) {
     await begin();
     await page.waitForFunction(() => document.querySelector(".rest")?.textContent.includes("All pages are done"), null, { timeout: 100_000 });
     const online = Number(await page.locator(".count b").innerText());
-    const held = await page.locator(".held").count();
-    expect(online + held === 48, `${online} online and ${held} held make 48`);
-    expect(held >= 1, "at least one page is held: the AI repeats a wrong number there");
+    const held = await page.locator("a.decision").allInnerTexts();
+    expect(online === 46 && held.length === 2, `46 online and 2 held: ${online} and ${held.join(" / ")}`);
     const seconds = await page.locator(".clock").innerText();
     const tickets = await ticketProblems(page);
     expect(tickets.length === 0, `no ticket is used twice: ${tickets.slice(0, 5).join(", ")} (${tickets.length})`);
     await page.screenshot({ path: picture("wall"), fullPage: true });
 
-    await page.locator(".held").first().click();
-    await page.locator("mark.mistake").first().waitFor();
-    expect(/fact sheet/.test(await page.locator(".marks").innerText()), "the mark says what the fact sheet says");
-    await page.screenshot({ path: picture("held"), fullPage: true });
-    await page.getByRole("button", { name: "Mira, writer" }).click();
-    await page.getByText("Only an editor can let a page through").waitFor();
-    await page.getByRole("button", { name: /^Put the right value/ }).click();
-    await page.locator(".chip.live").waitFor({ timeout: 20_000 });
-    expect(await page.locator(".tabs button").count() === 4, "the correction is the fourth draft");
+    await page.locator("a.decision", { hasText: "15 kg" }).click();
+    await page.getByRole("heading", { name: "What does a 15 kg load cost?" }).waitFor();
+    expect(/RM 9/.test(await page.locator(".ask blockquote").innerText()), "the client's answer is there");
+    await page.screenshot({ path: picture("missing"), fullPage: true });
+    const price = page.getByLabel("Price in RM");
+    await price.fill("cheap");
+    await page.getByRole("button", { name: /^Save it/ }).click();
+    await page.getByText("A price looks like 8 or 8.50.").waitFor();
+    await price.fill("9");
+    await page.getByRole("button", { name: /^Save it/ }).click();
+    await page.locator(".chip.live").waitFor({ timeout: 25_000 });
+    expect(/15 kg \(RM 9 a load\)/.test(await page.locator(".facts").innerText()), "the price is on the fact sheet");
+    expect(/asked the client about Muar/.test(await page.locator(".history").innerText()), "the history says who asked");
     await page.getByRole("link", { name: "See it on the website" }).click();
-    const frame = page.frameLocator("iframe");
-    await frame.getByRole("heading", { name: "Prices" }).waitFor();
-    await page.goBack();
+    const site48 = page.frameLocator("iframe");
+    await site48.getByRole("heading", { name: "Prices" }).waitFor();
+    expect(/RM 9/.test(await site48.locator("body").innerText()), "the price is on the website");
+
+    await page.goto(`${site.url}/#/`);
+    await page.locator("a.decision", { hasText: "phone number" }).click();
+    await page.getByLabel("Phone number").fill("07-555 0125");
+    await page.getByRole("button", { name: /^Save it/ }).click();
+    await page.locator(".chip.live").waitFor({ timeout: 25_000 });
     await page.goto(`${site.url}/#/`);
     await page.getByText("48 of 48 online").waitFor();
-    return `48 pages in ${seconds}, ${held} held`;
+    return `46 pages in ${seconds}, and 2 after a person asked the client`;
   },
 
   /** A dead worker and a frozen one: every step of the story has to happen. */
@@ -110,7 +119,7 @@ const checks = {
     await trouble("the AI service goes down?", 60_000);
   },
 
-  /** What a person can do: edit, let through with a reason, ask for another draft. And two people at once. */
+  /** What a person can do: edit, let through with a reason, put the right price in, ask for another draft. */
   async "decisions"({ page, expect, begin }) {
     await begin();
     await page.waitForFunction(() => Number(document.querySelector(".count b")?.textContent) >= 2, null, { timeout: 40_000 });
@@ -122,10 +131,25 @@ const checks = {
     await page.locator(".marks li").first().waitFor();
     const marks = await page.locator(".marks").innerText();
     expect(/best/i.test(marks) && /coffee/i.test(marks), "a person's draft is checked, too");
+    await page.screenshot({ path: picture("held"), fullPage: true });
+    await page.getByRole("button", { name: "Mira, writer" }).click();
+    await page.getByText("Only an editor can let a page through").waitFor();
+    await page.getByRole("button", { name: "Tan, editor" }).click();
     await page.getByLabel(/Or let it through/).fill("The client asked for it");
     await page.getByRole("button", { name: "Let it through" }).click();
     await page.locator(".chip.live").waitFor({ timeout: 25_000 });
     expect(/client asked for it/.test(await page.locator(".history").innerText()), "the reason is in the history");
+
+    const [, kilos, right] = /(\d+) kg \(RM ([\d.]+) a load\)/.exec(await page.locator(".facts").innerText());
+    await page.getByRole("button", { name: "Edit the text" }).click();
+    await page.getByLabel("Headline").fill("Bring the big blankets");
+    await page.getByLabel("Text 1", { exact: true }).fill(`A ${kilos} kg load costs RM 99 here. Bring your blankets, sheets and towels, and press start.`);
+    await page.getByRole("button", { name: "Save and check it again" }).click();
+    await page.locator(".chip.held").waitFor({ timeout: 25_000 });
+    await page.getByRole("button", { name: /^Put the right value/ }).click();
+    await page.locator(".chip.live").waitFor({ timeout: 25_000 });
+    expect((await page.locator("article").innerText()).includes(`A ${kilos} kg load costs RM ${right} here`), "one click puts the right price in");
+
     await page.getByRole("button", { name: "Ask the AI for another draft" }).click();
     await page.locator(".chip.live").waitFor({ state: "detached" });
     await page.locator(".chip.live").waitFor({ timeout: 40_000 });

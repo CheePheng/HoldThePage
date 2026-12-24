@@ -27,6 +27,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property bool $takes_ewallet
  * @property string $cat_name
  * @property string $cat_coat
+ * @property string|null $anything_else
+ * @property string|null $client_note
  * @property-read Client $client
  * @property-read Collection<int, Washer> $washers
  * @property-read Collection<int, Service> $services

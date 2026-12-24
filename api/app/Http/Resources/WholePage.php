@@ -15,10 +15,14 @@ final class WholePage extends PageRow
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
+        $sheet = FactSheet::of($this->shop);
+
         return [
             ...parent::toArray($request),
             'prompt' => ['version' => $this->prompt->version, 'label' => $this->prompt->label],
-            'facts' => FactSheet::of($this->shop)->lines(),
+            'facts' => $sheet->lines(),
+            'gaps' => $sheet->gaps(),
+            'mail' => $sheet->gaps() === [] ? null : $this->shop->client_note,
             'versions' => $this->drafts->map(fn (Draft $draft) => [
                 'number' => $draft->number,
                 'by' => $draft->written_by,

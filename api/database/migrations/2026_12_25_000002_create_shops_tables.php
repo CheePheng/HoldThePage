@@ -39,6 +39,8 @@ return new class extends Migration
             $table->boolean('takes_ewallet');
             $table->string('cat_name', 40);
             $table->string('cat_coat', 60);
+            $table->string('anything_else', 200)->nullable()->comment('the last field of the form that every manager filled in');
+            $table->string('client_note', 200)->nullable()->comment('what the client answered when we asked about a missing fact');
             $table->timestamps();
         });
 
@@ -47,7 +49,7 @@ return new class extends Migration
             $table->foreignId('shop_id')->constrained()->cascadeOnDelete();
             $table->unsignedTinyInteger('kg');
             $table->unsignedTinyInteger('how_many');
-            $table->unsignedInteger('price_sen');
+            $table->unsignedInteger('price_sen')->nullable()->comment('empty when the client forgot it');
             $table->unique(['shop_id', 'kg']);
         });
 

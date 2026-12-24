@@ -61,9 +61,7 @@ const calls: { [Name in keyof Calls]: (options: Parameters<Calls[Name]>[0]) => R
   outage({ on }) {
     world.aiIsDown = on;
   },
-  plant({ slug }) {
-    world.plant(slug);
-  },
+  plant: ({ key }) => crew.isAsking(key) && world.plant(key),
   website: ({ slug }) => world.website(slug),
 };
 

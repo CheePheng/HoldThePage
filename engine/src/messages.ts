@@ -41,8 +41,8 @@ export interface Calls {
   freeze(options: { worker: number; during?: string }): boolean;
   /** The AI service stops answering, or starts again. */
   outage(options: { on: boolean }): void;
-  /** Puts a wrong price into the next draft of a shop. */
-  plant(options: { slug: string }): void;
+  /** Puts a wrong price into the draft that a worker is waiting for. False when it came already, or has no price in it. */
+  plant(options: { key: string }): boolean;
   /** What the client's website shows right now, with the files it uses by their address. */
   website(options: { slug: string }): { revision: number; html: string; files: Record<string, Uint8Array<ArrayBuffer>> } | null;
 }

@@ -1,7 +1,7 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, DestroyRef, type ElementRef, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Desk } from '../core/desk';
+import { Desk, FIRST, NEWEST } from '../core/desk';
 import { Engine, SPEED } from '../core/engine';
 import { short, tell } from '../core/story';
 import type { PageRow } from '../core/types';
@@ -36,6 +36,12 @@ const EMPTY: PageRow[] = Array.from({ length: 48 }, (_, index) => ({
             }
           </span>
         </p>
+        <fieldset [disabled]="desk.isWorking() || wantsToStart()">
+          <legend>Which instructions does the AI get?</legend>
+          <button type="button" [attr.aria-pressed]="desk.prompt() === newest" (click)="desk.prompt.set(newest)">The newest</button>
+          <button type="button" [attr.aria-pressed]="desk.prompt() === first" (click)="desk.prompt.set(first)">Our first try</button>
+          <a routerLink="/results" fragment="instructions">What changed?</a>
+        </fieldset>
       </div>
       <figure>
         <blockquote class="typed">
@@ -60,13 +66,13 @@ const EMPTY: PageRow[] = Array.from({ length: 48 }, (_, index) => ({
         <p class="count">
           <b>{{ desk.count().live }}</b> of 48 online
           @if (seconds() > 0) {
-            <span class="clock">{{ seconds() / 60 | number: '1.0-0' }}:{{ seconds() % 60 | number: '2.0-0' }}</span>
+            <span class="clock">{{ minutes() }}:{{ seconds() % 60 | number: '2.0-0' }}</span>
           }
         </p>
         <p class="rest">
           @if (desk.count().inWork + desk.count().waiting > 0) {
             {{ desk.count().inWork }} being worked on, {{ desk.count().waiting }} waiting
-          } @else if (desk.startedAt() !== null) {
+          } @else if (desk.finishedAt() !== null) {
             All pages are done
           } @else {
             48 empty places, one for each shop
@@ -91,13 +97,13 @@ const EMPTY: PageRow[] = Array.from({ length: 48 }, (_, index) => ({
       <section #decisions aria-live="polite">
         <h2>Needs your decision</h2>
         @for (page of desk.held(); track page.id) {
-          <a class="held" [routerLink]="['/page', page.id]">
+          <a class="decision" [routerLink]="['/page', page.id]">
             <strong>{{ name(page) }}</strong>
             <span>{{ page.why }}</span>
             <b>Look at it</b>
           </a>
         } @empty {
-          <p class="soft">{{ desk.startedAt() === null ? 'Nothing yet. A page lands here when the AI still has a mistake in it after three drafts.' : 'Nothing right now.' }}</p>
+          <p class="soft">{{ desk.startedAt() === null ? 'Nothing yet. A page lands here when the client forgot a fact, or when the AI still has a mistake in it after three drafts.' : 'Nothing right now.' }}</p>
         }
       </section>
 
@@ -157,6 +163,50 @@ const EMPTY: PageRow[] = Array.from({ length: 48 }, (_, index) => ({
       min-height: 50px;
       padding-inline: 1.5em;
       font-size: 17px;
+    }
+    fieldset {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 0;
+      align-items: center;
+      margin: 18px 0 0;
+      padding: 0;
+      border: 0;
+      font-size: 14px;
+    }
+    legend {
+      float: left;
+      margin-right: 12px;
+      padding: 0;
+    }
+    fieldset button {
+      min-height: 36px;
+      padding: 4px 12px;
+      border: 1.5px solid var(--ink);
+      background: transparent;
+      font-weight: 600;
+    }
+    fieldset button:first-of-type {
+      border-right: 0;
+      border-radius: 4px 0 0 4px;
+    }
+    fieldset button:last-of-type {
+      border-radius: 0 4px 4px 0;
+    }
+    fieldset button[aria-pressed='true'] {
+      background: var(--ink);
+      color: var(--paper);
+    }
+    fieldset:disabled button {
+      border-color: var(--line);
+      color: var(--soft);
+    }
+    fieldset:disabled button[aria-pressed='true'] {
+      background: var(--line);
+      color: var(--ink);
+    }
+    fieldset a {
+      margin-left: 14px;
     }
     figure {
       padding: 18px 22px 16px;
@@ -240,7 +290,7 @@ const EMPTY: PageRow[] = Array.from({ length: 48 }, (_, index) => ({
       text-decoration: none;
     }
     .state .link {
-      min-height: 32px;
+      min-height: 40px;
     }
     .wall {
       display: grid;
@@ -261,7 +311,7 @@ const EMPTY: PageRow[] = Array.from({ length: 48 }, (_, index) => ({
       margin-bottom: 14px;
       font-size: 22px;
     }
-    .held {
+    .decision {
       display: grid;
       gap: 3px;
       margin-bottom: 10px;
@@ -271,7 +321,7 @@ const EMPTY: PageRow[] = Array.from({ length: 48 }, (_, index) => ({
       box-shadow: 0 1px 2px rgb(20 23 26 / 0.18);
       text-decoration: none;
     }
-    .held b {
+    .decision b {
       margin-top: 4px;
       font-weight: 650;
       text-decoration: underline;
@@ -316,6 +366,14 @@ const EMPTY: PageRow[] = Array.from({ length: 48 }, (_, index) => ({
       .top {
         padding: 14px 16px 22px;
       }
+      legend {
+        float: none;
+        width: 100%;
+        margin-bottom: 6px;
+      }
+      fieldset button {
+        min-height: 44px;
+      }
       .mat {
         padding: 24px 20px;
         border-radius: 0;
@@ -342,13 +400,19 @@ export class Wall {
   protected readonly name = short;
 
   private readonly mat = viewChild.required<ElementRef<HTMLElement>>('mat');
-  private readonly wantsToStart = signal(false);
+  protected readonly newest = NEWEST;
+  protected readonly first = FIRST;
+  protected readonly wantsToStart = signal(false);
   private readonly now = signal(Date.now());
 
   protected readonly pages = computed(() => (this.desk.pages().length > 0 ? this.desk.pages() : EMPTY));
-  protected readonly canStart = computed(() => this.engine.state() !== 'failed' && !this.wantsToStart() && (!this.desk.isOpen() || this.desk.count().fresh > 0));
+  /** All done, and now the visitor wants to see what the other instructions do. */
+  private readonly wantsOther = computed(() => this.desk.finishedAt() !== null && this.desk.prompt() !== this.desk.usedPrompt());
+  protected readonly canStart = computed(() =>
+    this.engine.state() !== 'failed' && !this.wantsToStart() && (!this.desk.isOpen() || this.desk.count().fresh > 0 || this.wantsOther()));
   protected readonly buttonText = computed(() => {
     if (this.wantsToStart()) return 'Starting…';
+    if (this.wantsOther()) return this.desk.prompt() === FIRST ? 'Start over with our first try' : 'Start over with the newest';
     if (this.desk.isOpen() && this.desk.count().fresh === 0) return this.desk.isWorking() ? 'The pages are being written' : 'All 48 pages are written';
     return 'Write all 48 pages';
   });
@@ -356,6 +420,7 @@ export class Wall {
     const began = this.desk.startedAt();
     return began === null ? 0 : Math.max(0, Math.round(((this.desk.finishedAt() ?? this.now()) - began) / 1000));
   });
+  protected readonly minutes = computed(() => Math.floor(this.seconds() / 60));
   protected readonly lines = computed(() =>
     this.desk.events().map((event) => tell(event, this.desk.page(event.page))).filter((line) => line !== null).slice(0, 11));
   private readonly gonePages = computed(() => new Set(this.engine.workers().filter((one) => one.state === 'dead' || one.state === 'frozen').map((one) => `w${one.number}`)));
@@ -371,7 +436,9 @@ export class Wall {
 
   /** Also works before PHP is up: it starts as soon as it can. */
   protected async start(): Promise<void> {
+    const again = this.wantsOther();
     this.wantsToStart.set(true);
+    if (again) void this.desk.restart();
     this.mat().nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
     while (!this.desk.isOpen() && this.engine.state() !== 'failed') await new Promise((resolve) => setTimeout(resolve, 80));
     if (this.desk.isOpen()) await this.desk.startAll();

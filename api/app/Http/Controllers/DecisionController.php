@@ -6,12 +6,13 @@ use App\Desk\Editor;
 use App\Http\Requests\ApprovalRequest;
 use App\Http\Requests\CopyRequest;
 use App\Http\Requests\DecisionRequest;
+use App\Http\Requests\FactRequest;
 use App\Http\Resources\PageRow;
 use App\Models\Page;
 use App\Models\User;
 use Illuminate\Container\Attributes\CurrentUser;
 
-/** The four things a person can do with a held page. */
+/** What a person can do with a held page. */
 final class DecisionController extends Controller
 {
     public function __construct(private readonly Editor $editor) {}
@@ -28,6 +29,13 @@ final class DecisionController extends Controller
         $this->authorize('edit', Page::class);
 
         return $this->row($this->editor->rewrite($page, $request->ticket(), $user, $request->pageCopy()));
+    }
+
+    public function fillIn(FactRequest $request, int $page, #[CurrentUser] User $user): PageRow
+    {
+        $this->authorize('edit', Page::class);
+
+        return $this->row($this->editor->fillIn($page, $request->ticket(), $user, $request->fact(), $request->value()));
     }
 
     public function sendBack(DecisionRequest $request, int $page, #[CurrentUser] User $user): PageRow

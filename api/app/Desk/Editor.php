@@ -6,7 +6,9 @@ use App\Enums\PageStatus;
 use App\Models\Draft;
 use App\Models\Finding;
 use App\Models\Page;
+use App\Models\Shop;
 use App\Models\User;
+use App\Writing\FactSheet;
 use App\Writing\PageCopy;
 
 /** What a person can do with a page that was held back. */
@@ -43,6 +45,27 @@ final readonly class Editor
             $this->draftOf($page);
             $page->moveTo(PageStatus::Approved);
             $page->note('approved', $user->name, ['why' => $reason]);
+        });
+    }
+
+    /** Writes down what the client answered about a missing fact. Then the AI may start. */
+    public function fillIn(int $pageId, int $ticketSeen, User $user, string $fact, string|int $value): Page
+    {
+        return $this->desk->decide($pageId, $ticketSeen, function (Page $page) use ($user, $fact, $value): void {
+            $shop = Shop::query()->findOrFail($page->shop_id);
+            if ($fact === 'phone') {
+                $shop->update(['phone' => $value]);
+                $what = "the phone number is {$value}";
+            } else {
+                $kg = (int) substr($fact, strlen('price-'));
+                $changed = $shop->washers()->where('kg', $kg)->update(['price_sen' => $value]);
+                if ($changed !== 1) {
+                    throw new OutOfTurn("This shop has no {$kg} kg washer.");
+                }
+                $what = "a {$kg} kg load costs ".FactSheet::money((int) $value);
+            }
+            $page->moveTo(PageStatus::Waiting)->fill(['held_because' => null]);
+            $page->note('filled-in', $user->name, ['why' => $what]);
         });
     }
 

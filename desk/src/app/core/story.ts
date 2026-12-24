@@ -49,6 +49,8 @@ export function tell(event: EventLine, page: PageRow | undefined): Line | null {
       return line(`${event.who} let ${name} through: “${plain(detail.why)}”`, 'good');
     case 'corrected':
       return line(`${event.who} put the right value into ${name}`, 'good');
+    case 'filled-in':
+      return line(`${event.who} asked the client about ${name}: ${plain(detail.why)}`, 'good');
     case 'edited':
       return line(`${event.who} edited ${name}`);
     default:

@@ -26,12 +26,13 @@ final class CopiesTest extends TestCase
         $this->write(1, World::rightPage($this->sheet(1)->toText()));
     }
 
-    public function test_the_same_page_with_another_town_in_it_is_a_copy(): void
+    /** One line of its own doesn't make it another page. */
+    public function test_the_same_page_with_another_town_and_cat_in_it_is_a_copy(): void
     {
         $copy = PageCopy::fromArray(World::rightPage($this->sheet(2)->toText()));
         $verdict = $this->app->make(Checker::class)->check(new Proof($copy, $this->sheet(2), 2));
 
-        $this->assertSame(['100% of this page is word for word the page for Wet Cat Johor Bahru.'], array_column($verdict->mistakes(), 'message'));
+        $this->assertSame(['85% of this page is word for word the page for Wet Cat Johor Bahru.'], array_column($verdict->mistakes(), 'message'));
     }
 
     public function test_a_page_in_its_own_words_is_not(): void

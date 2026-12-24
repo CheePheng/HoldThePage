@@ -75,9 +75,11 @@ import { short } from '../core/story';
       height: min(840px, 82vh);
     }
     nav {
+      min-width: 0;
       overflow-y: auto;
     }
     nav a {
+      position: relative; /* keeps the hidden words inside the list, or they make the page wider */
       display: block;
       padding: 5px 10px;
       color: var(--soft);

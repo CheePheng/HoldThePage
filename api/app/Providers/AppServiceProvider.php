@@ -38,6 +38,7 @@ final class AppServiceProvider extends ServiceProvider
             $app->make(ConnectionInterface::class),
             $app->make(Dispatcher::class),
             getenv('WORKER_NAME') ?: gethostname().'-'.getmypid(),
+            config('desk.deaths'),
         ));
 
         $this->app->bind(AiBreaker::class, fn (Application $app) => new AiBreaker(
@@ -73,6 +74,7 @@ final class AppServiceProvider extends ServiceProvider
             'promises' => new Checks\Promises,
             'copies' => $app->make(Checks\Copies::class),
             'basics' => new Checks\Basics,
+            'story' => new Checks\OwnLine,
             'wording' => new Checks\Wording,
         ], config('desk.pass_score')));
 

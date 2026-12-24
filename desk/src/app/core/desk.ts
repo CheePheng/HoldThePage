@@ -7,6 +7,9 @@ import type { Copy, DeskAnswer, EventLine, PageRow, Status, WholePage } from './
 
 const IN_WORK: Status[] = ['writing', 'checking', 'drawing', 'publishing'];
 const DONE: Status[] = ['new', 'live', 'held'];
+/** The versions of the AI's instructions that a visitor can choose from. */
+export const NEWEST = 3;
+export const FIRST = 1;
 
 /** The state of all pages. Asks the API what is new since the last time, as long as something is going on. */
 @Injectable({ providedIn: 'root' })
@@ -21,6 +24,9 @@ export class Desk {
   readonly isOpen = signal(false);
   readonly startedAt = signal<number | null>(null);
   readonly finishedAt = signal<number | null>(null);
+  /** The instructions for the next run, and the ones this run got. */
+  readonly prompt = signal(NEWEST);
+  readonly usedPrompt = signal<number | null>(null);
 
   readonly pages = computed(() => [...this.rows().values()].sort((a, b) => a.id - b.id));
   readonly bySlug = computed(() => new Map(this.pages().map((page) => [page.slug, page])));
@@ -58,6 +64,7 @@ export class Desk {
     this.events.set([]);
     this.startedAt.set(null);
     this.finishedAt.set(null);
+    this.usedPrompt.set(null);
     this.aiPausedUntil.set(null);
     this.rows.update((rows) => new Map([...rows].map(([id, row]) => [id, { ...row, status: 'new', worker: null, photo: null, drafts: 0, revision: 0, why: null } satisfies PageRow])));
     await this.open();
@@ -74,7 +81,9 @@ export class Desk {
 
   async startAll(): Promise<void> {
     const now = Date.now();
-    await firstValueFrom(this.http.post('/api/desk/start', {}));
+    const prompt = this.prompt();
+    await firstValueFrom(this.http.post('/api/desk/start', { prompt }));
+    this.usedPrompt.set(prompt);
     // Not before the answer: until then all pages are still new, which looks the same as all being done.
     this.startedAt.set(now);
     this.finishedAt.set(null);
@@ -85,6 +94,7 @@ export class Desk {
     return firstValueFrom(this.http.get<WholePage>(`/api/pages/${id}`));
   }
 
+  fillIn = (page: PageRow, fact: string, value: string) => this.decide(page, 'put', 'facts', { fact, value });
   correct = (page: PageRow) => this.decide(page, 'post', 'corrections', {});
   rewrite = (page: PageRow, copy: Copy) => this.decide(page, 'put', 'copy', { copy });
   writeAgain = (page: PageRow) => this.decide(page, 'post', 'another-draft', {});

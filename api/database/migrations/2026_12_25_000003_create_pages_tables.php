@@ -25,6 +25,7 @@ return new class extends Migration
             // Goes up by one each time a worker takes the page. Only the newest ticket may hand work in.
             $table->unsignedInteger('ticket')->default(0);
             $table->string('worker', 40)->nullable();
+            $table->unsignedTinyInteger('deaths')->default(0)->comment('workers in a row that never finished this step');
             $table->unsignedSmallInteger('drafts_written')->default(0);
             $table->unsignedTinyInteger('score')->nullable();
             $table->string('held_because', 200)->nullable();

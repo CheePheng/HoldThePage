@@ -144,6 +144,10 @@ export class Crew {
     return Date.now() - this.lastWork < 12_000;
   }
 
+  isAsking(key: string): boolean {
+    return [...this.members.values()].some((member) => member.alive && member.asks === key);
+  }
+
   /** The member in this place, unless it is dead or has moved on to something else than `during`. */
   private find(worker: number, during?: string): Member | null {
     const member = this.members.get(worker);

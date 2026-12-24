@@ -9,12 +9,13 @@ use App\Publishing\PageTemplate;
 use App\Publishing\Press;
 use App\Publishing\PressOrder;
 use App\Publishing\PressUnavailable;
+use DateTimeInterface;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
 /**
- * Step 3: put the page on the website.
+ * Step 4: put the page on the website.
  *
  * The website is another system, so it can't be part of our transaction: a worker may die right after the website took the
  * page and before we wrote that down. The next worker then sends the same revision again, and the website, which knows the
@@ -24,13 +25,19 @@ final class PublishPage implements ShouldQueue
 {
     use Queueable;
 
-    public int $tries = 30;
-
     public int $timeout = 30;
+
+    public int $maxExceptions = 3;
 
     public function __construct(public readonly int $pageId)
     {
         $this->onQueue('publishing');
+    }
+
+    /** The website may be down for a while, too. */
+    public function retryUntil(): DateTimeInterface
+    {
+        return now()->addHours(12);
     }
 
     public function handle(Desk $desk, Press $press, PageTemplate $template, Filesystem $files): void
@@ -48,7 +55,7 @@ final class PublishPage implements ShouldQueue
             $receipt = $press->publish($order);
         } catch (PressUnavailable $e) {
             $desk->putBack($ticket, $e->getMessage());
-            $this->release(random_int(2, 5));
+            $this->release(random_int(2, 5) * min(12, $this->attempts()));
 
             return;
         }

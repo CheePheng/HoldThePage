@@ -133,7 +133,7 @@ final class World
             'title' => "Self-service laundry in {$town} | Wet Cat",
             'description' => "Wash and dry your laundry at {$street} in {$town}. Bring the big blankets as well.",
             'headline' => "{$cat} keeps an eye on the washers",
-            'intro' => "{$cat} lives at {$fact['Shop']}. The shop is {$fact['Nearby']}, at {$street} in {$town}.",
+            'intro' => "{$fact['Anything else']} The shop is {$fact['Nearby']}, at {$street} in {$town}.",
             'sections' => [
                 ['heading' => 'Washing', 'body' => "You put your clothes in, you pay, and you press start. A wash takes {$fact['Wash time']}. Sort dark and light things before you come, then two washers can run side by side and you go home once."],
                 ['heading' => 'Drying', 'body' => 'When the wash is done, carry everything over to a dryer. Shake the sheets out first. They dry sooner when they aren’t rolled up, and there is less to iron at home later.'],

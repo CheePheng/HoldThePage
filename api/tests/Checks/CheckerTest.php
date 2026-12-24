@@ -52,6 +52,7 @@ final class CheckerTest extends TestCase
         yield 'a size it doesn’t have' => ['The 20 kg washer takes a duvet.', '20 kg', null, 'machines'];
         yield 'too many dryers' => ['Ten dryers are waiting.', 'Ten', '8', 'machines'];
         yield 'too few washers' => ['We have five washers.', 'five', '12', 'machines'];
+        yield 'too few machines beside the dryers' => ['We have 8 machines, 8 dryers and a grey tabby.', '8', '12', 'machines'];
         yield 'too many of one size' => ['There are seven 10 kg washers.', 'seven', '6', 'machines'];
         yield 'a faster wash' => ['A wash takes 25 minutes.', '25 minutes', null, 'machines'];
         yield 'another phone number' => ['Call 07-555 0121.', '07-555 0121', '07-555 0112', 'contact'];
@@ -94,9 +95,20 @@ final class CheckerTest extends TestCase
         yield 'every day' => ['Open 7 days a week.', $sheet];
         yield 'best clothes' => ['Ironing isn’t offered, so hang up your best outfits.', $sheet];
         yield 'a snack from next door' => ['Grab a snack at the wet market while you wait.', $sheet];
+        yield 'machines beside dryers' => ['We have 12 machines, 8 dryers and a grey tabby.', $sheet];
         yield 'machines for drying' => ["For drying, we have {$sheet->dryers} machines.", $sheet];
         yield 'JB' => ['A laundry in JB.', Sheets::kluang(['town' => 'Johor Bahru'])];
         yield 'the cat' => ['Our cat Stokin says hello.', $sheet];
+    }
+
+    public function test_the_opening_has_to_use_what_the_manager_wrote(): void
+    {
+        $sheet = Sheets::kluang(['more' => 'Stokin steals single socks. We keep his loot in a box.']);
+        $checker = $this->app->make(Checker::class);
+        $says = fn (string $intro) => array_column($checker->check(new Proof(Sheets::page(['intro' => $intro]), $sheet))->rows(), 'check');
+
+        $this->assertContains('story', $says('Stokin lives here. The shop is opposite the wet market.'));
+        $this->assertNotContains('story', $says('One sock missing? Stokin steals them, and we keep what he stole.'));
     }
 
     private function look(string $body, ?FactSheet $sheet = null): Verdict

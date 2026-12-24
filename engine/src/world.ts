@@ -3,6 +3,8 @@ import { fromBase64, toBase64 } from "./base64";
 import type { Outside } from "./messages";
 import { wrongPrice } from "./plants";
 
+type Draft = Parameters<typeof wrongPrice>[0];
+
 interface Recording {
   model: string;
   ms: number;
@@ -31,6 +33,7 @@ const lowerCase = (headers: Record<string, string>) => Object.fromEntries(Object
 /** Everything outside the app: the AI service, which plays back recorded answers, and the client's website. */
 export class World {
   private readonly answers = recordings as unknown as Record<string, Recording>;
+  /** the requests whose answer gets a wrong price */
   private readonly plants = new Set<string>();
   private readonly pages = new Map<string, { revision: number; html: string }>();
   private readonly files = new Map<string, Uint8Array<ArrayBuffer>>();
@@ -41,8 +44,11 @@ export class World {
 
   constructor(private readonly published: (slug: string, revision: number, again: boolean) => void) {}
 
-  plant(slug: string): void {
-    this.plants.add(slug);
+  plant(key: string): boolean {
+    const kept = this.find(key);
+    if (kept === undefined || wrongPrice(kept.answer as Draft) === null) return false;
+    this.plants.add(key);
+    return true;
   }
 
   website(slug: string) {
@@ -70,13 +76,12 @@ export class World {
       await wait(250);
       return json(503, { error: "service unavailable" });
     }
-    let kept = this.find(about);
+    let kept = this.find(about.key);
     if (kept === undefined) return json(404, { error: `nothing recorded for ${about.key}` });
     await wait(kept.ms / this.speed);
     if (this.aiIsDown) return json(503, { error: "service unavailable" });
-    const [slug = "", kind] = about.key.split("/");
-    if (kind !== "cat" && this.plants.delete(slug)) {
-      const changed = wrongPrice(kept.answer as Parameters<typeof wrongPrice>[0]);
+    if (this.plants.delete(about.key)) {
+      const changed = wrongPrice(kept.answer as Draft);
       if (changed !== null) {
         about.planted = changed.planted;
         kept = { ...kept, answer: changed.copy };
@@ -91,7 +96,7 @@ export class World {
   }
 
   /** More drafts than were recorded: the second one again, or the first, which are the AI's answers to the same facts. */
-  private find({ key }: Outside): Recording | undefined {
+  private find(key: string): Recording | undefined {
     const as = (number: string) => key.replace(/\/\d+(\/new)?$/, number);
     return this.answers[key] ?? this.answers[as("/2$1")] ?? this.answers[as("/1")];
   }

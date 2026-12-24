@@ -75,6 +75,13 @@ import { short } from '../core/story';
       font-size: 13px;
       font-weight: 600;
     }
+    @media (max-width: 700px), (pointer: coarse) {
+      button {
+        min-height: 42px;
+        padding-inline: 16px;
+        font-size: 14px;
+      }
+    }
     button:hover:not(:disabled) {
       background: #fff;
       color: var(--ink);

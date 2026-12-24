@@ -11,8 +11,8 @@ import { Session } from './core/session';
     <header>
       <a class="name" routerLink="/"><img src="icon.svg" alt="" width="26" height="26" />Hold the Page</a>
       <nav aria-label="Main">
-        <a routerLink="/" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: true }">The wall</a>
-        <a routerLink="/website" routerLinkActive="on">The website</a>
+        <a routerLink="/" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: true }">Wall</a>
+        <a routerLink="/website" routerLinkActive="on">Website</a>
         <a routerLink="/results" routerLinkActive="on">Test results</a>
         <a routerLink="/how" routerLinkActive="on">How it works</a>
       </nav>

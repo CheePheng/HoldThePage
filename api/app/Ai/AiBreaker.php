@@ -37,7 +37,7 @@ final readonly class AiBreaker
 
     public function answered(): void
     {
-        if ($this->cache->get(self::FAILURES) !== null) {
+        if ($this->cache->get(self::FAILURES) !== null || $this->pausedUntil() !== null) {
             $this->cache->forget(self::FAILURES);
             $this->cache->forget(self::PAUSED_UNTIL);
             $this->cache->forget(self::TRIAL);
@@ -48,6 +48,8 @@ final readonly class AiBreaker
     {
         $this->cache->add(self::FAILURES, 0, self::REMEMBER);
         $failures = (int) $this->cache->increment(self::FAILURES);
+        // Counting up doesn't keep it longer, and an outage may last for hours.
+        $this->cache->put(self::FAILURES, $failures, self::REMEMBER);
         if ($failures >= $this->limit) {
             $pause = max($retryAfter ?? 0, min($this->longestPause, $this->pause * 2 ** min(5, $failures - $this->limit)));
             $this->cache->put(self::PAUSED_UNTIL, now()->getTimestamp() + $pause, self::REMEMBER);

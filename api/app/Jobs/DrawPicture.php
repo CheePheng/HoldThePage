@@ -17,6 +17,7 @@ use DateTimeInterface;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Throwable;
 
 /**
  * Step 3: a picture of the shop's cat. One AI makes it, another one looks at it. It is the dearest step, so it only runs for
@@ -81,6 +82,9 @@ final class DrawPicture implements ShouldQueue
             throw $e;
         } catch (UnusablePicture $e) {
             $problem = $e->getMessage();
+        } catch (Throwable $e) {
+            $desk->putBack($ticket, GaveUp::because($e));
+            throw $e;
         }
 
         $desk->handIn($ticket, function (Page $live) use ($number, $wish, $picture, $seen, $problem, $file, $ticket): void {
@@ -95,14 +99,14 @@ final class DrawPicture implements ShouldQueue
     }
 
     /** Without a picture the page still goes online, with the drawn cat from the logo. */
-    public function failed(): void
+    public function failed(?Throwable $why): void
     {
         $desk = app(Desk::class);
         $ticket = $desk->take($this->pageId, PageStatus::Drawing);
         if ($ticket !== null) {
-            $desk->handIn($ticket, function (Page $live) use ($ticket): void {
+            $desk->handIn($ticket, function (Page $live) use ($ticket, $why): void {
                 $live->moveTo(PageStatus::Drawn);
-                $live->note('no-picture', $ticket->worker, ['why' => 'The AI never answered']);
+                $live->note('no-picture', $ticket->worker, ['why' => GaveUp::because($why)]);
             });
         }
     }

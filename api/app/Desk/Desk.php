@@ -26,6 +26,7 @@ final readonly class Desk
         private ConnectionInterface $db,
         private Dispatcher $queue,
         public string $worker,
+        private int $deaths = 4,
     ) {}
 
     /** Puts pages in the queue to be written, from the start or once more. */
@@ -49,7 +50,11 @@ final readonly class Desk
         return $started;
     }
 
-    /** Takes a page for one step. Null when the step is already done, which makes a job that arrives twice harmless. */
+    /**
+     * Takes a page for one step. Null when the step is already done, which makes a job that arrives twice harmless.
+     *
+     * A page may be the reason why workers die. After a few in a row it is held, or it would stop all of them.
+     */
     public function take(int $pageId, PageStatus $step): ?Ticket
     {
         return $this->db->transaction(function () use ($pageId, $step): ?Ticket {
@@ -59,7 +64,13 @@ final readonly class Desk
             }
 
             $from = $page->status === $step ? $page->worker : null;
-            $page->moveTo($step)->fill(['ticket' => $page->ticket + 1, 'worker' => $this->worker])->save();
+            $deaths = $from === null ? 0 : $page->deaths + 1;
+            if ($deaths >= $this->deaths) {
+                $this->holdNow($page, "{$deaths} workers stopped in the middle of this page");
+
+                return null;
+            }
+            $page->moveTo($step)->fill(['ticket' => $page->ticket + 1, 'worker' => $this->worker, 'deaths' => $deaths])->save();
             $page->note($from === null ? 'taken' : 'taken-over', $this->worker, ['step' => $step->value, 'from' => $from]);
 
             return new Ticket($page->id, $page->ticket, $this->worker);
@@ -80,7 +91,7 @@ final readonly class Desk
 
                 return null;
             }
-            $page->worker = null;
+            $page->fill(['worker' => null, 'deaths' => 0]);
             $save($page);
             $page->save();
 
@@ -102,7 +113,7 @@ final readonly class Desk
             if ($page->ticket !== $ticket->number) {
                 return;
             }
-            $page->moveTo($page->status->before())->fill(['worker' => null, 'job_sent_at' => now()])->save();
+            $page->moveTo($page->status->before())->fill(['worker' => null, 'deaths' => 0, 'job_sent_at' => now()])->save();
             $page->note('put-back', $ticket->worker, ['why' => $why]);
         });
     }
@@ -141,10 +152,15 @@ final readonly class Desk
             if ($page->status === PageStatus::Live || $page->status === PageStatus::Held) {
                 return;
             }
-            // The ticket goes up too, so a worker that still has the page can't hand it in after this.
-            $page->moveTo(PageStatus::Held)->fill(['held_because' => $why, 'worker' => null, 'ticket' => $page->ticket + 1])->save();
-            $page->note('held', null, ['why' => $why]);
+            $this->holdNow($page, $why);
         });
+    }
+
+    /** The ticket goes up too, so a worker that still has the page can't hand it in after this. */
+    private function holdNow(Page $page, string $why): void
+    {
+        $page->moveTo(PageStatus::Held)->fill(['held_because' => $why, 'worker' => null, 'deaths' => 0, 'ticket' => $page->ticket + 1])->save();
+        $page->note('held', null, ['why' => $why]);
     }
 
     /**

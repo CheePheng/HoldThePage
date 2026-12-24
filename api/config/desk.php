@@ -37,8 +37,11 @@ return [
     // Drafts the AI may write for one page before a person looks at it.
     'max_drafts' => 3,
 
-    // A page that stopped this many workers is held, so that it can't stop them all.
-    'give_up_after' => (int) env('DESK_GIVE_UP_AFTER', 25),
+    // A page that stopped this many workers in a row is held, so that it can't stop them all.
+    'deaths' => (int) env('DESK_DEATHS', 4),
+
+    // Whether two of the demo's fact sheets have a hole that a person has to fill.
+    'with_gaps' => (bool) env('DESK_WITH_GAPS', true),
 
     // Seconds after which a page without a job gets a new one.
     'rescue_after' => (int) env('DESK_RESCUE_AFTER', 15),

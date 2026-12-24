@@ -37,13 +37,16 @@ final class ApiTest extends DeskTestCase
         $token = $this->signIn('writer');
         $this->as($token)->postJson('/api/desk/start')->assertAccepted()->assertJson(['started' => 48]);
 
+        // Each call comes in a new second, so each writes down when the token was last used.
+        $this->travel(1)->seconds();
         $all = $this->as($token)->getJson('/api/desk')->assertOk()->assertJsonCount(48, 'pages')->assertJsonPath('counts.waiting', 48);
         $cursor = $all->json('cursor');
         $this->work(jobs: 1);
+        $this->travel(1)->seconds();
         $one = $this->as($token)->getJson("/api/desk?since={$cursor}")->assertOk()->assertJsonCount(1, 'pages');
 
         $this->assertSame($all->headers->get('X-Queries'), $one->headers->get('X-Queries'));
-        $this->assertLessThanOrEqual(8, (int) $all->headers->get('X-Queries'));
+        $this->assertLessThanOrEqual(9, (int) $all->headers->get('X-Queries'));
         $one->assertJsonPath('pages.0.status', 'written');
     }
 
@@ -99,6 +102,38 @@ final class ApiTest extends DeskTestCase
         $this->assertStringContainsString('another version', (string) data_get(end($asked), 'messages.3.content'));
         $page = $this->page();
         $this->assertSame([PageStatus::Live, 2, 2], [$page->status, $page->drafts_written, $page->revision]);
+    }
+
+    public function test_a_person_fills_in_what_the_client_forgot(): void
+    {
+        $id = Page::query()->whereRelation('shop', 'slug', 'muar')->valueOrFail('id');
+        $this->desk('boss')->start($id);
+        $this->work();
+        $token = $this->signIn('writer');
+        $held = $this->as($token)->getJson("/api/pages/{$id}")->assertJsonPath('status', 'held')
+            ->assertJsonPath('gaps.0.fact', 'price-15')->assertJsonPath('facts.Washers', '2 of 10 kg (RM 5 a load), 4 of 15 kg (no price)');
+        $this->assertStringContainsString('RM 9', (string) $held->json('mail'));
+
+        $url = "/api/pages/{$id}/facts";
+        $answer = ['ticket' => $held->json('ticket'), 'fact' => 'price-15'];
+        $this->as($token)->putJson($url, [...$answer, 'value' => 'nine'])->assertUnprocessable()->assertJsonPath('message', 'A price looks like 8 or 8.50.');
+        $this->as($token)->putJson($url, [...$answer, 'fact' => 'price-99', 'value' => '9'])->assertConflict();
+        $this->as($token)->putJson($url, [...$answer, 'value' => 'RM 9'])->assertOk()->assertJsonPath('status', 'waiting');
+        $this->work();
+
+        $this->as($token)->getJson("/api/pages/{$id}")->assertJsonPath('status', 'live')->assertJsonPath('gaps', [])
+            ->assertJsonPath('mail', null)->assertJsonPath('facts.Washers', '2 of 10 kg (RM 5 a load), 4 of 15 kg (RM 9 a load)');
+    }
+
+    public function test_the_pages_can_start_with_older_instructions(): void
+    {
+        $token = $this->signIn('editor');
+        $this->as($token)->postJson('/api/desk/start', ['prompt' => 99])->assertUnprocessable();
+        $this->as($token)->postJson('/api/desk/start', ['prompt' => 1])->assertAccepted();
+        $this->work(jobs: 1);
+
+        $this->assertStringContainsString('ranks well on Google', (string) data_get($this->world->asked, '0.messages.0.content'));
+        $this->as($token)->getJson('/api/prompts')->assertOk()->assertJsonCount(4)->assertJsonPath('3.label', 'Every shop its own story');
     }
 
     public function test_one_click_puts_the_right_prices_in(): void

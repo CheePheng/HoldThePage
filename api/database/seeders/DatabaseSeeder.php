@@ -17,5 +17,8 @@ class DatabaseSeeder extends Seeder
         User::query()->create(['name' => 'Tan', 'email' => 'editor@wetcat.test', 'role' => Role::Editor, 'password' => self::PASSWORD]);
 
         $this->call([PromptSeeder::class, ShopSeeder::class]);
+        if (config('desk.with_gaps')) {
+            $this->call(GapSeeder::class);
+        }
     }
 }

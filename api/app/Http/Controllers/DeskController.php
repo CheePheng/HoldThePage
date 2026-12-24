@@ -8,9 +8,11 @@ use App\Enums\PageStatus;
 use App\Http\Resources\EventLine;
 use App\Http\Resources\PageRow;
 use App\Models\Page;
+use App\Models\Prompt;
 use App\Repositories\PageRepository;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 final class DeskController extends Controller
 {
@@ -30,11 +32,16 @@ final class DeskController extends Controller
         ]);
     }
 
-    /** Sends every page that nobody has started yet. */
-    public function start(Desk $desk): JsonResponse
+    /** Sends every page that nobody has started yet. `prompt` picks a version of the instructions, normally the newest. */
+    public function start(Request $request, Desk $desk): JsonResponse
     {
         $this->authorize('edit', Page::class);
-        $started = $desk->start(...Page::query()->where('status', PageStatus::New)->orderBy('id')->pluck('id')->all());
+        $request->validate(['prompt' => ['integer', Rule::exists(Prompt::class, 'version')]]);
+        $new = Page::query()->where('status', PageStatus::New);
+        if ($request->filled('prompt')) {
+            $new->clone()->update(['prompt_id' => Prompt::query()->where('version', $request->integer('prompt'))->firstOrFail()->id]);
+        }
+        $started = $desk->start(...$new->orderBy('id')->pluck('id')->all());
 
         return response()->json(['started' => $started], 202);
     }

@@ -9,7 +9,7 @@ use App\Models\Shop;
 final readonly class FactSheet
 {
     /**
-     * @param  array<int, array{howMany: int, sen: int}>  $washers  by size in kg
+     * @param  array<int, array{howMany: int, sen: int}>  $washers  by size in kg; 0 sen when the client forgot the price
      * @param  array<string, array{name: string, unit: string, sen: int}>  $services  by slug
      */
     public function __construct(
@@ -32,6 +32,8 @@ final readonly class FactSheet
         public array $services,
         public string $catName,
         public string $catCoat,
+        /** What the shop's manager wrote under "Anything else we should know?". */
+        public ?string $more = null,
     ) {}
 
     public static function of(Shop $shop): self
@@ -47,7 +49,7 @@ final readonly class FactSheet
             closesAt: $shop->closes_at,
             washMinutes: $shop->wash_minutes,
             washers: $shop->washers
-                ->mapWithKeys(fn ($washer) => [$washer->kg => ['howMany' => $washer->how_many, 'sen' => $washer->price_sen]])
+                ->mapWithKeys(fn ($washer) => [$washer->kg => ['howMany' => $washer->how_many, 'sen' => $washer->price_sen ?? 0]])
                 ->all(),
             dryers: $shop->dryers,
             dryerMinutes: $shop->dryer_minutes,
@@ -64,7 +66,28 @@ final readonly class FactSheet
                 ->all(),
             catName: $shop->cat_name,
             catCoat: $shop->cat_coat,
+            more: $shop->anything_else,
         );
+    }
+
+    /**
+     * What has to be known before anybody writes. Looking costs nothing; a page with a made-up price would.
+     *
+     * @return list<Gap>
+     */
+    public function gaps(): array
+    {
+        $gaps = [];
+        foreach ($this->washers as $kg => $washer) {
+            if ($washer['sen'] === 0) {
+                $gaps[] = new Gap("price-{$kg}", 'Washers', "The fact sheet has no price for the {$kg} kg washer.", "What does a {$kg} kg load cost?");
+            }
+        }
+        if (preg_match('/^0\d{1,2}-\d{3,4} \d{4}$/', $this->phone) !== 1) {
+            $gaps[] = new Gap('phone', 'Phone', "The phone number {$this->phone} is too short.", 'What is the right phone number?');
+        }
+
+        return $gaps;
     }
 
     public function openAllDay(): bool
@@ -81,12 +104,12 @@ final readonly class FactSheet
     {
         $washers = [];
         foreach ($this->washers as $kg => $washer) {
-            $washers[] = "{$washer['howMany']} of {$kg} kg (".self::money($washer['sen']).' a load)';
+            $washers[] = "{$washer['howMany']} of {$kg} kg (".($washer['sen'] === 0 ? 'no price' : self::money($washer['sen']).' a load').')';
         }
         $services = array_map(fn (array $service) => "{$service['name']} (".self::money($service['sen'])." {$service['unit']})", $this->services);
         $payment = array_keys(array_filter(['coins' => true, 'cards' => $this->cards, 'e-wallet' => $this->ewallet]));
 
-        return [
+        return array_filter([
             'Shop' => $this->name,
             'Address' => "{$this->street}, {$this->town}, Johor",
             'Nearby' => $this->nearby,
@@ -100,7 +123,8 @@ final readonly class FactSheet
             'Wi-Fi' => $this->wifi ? 'free' : 'none',
             'Payment' => count($payment) === 1 ? 'coins only' : implode(', ', $payment),
             'Shop cat' => "{$this->catName}, {$this->catCoat}",
-        ];
+            'Anything else' => $this->more,
+        ]);
     }
 
     public function toText(): string

@@ -24,8 +24,11 @@ final class Machines implements Check
             }
         }
 
-        foreach ($proof->each(NumberKind::Count) as [$field, $text, $count]) {
-            $right = $this->howMany($text, $count, $sheet);
+        $counts = iterator_to_array($proof->each(NumberKind::Count), false);
+        foreach ($counts as [$field, $text, $count]) {
+            $sentence = Proof::sentence($text, $count->at)[1];
+            $dryersToo = array_any($counts, fn (array $other) => $other[0] === $field && $other[2]->of === 'dryers' && Proof::sentence($text, $other[2]->at)[1] === $sentence);
+            $right = $this->howMany($text, $count, $sheet, $dryersToo);
             if ($right !== [] && ! in_array($count->value, $right, true) && ! ($count->value < $right[0] && $this->isJustUse($text, $count))) {
                 $what = ['washers' => 'washers', 'dryers' => 'dryers', 'bays' => 'parking bays', 'sizes' => 'washer sizes'][$count->of] ?? 'machines';
                 yield Spotted::mistake($field, $text, $count->at, $count->text,
@@ -58,7 +61,7 @@ final class Machines implements Check
     }
 
     /** @return list<int> the counts that would be right here, the likeliest first; none when it isn't clear what is counted */
-    private function howMany(string $text, Number $count, FactSheet $sheet): array
+    private function howMany(string $text, Number $count, FactSheet $sheet, bool $dryersToo): array
     {
         $washers = array_sum(array_column($sheet->washers, 'howMany'));
 
@@ -77,9 +80,9 @@ final class Machines implements Check
                     return $one === null ? [] : [$one];
                 }
 
-                // "For drying, we have 7 machines": the machines are the dryers.
+                // "For drying, we have 7 machines": the machines are the dryers. But not in "9 machines, 11 dryers".
                 $sentence = Proof::sentence($text, $count->at)[0];
-                if (preg_match('/\bdry/i', $sentence) === 1 && preg_match('/\bwash/i', $sentence) !== 1) {
+                if (! $dryersToo && preg_match('/\bdry/i', $sentence) === 1 && preg_match('/\bwash/i', $sentence) !== 1) {
                     return [$sheet->dryers];
                 }
 

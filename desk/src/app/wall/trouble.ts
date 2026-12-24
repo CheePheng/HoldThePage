@@ -65,9 +65,9 @@ export class Trouble {
         this.tick(2, `${workerName(event.who)} took ${name} over`);
       }
       if (event.what === 'refused') this.tick(3, `${who} woke up and handed in its work. It was refused: the page is no longer its page`);
-      if (event.what === 'published') {
-        this.tick(this.steps().length - 1, kind === 'kill' ? `${name} is online. Nothing was lost` : `${name} went online once, not twice`);
-      }
+      const last = this.steps().length - 1;
+      if (event.what === 'published') this.tick(last, kind === 'kill' ? `${name} is online. Nothing was lost` : `${name} went online once, not twice`);
+      if (event.what === 'held') this.tick(last, `${name} got as far as its check. It is held because of what it says, not because of the worker`);
     });
   }
 
@@ -101,18 +101,27 @@ export class Trouble {
   }
 
   private async price(): Promise<void> {
-    // One that will be written soon, or else one that is online already and gets a new draft.
     const pages = this.desk.pages();
-    const next = pages.filter((one) => one.status === 'waiting' && one.drafts === 0);
-    const page = next[4] ?? next.at(-1) ?? pages.find((one) => one.status === 'live' && one.drafts === 1);
-    if (page === undefined) {
-      this.show('Every page has had its drafts. Press “Start over” at the top of the wall, and try this once more');
-      return;
+    if (!pages.some((one) => one.drafts === 0 && one.status !== 'held')) {
+      const again = pages.find((one) => one.status === 'live' && one.drafts === 1);
+      if (again === undefined) {
+        this.show('Every page has had its drafts. Press “Start over” at the top of the wall, and try this once more');
+        return;
+      }
+      await this.desk.writeAgain(again);
+    }
+    // A page whose first draft, or another version of it, is on its way.
+    const tried = new Set<string>();
+    const isNew = (key: string) => /\/v\d+\/(1|2\/new)$/.test(key) && !tried.has(key);
+    let { page, key } = await this.victim(isNew);
+    while (!(await this.engine.call('plant', { key }))) {
+      tried.add(key);
+      ({ page, key } = await this.victim(isNew));
     }
     const name = short(page);
-    this.show(`We put a wrong price into the AI’s next draft for ${name}`, 'The check compares it with the fact sheet', 'The page goes back to the AI with a note', `${name} is online with the right price`);
+    this.show(`We put a wrong price into the AI’s draft for ${name}`, 'The check compares it with the fact sheet', 'The page goes back to the AI with a note', `${name} is online with the right price`);
     const quiet = this.engine.listen((news: News) => {
-      const planted = news.type === 'outside' && news.outside.key.startsWith(`${page.slug}/`) ? (news.outside as Outside).planted : undefined;
+      const planted = news.type === 'outside' && news.outside.key === key ? (news.outside as Outside).planted : undefined;
       if (planted !== undefined) this.tick(0, `We changed the AI’s draft for ${name}: ${planted}`);
     });
     this.watch((event) => {
@@ -122,9 +131,8 @@ export class Trouble {
         this.tick(2);
       }
       if (event.what === 'published') this.tick(3);
+      if (event.what === 'held') this.tick(3, `${name} is held for you: the AI still has a mistake in it`);
     }, quiet);
-    await this.engine.call('plant', { slug: page.slug });
-    if (page.status === 'live') await this.desk.writeAgain(page);
   }
 
   private watch(listener: (event: EventLine) => void, alsoStop: () => void = () => undefined): void {
@@ -136,13 +144,13 @@ export class Trouble {
   }
 
   /** A worker that waits for the AI: it is in the middle of a page. */
-  private victim(): Promise<{ worker: number; page: PageRow; key: string }> {
+  private victim(fits: (key: string) => boolean = () => true): Promise<{ worker: number; page: PageRow; key: string }> {
     return new Promise((resolve) => {
       const look = () => {
         for (const one of this.engine.workers()) {
           const key = one.state === 'asking' ? one.asks?.key : undefined;
           const page = key === undefined ? undefined : this.desk.bySlug().get(key.split('/')[0] ?? '');
-          if (key !== undefined && page !== undefined) return resolve({ worker: one.number, page, key });
+          if (key !== undefined && fits(key) && page !== undefined) return resolve({ worker: one.number, page, key });
         }
         setTimeout(look, 60);
       };

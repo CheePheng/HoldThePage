@@ -9,14 +9,13 @@ use App\Jobs\Middleware\WaitForTheAi;
 use App\Models\Page;
 use App\Writing\Brief;
 use App\Writing\FactSheet;
+use App\Writing\Gap;
 use App\Writing\UnreadableAnswer;
 use App\Writing\Writer;
 use App\Writing\WrittenDraft;
 use DateTimeInterface;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
-use Illuminate\Http\Client\RequestException;
-use Illuminate\Queue\MaxAttemptsExceededException;
 use Throwable;
 
 /** Step 1: ask the AI for a draft. It takes seconds, so this is where a worker is most likely to die or be overtaken. */
@@ -52,19 +51,24 @@ final class WriteDraft implements ShouldQueue
 
     public function handle(Desk $desk, Writer $writer): void
     {
-        if ($this->attempts() > config('desk.give_up_after')) {
-            $desk->hold($this->pageId, "Stopped after {$this->attempts()} tries");
-
-            return;
-        }
-
         $ticket = $desk->take($this->pageId, PageStatus::Writing);
         if ($ticket === null) {
             return;
         }
 
+        $page = Page::query()
+            ->with(['prompt', 'latestDraft.findings', 'shop' => ['client', 'washers', 'services']])
+            ->findOrFail($this->pageId);
+        $sheet = FactSheet::of($page->shop);
+        $gap = $sheet->gaps()[0] ?? null;
+        if ($gap !== null) {
+            $desk->handIn($ticket, fn (Page $page) => $this->askFirst($page, $gap));
+
+            return;
+        }
+
         try {
-            $written = $writer->write($this->brief());
+            $written = $writer->write($this->brief($page, $sheet));
         } catch (AiUnavailable $e) {
             $desk->putBack($ticket, $e->getMessage());
             throw $e;
@@ -72,6 +76,9 @@ final class WriteDraft implements ShouldQueue
             $desk->handIn($ticket, fn (Page $page) => $this->saveNothing($page, $e->getMessage()));
 
             return;
+        } catch (Throwable $e) {
+            $desk->putBack($ticket, GaveUp::because($e));
+            throw $e;
         }
 
         $desk->handIn($ticket, fn (Page $page) => $this->save($page, $written));
@@ -79,18 +86,11 @@ final class WriteDraft implements ShouldQueue
 
     public function failed(?Throwable $why): void
     {
-        app(Desk::class)->hold($this->pageId, match (true) {
-            $why instanceof RequestException => "The AI refused the request (error {$why->response->status()})",
-            $why instanceof MaxAttemptsExceededException => 'The AI never answered',
-            default => 'Something broke while it was being written. The log says what',
-        });
+        app(Desk::class)->hold($this->pageId, GaveUp::because($why));
     }
 
-    private function brief(): Brief
+    private function brief(Page $page, FactSheet $sheet): Brief
     {
-        $page = Page::query()
-            ->with(['prompt', 'latestDraft.findings', 'shop' => ['client', 'washers', 'services']])
-            ->findOrFail($this->pageId);
         $last = $page->latestDraft;
         $mistakes = $last === null ? [] : array_values($last->findings->pluck('message')->all());
         // "muar/v3/2" corrects a draft, and "muar/v3/2/new" is another version that a person asked for.
@@ -99,7 +99,7 @@ final class WriteDraft implements ShouldQueue
         return new Brief(
             key: "{$page->shop->slug}/v{$page->prompt->version}/".($page->drafts_written + 1).$another,
             prompt: $page->prompt->body,
-            sheet: FactSheet::of($page->shop),
+            sheet: $sheet,
             lastDraft: $last?->pageCopy(),
             mistakes: $mistakes,
         );
@@ -119,6 +119,12 @@ final class WriteDraft implements ShouldQueue
         ]);
         $page->moveTo(PageStatus::Written)->fill(['drafts_written' => $number]);
         $page->note('written', app(Desk::class)->worker, ['draft' => $number, 'took_ms' => $written->tookMs]);
+    }
+
+    private function askFirst(Page $page, Gap $gap): void
+    {
+        $page->moveTo(PageStatus::Held)->fill(['held_because' => $gap->why]);
+        $page->note('held', app(Desk::class)->worker, ['why' => $gap->why]);
     }
 
     private function saveNothing(Page $page, string $why): void

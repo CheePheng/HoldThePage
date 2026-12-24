@@ -22,7 +22,7 @@ export interface PageRow {
 
 export type What =
   | 'queued' | 'taken' | 'taken-over' | 'written' | 'unreadable' | 'passed' | 'sent-back' | 'held' | 'drawn' | 'draw-again'
-  | 'no-picture' | 'published' | 'refused' | 'put-back' | 'rescued' | 'approved' | 'corrected' | 'edited';
+  | 'no-picture' | 'published' | 'refused' | 'put-back' | 'rescued' | 'approved' | 'corrected' | 'edited' | 'filled-in';
 
 export interface EventLine {
   id: number;
@@ -97,13 +97,33 @@ export interface PhotoTry {
   tookMs: number;
 }
 
+/** A fact that the client forgot. */
+export interface Gap {
+  /** "phone" or "price-15" */
+  fact: string;
+  /** the line of the fact sheet it belongs to */
+  line: string;
+  why: string;
+  question: string;
+}
+
 export interface WholePage extends PageRow {
   prompt: { version: number; label: string };
   facts: Record<string, string>;
+  gaps: Gap[];
+  /** what the client answered when we asked about the gap */
+  mail: string | null;
   versions: Version[];
   photos: PhotoTry[];
   publications: { revision: number; url: string; at: number }[];
   events: EventLine[];
+}
+
+/** One version of the AI's instructions. */
+export interface Prompt {
+  version: number;
+  label: string;
+  body: string;
 }
 
 export interface Person {
