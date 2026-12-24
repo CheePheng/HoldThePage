@@ -80,6 +80,9 @@ final class CheckerTest extends TestCase
     public static function fine(): iterable
     {
         $sheet = Sheets::kluang();
+        yield 'the cat’s own story' => ['Kacang only sleeps on ironed shirts. She was offered towels.', Sheets::kluang([
+            'catName' => 'Kacang', 'more' => 'Kacang lies down on ironed shirts and never on towels. We tried towels.',
+        ])];
         yield 'prices in a list' => ['Washers for 10, 15 and 25 kg cost RM 5, RM 8.50 and RM 14.', $sheet];
         yield 'price before the size' => ['It’s RM 5 for 10 kg, RM 8.50 for 15 kg and RM 14 for 25 kg.', $sheet];
         yield 'one price for a row of sizes' => ['Washers for 10, 15 and 25 kg start at RM 5.', $sheet];
@@ -99,6 +102,14 @@ final class CheckerTest extends TestCase
         yield 'machines for drying' => ["For drying, we have {$sheet->dryers} machines.", $sheet];
         yield 'JB' => ['A laundry in JB.', Sheets::kluang(['town' => 'Johor Bahru'])];
         yield 'the cat' => ['Our cat Stokin says hello.', $sheet];
+    }
+
+    public function test_a_shop_with_a_story_about_shirts_still_has_no_ironing(): void
+    {
+        $sheet = Sheets::kluang(['catName' => 'Kacang', 'more' => 'Kacang lies down on ironed shirts and never on towels. We tried towels.']);
+
+        $this->assertCount(1, $this->look('Your shirts and towels come back ironed.', $sheet)->mistakes());
+        $this->assertCount(1, $this->look('Kacang is here, and so is our ironing service.', $sheet)->mistakes());
     }
 
     public function test_the_opening_has_to_use_what_the_manager_wrote(): void

@@ -4,6 +4,7 @@
         <testsuite name="Checks"><directory>tests/Checks</directory></testsuite>
         <testsuite name="Desk"><directory>tests/Desk</directory></testsuite>
         <testsuite name="Api"><directory>tests/Api</directory></testsuite>
+        <testsuite name="Watching"><directory>tests/Watching</directory></testsuite>
     </testsuites>
     <source><include><directory>app</directory></include></source>
     <php>

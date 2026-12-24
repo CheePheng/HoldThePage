@@ -5,6 +5,7 @@ namespace App\Jobs;
 use App\Ai\AiUnavailable;
 use App\Desk\Desk;
 use App\Enums\PageStatus;
+use App\Jobs\Middleware\KeepTheJob;
 use App\Jobs\Middleware\WaitForTheAi;
 use App\Models\Page;
 use App\Writing\Brief;
@@ -46,7 +47,7 @@ final class WriteDraft implements ShouldQueue
     /** @return list<object> */
     public function middleware(): array
     {
-        return [app(WaitForTheAi::class)];
+        return [app(WaitForTheAi::class), app(KeepTheJob::class)];
     }
 
     public function handle(Desk $desk, Writer $writer): void

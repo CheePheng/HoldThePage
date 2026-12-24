@@ -60,13 +60,26 @@ final class PageRepository
             ->findOrFail($pageId);
     }
 
-    /** @return Collection<int, Page> pages that wait for a worker although no job was ever sent for them */
-    public function withoutJob(CarbonInterface $since): Collection
+    /**
+     * Pages that nobody would ever come back to.
+     *
+     * @param  CarbonInterface  $unsentSince  they have waited since then, and no job was sent for them
+     * @param  CarbonInterface  $unfinishedSince  a worker took them before that, and neither it nor its successor finished
+     * @return Collection<int, Page>
+     */
+    public function lost(CarbonInterface $unsentSince, CarbonInterface $unfinishedSince): Collection
     {
+        $all = collect(PageStatus::cases());
+
         return Page::query()
-            ->whereIn('status', array_filter(PageStatus::cases(), fn (PageStatus $status) => $status->needsWorker()))
-            ->whereNull('job_sent_at')
-            ->where('status_at', '<', $since)
+            ->where(fn (Builder $query) => $query
+                ->whereIn('status', $all->filter(fn (PageStatus $status) => $status->needsWorker()))
+                ->whereNull('job_sent_at')
+                ->where('status_at', '<', $unsentSince))
+            ->orWhere(fn (Builder $query) => $query
+                ->whereIn('status', $all->filter(fn (PageStatus $status) => $status->isBeingWorkedOn()))
+                ->where('status_at', '<', $unfinishedSince)
+                ->where(fn (Builder $sent) => $sent->whereNull('job_sent_at')->orWhere('job_sent_at', '<', $unfinishedSince)))
             ->orderBy('id')
             ->get();
     }

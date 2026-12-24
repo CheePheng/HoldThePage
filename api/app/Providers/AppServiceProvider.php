@@ -6,7 +6,9 @@ use App\Ai\AiBreaker;
 use App\Ai\AiService;
 use App\Checking\Checker;
 use App\Checking\Checks;
+use App\Checking\HiddenMistakes;
 use App\Desk\Desk;
+use App\Jobs\Middleware\KeepTheJob;
 use App\Pictures\ImagesApi;
 use App\Pictures\Looker;
 use App\Pictures\Painter;
@@ -15,6 +17,8 @@ use App\Publishing\HttpPress;
 use App\Publishing\Press;
 use App\Support\BrowserHttp;
 use App\Support\BrowserWorker;
+use App\Watching\Probes;
+use App\Watching\Watcher;
 use App\Writing\ChatWriter;
 use App\Writing\Writer;
 use Illuminate\Contracts\Bus\Dispatcher;
@@ -52,6 +56,7 @@ final class AppServiceProvider extends ServiceProvider
             $app->make(Factory::class), config('desk.ai.url'), config('desk.ai.key'), config('desk.ai.timeout'),
         ));
         $this->app->bind(Writer::class, fn (Application $app) => new ChatWriter($app->make(AiService::class), config('desk.ai.model')));
+        $this->app->bind(HiddenMistakes::class, fn (Application $app) => new HiddenMistakes($app->make(AiService::class), config('desk.ai.model')));
         $this->app->bind(Painter::class, fn (Application $app) => new ImagesApi($app->make(AiService::class), config('desk.pictures.model')));
         $this->app->bind(Looker::class, fn (Application $app) => new VisionChat($app->make(AiService::class), config('desk.pictures.eyes')));
 
@@ -78,7 +83,15 @@ final class AppServiceProvider extends ServiceProvider
             'wording' => new Checks\Wording,
         ], config('desk.pass_score')));
 
+        $this->app->when(KeepTheJob::class)->needs('$after')->give(fn () => (int) config('queue.connections.'.config('queue.default').'.retry_after'));
         $this->app->when(Checks\Copies::class)->needs('$limit')->giveConfig('desk.alike_limit');
+
+        $this->app->singleton(Watcher::class, fn (Application $app) => new Watcher([
+            'names' => $app->make(Probes\Names::class),
+            'registration' => $app->make(Probes\Registration::class),
+            'certificate' => $app->make(Probes\Certificate::class),
+            'browser' => $app->make(Probes\Browser::class),
+        ]));
 
         if (config('desk.transport') === 'browser') {
             $this->app->singleton(Factory::class, fn (Application $app) => new BrowserHttp($app->make(Events::class)));

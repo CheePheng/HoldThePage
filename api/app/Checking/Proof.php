@@ -8,6 +8,10 @@ use App\Writing\PageCopy;
 /** A draft laid out for checking, beside the facts it has to agree with. */
 final class Proof
 {
+    /** Words in a manager's line that say nothing about it. */
+    private const string SMALL_WORDS = '/^(?:that|this|with|when|them|they|your|yours|from|here|there|before|after|never|always|means|every|everybody|somebody|anybody'
+        .'|nobody|have|been|just|very|into|over|than|then|what|where|whom|even|else|does|will|would|could|only|most|half)$/';
+
     /** @var array<string, list<Number>>|null */
     private ?array $numbers = null;
 
@@ -53,6 +57,28 @@ final class Proof
                 yield [$field, $text, $said, $at];
             }
         }
+    }
+
+    /**
+     * The words of the manager's own line that a text uses, whatever their ending.
+     *
+     * @return list<string> their first four letters
+     */
+    public function ownWords(string $text): array
+    {
+        preg_match_all('/\p{L}{4,}/u', mb_strtolower((string) $this->sheet->more), $words);
+        $own = array_filter($words[0], fn (string $word) => $word !== mb_strtolower($this->sheet->catName) && preg_match(self::SMALL_WORDS, $word) !== 1);
+        $text = mb_strtolower($text);
+
+        return array_values(array_unique(array_filter(array_map(fn (string $word) => mb_substr($word, 0, 4), $own), fn (string $stem) => str_contains($text, $stem))));
+    }
+
+    /** Whether the sentence is the manager's own story: a cat that lies down on ironed shirts is no ironing service. */
+    public function retells(string $text, int $at): bool
+    {
+        [$sentence] = self::sentence($text, $at);
+
+        return preg_match('/\b(?:s?he|him|hers?|his|'.preg_quote($this->sheet->catName, '/').')\b/iu', $sentence) === 1 && count($this->ownWords($sentence)) >= 2;
     }
 
     /**

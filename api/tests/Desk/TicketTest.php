@@ -3,6 +3,7 @@
 namespace Tests\Desk;
 
 use App\Desk\Desk;
+use App\Desk\Overtaken;
 use App\Enums\PageStatus;
 use App\Jobs\PublishPage;
 use App\Jobs\WriteDraft;
@@ -11,6 +12,7 @@ use App\Publishing\PageTemplate;
 use App\Publishing\Press;
 use App\Publishing\PressOrder;
 use Illuminate\Contracts\Bus\Dispatcher;
+use Illuminate\Contracts\Queue\Queue;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -35,8 +37,8 @@ final class TicketTest extends DeskTestCase
             $page->drafts()->create(['number' => 1, 'written_by' => $by, 'copy' => []]);
             $page->moveTo(PageStatus::Written);
         };
-        $this->assertNotNull($quick->handIn($new, $save('quick')));
-        $this->assertNull($slow->handIn($old, $save('slow')));
+        $quick->handIn($new, $save('quick'));
+        $this->assertOvertaken(fn () => $slow->handIn($old, $save('slow')));
 
         $this->assertSame(['quick'], $this->page()->drafts()->pluck('written_by')->all());
         $this->assertSame(['queued', 'taken', 'taken-over', 'refused'], $this->history());
@@ -50,7 +52,7 @@ final class TicketTest extends DeskTestCase
         $this->desk('quick')->take(1, PageStatus::Writing);
 
         $this->assertNotNull($old);
-        $this->assertNull($this->desk('slow')->handIn($old, fn () => $this->fail('Nothing may be saved')));
+        $this->assertOvertaken(fn () => $this->desk('slow')->handIn($old, fn () => $this->fail('Nothing may be saved')));
         $this->assertSame(PageStatus::Writing, $this->page()->status);
         $this->assertSame('quick', $this->page()->worker);
     }
@@ -130,7 +132,61 @@ final class TicketTest extends DeskTestCase
         $this->desk('boss')->hold(1, 'Stop');
 
         $this->assertNotNull($ticket);
-        $this->assertNull($this->desk('busy')->handIn($ticket, fn () => $this->fail('Nothing may be saved')));
+        $this->assertOvertaken(fn () => $this->desk('busy')->handIn($ticket, fn () => $this->fail('Nothing may be saved')));
         $this->assertSame(PageStatus::Held, $this->page()->status);
+    }
+
+    /** The kill test found this: 2 of 1,000 pages were never finished. */
+    public function test_a_late_worker_leaves_the_job_for_when_its_successor_dies(): void
+    {
+        $this->shops();
+        $this->desk('boss')->start(1);
+        $this->world->answers = [function (array $page): array {
+            // The AI takes so long that the queue gives the job to a second worker, and that one dies with it.
+            $this->travel(91)->seconds();
+            $this->assertNotNull($this->app->make(Queue::class)->pop('writing'));
+            $this->assertNotNull($this->desk('second')->take(1, PageStatus::Writing));
+
+            return $page;
+        }];
+        $this->work(jobs: 1);
+        $this->assertContains('refused', $this->history());
+        $this->assertSame(1, DB::table('jobs')->count(), 'The job is still in the queue.');
+
+        $this->travel(91)->seconds();
+        $this->work();
+        $this->assertSame(PageStatus::Live, $this->page()->status);
+        $this->assertSame(1, $this->page()->drafts()->count());
+    }
+
+    public function test_a_page_whose_job_vanished_is_rescued(): void
+    {
+        $this->shops();
+        $this->desk('boss')->start(1);
+        $this->desk('unlucky')->take(1, PageStatus::Writing);
+        DB::table('jobs')->delete();
+
+        $this->travel(170)->seconds();
+        Artisan::call('pages:rescue');
+        $this->assertSame(0, DB::table('jobs')->count(), 'The queue itself may still give it to another worker.');
+
+        $this->travel(20)->seconds();
+        Artisan::call('pages:rescue');
+        Artisan::call('pages:rescue');
+        $this->assertSame(1, DB::table('jobs')->count());
+        $this->work();
+        $this->assertSame(PageStatus::Live, $this->page()->status);
+    }
+
+    private function assertOvertaken(callable $handIn): void
+    {
+        try {
+            $handIn();
+        } catch (Overtaken) {
+            $this->addToAssertionCount(1);
+
+            return;
+        }
+        $this->fail('The work was accepted.');
     }
 }

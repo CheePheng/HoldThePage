@@ -74,7 +74,7 @@ final class Offers implements Check
     {
         foreach ($proof->find($pattern) as [$field, $text, $said, $at]) {
             // A customer may ask "Is there Wi-Fi?". What counts is the answer.
-            if (str_ends_with($field, '.question') || Proof::isDenied($text, $at, strlen($said))) {
+            if (str_ends_with($field, '.question') || Proof::isDenied($text, $at, strlen($said)) || $proof->retells($text, $at)) {
                 continue;
             }
             yield Spotted::mistake($field, $text, $at, $said, sprintf($message, $said));

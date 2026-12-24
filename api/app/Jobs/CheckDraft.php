@@ -8,6 +8,7 @@ use App\Checking\Proof;
 use App\Checking\Verdict;
 use App\Desk\Desk;
 use App\Enums\PageStatus;
+use App\Jobs\Middleware\KeepTheJob;
 use App\Models\Draft;
 use App\Models\Page;
 use App\Writing\FactSheet;
@@ -26,6 +27,12 @@ final class CheckDraft implements ShouldQueue
     public function __construct(public readonly int $pageId)
     {
         $this->onQueue('checking');
+    }
+
+    /** @return list<object> */
+    public function middleware(): array
+    {
+        return [app(KeepTheJob::class)];
     }
 
     public function handle(Desk $desk, Checker $checker, Lookalikes $lookalikes): void

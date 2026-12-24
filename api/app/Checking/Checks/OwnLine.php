@@ -15,12 +15,7 @@ final class OwnLine implements Check
             return;
         }
         $copy = $proof->copy;
-        $opening = mb_strtolower("{$copy->headline} {$copy->intro} {$copy->description}");
-        preg_match_all('/\p{L}{5,}/u', mb_strtolower($proof->sheet->more), $words);
-        $told = array_filter(array_unique($words[0]), fn (string $word) => $word !== mb_strtolower($proof->sheet->catName)
-            && str_contains($opening, mb_substr($word, 0, 4)));
-
-        if (count($told) < 2) {
+        if (count($proof->ownWords("{$copy->headline} {$copy->intro} {$copy->description}")) < 2) {
             yield Spotted::remark('intro', $copy->intro, 0, $copy->intro, 'The opening leaves out what the shop’s manager wrote.', 10);
         }
     }

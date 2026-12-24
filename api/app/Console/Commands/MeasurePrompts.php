@@ -30,6 +30,9 @@ final class MeasurePrompts extends Command
 
     protected $description = 'Compare the prompts on recorded first drafts';
 
+    /** The managers' lines came onto the fact sheet with this version. Older drafts can't be blamed for leaving them out. */
+    private const int LINES_SINCE = 4;
+
     public function handle(Checker $checker, Lookalikes $lookalikes): int
     {
         /** @var array<string, array{answer: mixed, ms: int, tokensIn: int, tokensOut: int, model: string, at: string}> $recorded */
@@ -39,11 +42,12 @@ final class MeasurePrompts extends Command
 
         $results = [];
         foreach (Prompt::query()->orderBy('version')->get() as $prompt) {
+            $pages->load(['shop' => ['client', 'washers', 'services']]);
             $results[] = $this->measure($prompt, $pages, $recorded, $checker, $lookalikes);
         }
 
-        $this->table(['Prompt', 'Drafts', 'Good at once', 'With a mistake', 'Average score', 'Mistakes by check'], array_map(fn (array $row) => [
-            "v{$row['version']} {$row['label']}", $row['drafts'], $row['passed'], $row['withMistakes'], $row['averageScore'],
+        $this->table(['Prompt', 'Drafts', 'Good at once', 'With a mistake', 'Average score', 'Alike (median, highest)', 'Mistakes by check'], array_map(fn (array $row) => [
+            "v{$row['version']} {$row['label']}", $row['drafts'], $row['passed'], $row['withMistakes'], $row['averageScore'], "{$row['alike']['median']}%, {$row['alike']['highest']}%",
             implode(', ', array_map(fn (string $check, int $n) => "{$check} {$n}", array_keys($row['mistakes']), $row['mistakes'])),
         ], $results));
 
@@ -57,7 +61,7 @@ final class MeasurePrompts extends Command
     /**
      * @param  Collection<int, Page>  $pages
      * @param  array<string, array{answer: mixed, ms: int, tokensIn: int, tokensOut: int, model: string, at: string}>  $recorded
-     * @return array{version: int, label: string, drafts: int, passed: int, withMistakes: int, averageScore: int, averageSeconds: float, averageTokens: int, mistakes: array<string, int>}
+     * @return array{version: int, label: string, drafts: int, passed: int, withMistakes: int, averageScore: int, averageSeconds: float, averageTokens: int, mistakes: array<string, int>, alike: array{median: int, highest: int}}
      */
     private function measure(Prompt $prompt, Collection $pages, array $recorded, Checker $checker, Lookalikes $lookalikes): array
     {
@@ -65,7 +69,7 @@ final class MeasurePrompts extends Command
         $this->laravel->make('db')->table('fingerprints')->delete();
         $this->laravel->make('db')->table('drafts')->delete();
 
-        $scores = $seconds = $tokens = [];
+        $scores = $seconds = $tokens = $shingles = [];
         $passed = $withMistakes = 0;
         $mistakes = [];
         foreach ($pages as $page) {
@@ -75,7 +79,14 @@ final class MeasurePrompts extends Command
             }
             $seconds[] = $kept['ms'] / 1000;
             $tokens[] = $kept['tokensIn'] + $kept['tokensOut'];
-            $verdict = $this->check($page, $kept['answer'], $checker, $lookalikes);
+            $copy = $this->read($kept['answer']);
+            if ($prompt->version < self::LINES_SINCE) {
+                $page->shop->anything_else = null;
+            }
+            $verdict = $copy === null ? null : $this->check($page, $copy, $checker, $lookalikes);
+            if ($copy !== null) {
+                $shingles[] = $lookalikes->shingles(new Proof($copy, FactSheet::of($page->shop)));
+            }
             $scores[] = $verdict->score ?? 0;
             $passed += $verdict?->passes() ? 1 : 0;
             $withMistakes += $verdict === null || $verdict->mistakes() !== [] ? 1 : 0;
@@ -94,17 +105,40 @@ final class MeasurePrompts extends Command
         return [
             'version' => $prompt->version, 'label' => $prompt->label, 'drafts' => $drafts, 'passed' => $passed, 'withMistakes' => $withMistakes,
             'averageScore' => (int) round($average($scores)), 'averageSeconds' => round($average($seconds), 1),
-            'averageTokens' => (int) round($average($tokens)), 'mistakes' => $mistakes,
+            'averageTokens' => (int) round($average($tokens)), 'mistakes' => $mistakes, 'alike' => self::alike($shingles),
         ];
     }
 
-    private function check(Page $page, mixed $answer, Checker $checker, Lookalikes $lookalikes): ?Verdict
+    /**
+     * How much of a page is word for word on the page most like it, with the shops' own facts left out.
+     *
+     * @param  list<array<int, true>>  $pages
+     * @return array{median: int, highest: int} in percent
+     */
+    private static function alike(array $pages): array
+    {
+        $closest = [];
+        foreach ($pages as $i => $page) {
+            $others = $pages;
+            unset($others[$i]);
+            $closest[] = (int) round(100 * max(0, ...array_map(fn (array $other) => Lookalikes::alike($page, $other), $others)));
+        }
+        sort($closest);
+
+        return ['median' => $closest[intdiv(count($closest), 2)] ?? 0, 'highest' => $closest[count($closest) - 1] ?? 0];
+    }
+
+    private function read(mixed $answer): ?PageCopy
     {
         try {
-            $copy = is_array($answer) ? PageCopy::fromArray($answer) : PageCopy::fromAnswer((string) $answer);
+            return is_array($answer) ? PageCopy::fromArray($answer) : PageCopy::fromAnswer((string) $answer);
         } catch (UnreadableAnswer) {
             return null;
         }
+    }
+
+    private function check(Page $page, PageCopy $copy, Checker $checker, Lookalikes $lookalikes): Verdict
+    {
         $proof = new Proof($copy, FactSheet::of($page->shop), $page->id);
         $verdict = $checker->check($proof);
         $page->drafts()->create(['number' => 1, 'written_by' => 'recorded', 'copy' => $copy->jsonSerialize()]);

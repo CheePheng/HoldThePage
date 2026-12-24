@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Desk\Desk;
 use App\Enums\PageStatus;
+use App\Jobs\Middleware\KeepTheJob;
 use App\Models\Page;
 use App\Publishing\PageTemplate;
 use App\Publishing\Press;
@@ -38,6 +39,12 @@ final class PublishPage implements ShouldQueue
     public function retryUntil(): DateTimeInterface
     {
         return now()->addHours(12);
+    }
+
+    /** @return list<object> */
+    public function middleware(): array
+    {
+        return [app(KeepTheJob::class)];
     }
 
     public function handle(Desk $desk, Press $press, PageTemplate $template, Filesystem $files): void

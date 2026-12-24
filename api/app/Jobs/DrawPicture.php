@@ -5,6 +5,7 @@ namespace App\Jobs;
 use App\Ai\AiUnavailable;
 use App\Desk\Desk;
 use App\Enums\PageStatus;
+use App\Jobs\Middleware\KeepTheJob;
 use App\Jobs\Middleware\WaitForTheAi;
 use App\Models\Page;
 use App\Pictures\Coat;
@@ -47,7 +48,7 @@ final class DrawPicture implements ShouldQueue
     /** @return list<object> */
     public function middleware(): array
     {
-        return [app(WaitForTheAi::class)];
+        return [app(WaitForTheAi::class), app(KeepTheJob::class)];
     }
 
     public function handle(Desk $desk, Painter $painter, Looker $looker, Filesystem $files): void

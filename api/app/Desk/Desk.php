@@ -20,7 +20,7 @@ use Illuminate\Database\ConnectionInterface;
  * worker, and the first one may still wake up. So every time a page is taken its ticket number goes up, and work is only
  * accepted with the newest ticket. That is checked under a row lock, in the same transaction that saves the work.
  */
-final readonly class Desk
+readonly class Desk
 {
     public function __construct(
         private ConnectionInterface $db,
@@ -78,15 +78,17 @@ final readonly class Desk
     }
 
     /**
-     * Saves finished work and passes the page on. Null when the ticket is no longer the newest: the work is thrown away.
+     * Saves finished work and passes the page on.
      *
      * @param  Closure(Page): void  $save  changes the page and saves what belongs to it
+     *
+     * @throws Overtaken when the ticket is no longer the newest: the work is thrown away
      */
-    public function handIn(Ticket $ticket, Closure $save): ?Page
+    public function handIn(Ticket $ticket, Closure $save): Page
     {
         $page = $this->db->transaction(function () use ($ticket, $save): ?Page {
             $page = Page::query()->lockForUpdate()->findOrFail($ticket->pageId);
-            if ($page->ticket !== $ticket->number) {
+            if (! $this->isNewest($page, $ticket)) {
                 $page->note('refused', $ticket->worker, ['ticket' => $ticket->number]);
 
                 return null;
@@ -98,11 +100,18 @@ final readonly class Desk
             return $page;
         });
 
-        if ($page !== null) {
-            $this->sendOn($page);
+        if ($page === null) {
+            throw new Overtaken("Page {$ticket->pageId} has gone to another worker.");
         }
+        $this->sendOn($page);
 
         return $page;
+    }
+
+    /** The kill test leaves this out in its control run (tests/Kill), to see what it is good for. */
+    protected function isNewest(Page $page, Ticket $ticket): bool
+    {
+        return $page->ticket === $ticket->number;
     }
 
     /** The step couldn't be done now. The job stays in the queue, so nothing new is sent. */
@@ -110,7 +119,7 @@ final readonly class Desk
     {
         $this->db->transaction(function () use ($ticket, $why): void {
             $page = Page::query()->lockForUpdate()->findOrFail($ticket->pageId);
-            if ($page->ticket !== $ticket->number) {
+            if (! $this->isNewest($page, $ticket)) {
                 return;
             }
             $page->moveTo($page->status->before())->fill(['worker' => null, 'deaths' => 0, 'job_sent_at' => now()])->save();
@@ -167,7 +176,7 @@ final readonly class Desk
      * Puts the job for the page's next step in the queue.
      *
      * The page was saved first and the job is sent after, so a worker that dies in between leaves a page without a job.
-     * `job_sent_at` stays empty then, and `pages:rescue` sends it.
+     * `job_sent_at` stays empty then, and `pages:rescue` sends it. It also does that for a step that nobody ever finished.
      */
     public function sendOn(Page $page): bool
     {
@@ -186,10 +195,10 @@ final readonly class Desk
     {
         return match ($page->status) {
             // A page that already has a draft is nearly done: it goes before the new ones.
-            PageStatus::Waiting => (new WriteDraft($page->id))->onQueue($page->drafts_written > 0 ? 'rewriting' : 'writing'),
-            PageStatus::Written => new CheckDraft($page->id),
-            PageStatus::Approved => new DrawPicture($page->id),
-            PageStatus::Drawn => new PublishPage($page->id),
+            PageStatus::Waiting, PageStatus::Writing => (new WriteDraft($page->id))->onQueue($page->drafts_written > 0 ? 'rewriting' : 'writing'),
+            PageStatus::Written, PageStatus::Checking => new CheckDraft($page->id),
+            PageStatus::Approved, PageStatus::Drawing => new DrawPicture($page->id),
+            PageStatus::Drawn, PageStatus::Publishing => new PublishPage($page->id),
             default => null,
         };
     }
