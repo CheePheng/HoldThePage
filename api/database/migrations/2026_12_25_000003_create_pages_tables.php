@@ -68,6 +68,20 @@ return new class extends Migration
             $table->string('message', 300);
         });
 
+        Schema::create('photos', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('page_id')->constrained()->cascadeOnDelete();
+            $table->unsignedTinyInteger('number');
+            $table->string('file', 120)->nullable();
+            $table->string('made_by', 80);
+            $table->string('wish', 400);
+            $table->json('seen')->nullable()->comment('what the second model saw in it');
+            $table->string('problem', 200)->nullable()->comment('why it can’t be used, null when it can');
+            $table->unsignedInteger('took_ms')->default(0);
+            $table->timestamps(3);
+            $table->unique(['page_id', 'number']);
+        });
+
         // Pages that read alike share at least one band. Looking a band up needs no scan over all other pages.
         Schema::create('fingerprints', function (Blueprint $table) {
             $table->foreignId('page_id')->constrained()->cascadeOnDelete();
@@ -102,7 +116,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        foreach (['page_events', 'publications', 'fingerprints', 'findings', 'drafts', 'pages', 'prompts'] as $table) {
+        foreach (['page_events', 'publications', 'fingerprints', 'photos', 'findings', 'drafts', 'pages', 'prompts'] as $table) {
             Schema::dropIfExists($table);
         }
     }

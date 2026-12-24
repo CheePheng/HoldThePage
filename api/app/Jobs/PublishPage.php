@@ -9,6 +9,7 @@ use App\Publishing\PageTemplate;
 use App\Publishing\Press;
 use App\Publishing\PressOrder;
 use App\Publishing\PressUnavailable;
+use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
@@ -32,17 +33,18 @@ final class PublishPage implements ShouldQueue
         $this->onQueue('publishing');
     }
 
-    public function handle(Desk $desk, Press $press, PageTemplate $template): void
+    public function handle(Desk $desk, Press $press, PageTemplate $template, Filesystem $files): void
     {
         $ticket = $desk->take($this->pageId, PageStatus::Publishing);
         if ($ticket === null) {
             return;
         }
 
-        $page = Page::query()->with(['latestDraft', 'shop' => ['client', 'washers', 'services']])->findOrFail($this->pageId);
-        $order = new PressOrder(slug: $page->shop->slug, revision: $page->revision + 1, html: $template->render($page));
+        $page = Page::query()->with(['latestDraft', 'photo', 'shop' => ['client', 'washers', 'services']])->findOrFail($this->pageId);
 
         try {
+            $photo = $page->photo?->file === null ? null : $press->upload($page->photo->file, (string) $files->get("photos/{$page->photo->file}"));
+            $order = new PressOrder(slug: $page->shop->slug, revision: $page->revision + 1, html: $template->render($page, $photo));
             $receipt = $press->publish($order);
         } catch (PressUnavailable $e) {
             $desk->putBack($ticket, $e->getMessage());

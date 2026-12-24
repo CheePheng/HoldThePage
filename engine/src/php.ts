@@ -1,13 +1,15 @@
 import { getPHPLoaderModule } from "@php-wasm/web-8-5";
 import { loadPHPRuntime, PHP, proxyFileSystem, setPhpIniEntries } from "@php-wasm/universal";
 import packed from "../../.cache/pack/app.json.gz?url";
+import { fromBase64 } from "./base64";
+import { Turn } from "./turn";
 
 type Packed = Record<string, string | { base64: string }>;
 
 /** PHP inside the browser: one instance holds the files and answers requests, the others (the queue workers) share them. */
 export class Php {
+  readonly turn = new Turn();
   private lastProcess = 0;
-  private turn: Promise<unknown> = Promise.resolve();
 
   private constructor(
     private readonly loader: Awaited<ReturnType<typeof getPHPLoaderModule>>,
@@ -42,7 +44,7 @@ export class Php {
         this.main.mkdirTree(folder);
         known.add(folder);
       }
-      this.main.writeFile(path, typeof content === "string" ? content : Uint8Array.from(atob(content.base64), (char) => char.charCodeAt(0)));
+      this.main.writeFile(path, typeof content === "string" ? content : fromBase64(content.base64));
     }
     for (const folder of ["framework/cache/data", "framework/views", "framework/sessions", "logs"]) this.main.mkdirTree(`/app/storage/${folder}`);
   }
@@ -70,11 +72,13 @@ export class Php {
     return php;
   }
 
-  /** Runs one after the other: this instance is one web server process. */
-  private inTurn<Value>(work: () => Promise<Value>): Promise<Value> {
-    const mine = this.turn.then(work, work);
-    this.turn = mine.catch(() => undefined);
-    return mine;
+  private async inTurn<Value>(work: () => Promise<Value>): Promise<Value> {
+    await this.turn.take("request");
+    try {
+      return await work();
+    } finally {
+      this.turn.give();
+    }
   }
 
   request(method: string, url: string, headers: Record<string, string>, body?: string) {
@@ -84,7 +88,7 @@ export class Php {
         relativeUri: url,
         method: method as "GET",
         headers: { host: "desk.test", accept: "application/json", ...headers },
-        ...(body === undefined ? {} : { body }),
+        ...(body === undefined ? {} : { body: new TextEncoder().encode(body) }),
         $_SERVER: { SCRIPT_NAME: "/index.php", REQUEST_URI: url, DOCUMENT_ROOT: "/app/public" },
       }),
     );

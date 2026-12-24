@@ -52,12 +52,12 @@ const calls: { [Name in keyof Calls]: (options: Parameters<Calls[Name]>[0]) => R
     return {
       status: answer.httpStatusCode,
       headers: Object.fromEntries(Object.entries(answer.headers).map(([name, values]) => [name, values.join(", ")])),
-      body: answer.text,
+      body: answer.headers["content-type"]?.[0]?.startsWith("image/") ? new Uint8Array(answer.bytes) : answer.text,
       ms: Math.round(performance.now() - began),
     };
   },
-  kill: ({ worker }) => crew.kill(worker),
-  freeze: ({ worker }) => crew.freeze(worker),
+  kill: ({ worker, during }) => crew.kill(worker, during),
+  freeze: ({ worker, during }) => crew.freeze(worker, during),
   outage({ on }) {
     world.aiIsDown = on;
   },

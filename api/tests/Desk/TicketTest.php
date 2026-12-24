@@ -75,8 +75,8 @@ final class TicketTest extends DeskTestCase
     {
         $this->shops();
         $this->desk('boss')->start(1);
-        $this->work(jobs: 2);
-        $this->assertSame(PageStatus::Approved, $this->page()->status);
+        $this->work(jobs: 3);
+        $this->assertSame(PageStatus::Drawn, $this->page()->status);
 
         // It sends the page to the website, and dies before it can write that down.
         $press = $this->app->make(Press::class);

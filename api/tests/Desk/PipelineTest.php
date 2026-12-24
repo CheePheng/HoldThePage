@@ -2,8 +2,10 @@
 
 namespace Tests\Desk;
 
+use App\Ai\AiBreaker;
 use App\Enums\PageStatus;
 use App\Repositories\PageRepository;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Tests\Support\World;
@@ -21,7 +23,7 @@ final class PipelineTest extends DeskTestCase
         $this->assertSame(PageStatus::Live, $page->status, (string) $page->held_because);
         $this->assertSame([1, 1, 100], [$page->revision, $page->drafts_written, $page->score]);
         $this->assertSame(['johor-bahru-r1'], $this->world->orders);
-        $this->assertSame(['queued', 'taken', 'written', 'taken', 'passed', 'taken', 'published'], $this->history());
+        $this->assertSame(['queued', 'taken', 'written', 'taken', 'passed', 'taken', 'drawn', 'taken', 'published'], $this->history());
         $this->assertSame(0, DB::table('jobs')->count());
     }
 
@@ -104,6 +106,20 @@ final class PipelineTest extends DeskTestCase
         $this->travel(15)->seconds();
         $this->work();
         $this->assertSame(PageStatus::Live, $this->page()->status);
+    }
+
+    public function test_the_pause_grows_but_never_past_its_limit(): void
+    {
+        $breaker = new AiBreaker(Cache::store('array'), limit: 3, pause: 10, longestPause: 25);
+        $pauses = [];
+        for ($failure = 1; $failure <= 6; $failure++) {
+            $breaker->failed();
+            $pauses[] = $breaker->wait();
+        }
+
+        $this->assertSame([0, 0, 10, 20, 25, 25], $pauses);
+        $breaker->answered();
+        $this->assertSame(0, $breaker->wait());
     }
 
     public function test_a_timeout_is_tried_again(): void

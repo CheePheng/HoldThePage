@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Desk\AiBreaker;
+use App\Ai\AiBreaker;
 use App\Desk\Desk;
 use App\Enums\PageStatus;
 use App\Http\Resources\EventLine;

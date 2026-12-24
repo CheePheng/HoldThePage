@@ -40,7 +40,7 @@ abstract class DeskTestCase extends TestCase
     /** Runs a real queue worker until there is nothing it may do right now. */
     protected function work(int $jobs = 0): void
     {
-        Artisan::call('queue:work', ['--stop-when-empty' => true, '--queue' => 'publishing,checking,writing', '--max-jobs' => $jobs, '--sleep' => 0]);
+        Artisan::call('queue:work', ['--stop-when-empty' => true, '--queue' => 'publishing,drawing,checking,rewriting,writing', '--max-jobs' => $jobs, '--sleep' => 0]);
     }
 
     protected function desk(string $worker): Desk

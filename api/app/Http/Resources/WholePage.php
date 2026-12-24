@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use App\Models\Draft;
 use App\Models\Finding;
+use App\Models\Photo;
 use App\Models\Publication;
 use App\Writing\FactSheet;
 use Illuminate\Http\Request;
@@ -37,6 +38,10 @@ final class WholePage extends PageRow
                     'shouldBe' => $finding->should_be,
                     'message' => $finding->message,
                 ]),
+            ]),
+            'photos' => $this->photos->map(fn (Photo $photo) => [
+                'number' => $photo->number, 'file' => $photo->file, 'by' => $photo->made_by, 'wish' => $photo->wish, 'seen' => $photo->seen,
+                'problem' => $photo->problem, 'tookMs' => $photo->took_ms,
             ]),
             'publications' => $this->publications->map(fn (Publication $one) => [
                 'revision' => $one->revision, 'url' => $one->url, 'at' => $one->published_at->getTimestampMs(),

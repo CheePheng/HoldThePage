@@ -1,0 +1,32 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable, Injector, inject, signal } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+import type { Person } from './types';
+
+/** The two people of the demo. Their password is no secret. */
+const LOGINS = {
+  writer: { email: 'writer@wetcat.test', password: 'wet-cat' },
+  editor: { email: 'editor@wetcat.test', password: 'wet-cat' },
+};
+
+@Injectable({ providedIn: 'root' })
+export class Session {
+  /** HttpClient asks this service for the token, so it can't be created together with it. */
+  private readonly injector = inject(Injector);
+  private readonly known = new Map<Person['role'], Person>();
+  readonly person = signal<Person | null>(null);
+
+  forget(): void {
+    this.known.clear();
+    this.person.set(null);
+  }
+
+  async signIn(role: Person['role']): Promise<void> {
+    let person = this.known.get(role);
+    if (person === undefined) {
+      person = await firstValueFrom(this.injector.get(HttpClient).post<Person>('/api/login', LOGINS[role]));
+      this.known.set(role, person);
+    }
+    this.person.set(person);
+  }
+}

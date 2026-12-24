@@ -46,6 +46,6 @@ final class DecisionController extends Controller
 
     private function row(Page $page): PageRow
     {
-        return new PageRow($page->load('shop:id,name,town,slug'));
+        return new PageRow($page->load(['shop:id,name,town,slug', 'photo:id,page_id,file']));
     }
 }

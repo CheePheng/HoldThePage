@@ -18,12 +18,15 @@ final class BrowserTransport
     public function __invoke(RequestInterface $request, array $options): PromiseInterface
     {
         // Provided by the WebAssembly build of PHP. It pauses this process until the page has an answer.
+        $body = (string) $request->getBody();
+        $isText = mb_check_encoding($body, 'UTF-8');
         $answer = json_decode((string) \post_message_to_js((string) json_encode([
             'type' => 'http',
             'method' => $request->getMethod(),
             'url' => (string) $request->getUri(),
             'headers' => array_map(fn (array $values) => implode(', ', $values), $request->getHeaders()),
-            'body' => (string) $request->getBody(),
+            'body' => $isText ? $body : base64_encode($body),
+            'base64' => ! $isText,
             'timeout' => $options['timeout'] ?? 30,
         ])), true);
 

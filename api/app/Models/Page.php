@@ -19,6 +19,8 @@ use Illuminate\Support\Carbon;
  * @property int $ticket
  * @property string|null $worker
  * @property int $drafts_written
+ * @property int|null $photos_count
+ * @property-read Photo|null $photo
  * @property int|null $score
  * @property string|null $held_because
  * @property int $revision
@@ -82,6 +84,18 @@ class Page extends Model
     public function latestDraft(): HasOne
     {
         return $this->hasOne(Draft::class)->ofMany('number', 'max');
+    }
+
+    /** @return HasMany<Photo, $this> */
+    public function photos(): HasMany
+    {
+        return $this->hasMany(Photo::class)->orderBy('number');
+    }
+
+    /** @return HasOne<Photo, $this> the picture that is good enough, if there is one */
+    public function photo(): HasOne
+    {
+        return $this->hasOne(Photo::class)->whereNull('problem');
     }
 
     /** @return HasMany<Publication, $this> */

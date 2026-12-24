@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Writing;
+namespace App\Ai;
 
 use RuntimeException;
 use Throwable;

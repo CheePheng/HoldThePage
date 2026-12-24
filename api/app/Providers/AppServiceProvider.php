@@ -2,10 +2,15 @@
 
 namespace App\Providers;
 
+use App\Ai\AiBreaker;
+use App\Ai\AiService;
 use App\Checking\Checker;
 use App\Checking\Checks;
-use App\Desk\AiBreaker;
 use App\Desk\Desk;
+use App\Pictures\ImagesApi;
+use App\Pictures\Looker;
+use App\Pictures\Painter;
+use App\Pictures\VisionChat;
 use App\Publishing\HttpPress;
 use App\Publishing\Press;
 use App\Support\BrowserHttp;
@@ -39,15 +44,15 @@ final class AppServiceProvider extends ServiceProvider
             $app->make('cache')->store(),
             config('desk.ai.failures_before_pause'),
             config('desk.ai.pause'),
+            config('desk.ai.longest_pause'),
         ));
 
-        $this->app->bind(Writer::class, fn (Application $app) => new ChatWriter(
-            $app->make(Factory::class),
-            config('desk.ai.url'),
-            config('desk.ai.key'),
-            config('desk.ai.model'),
-            config('desk.ai.timeout'),
+        $this->app->singleton(AiService::class, fn (Application $app) => new AiService(
+            $app->make(Factory::class), config('desk.ai.url'), config('desk.ai.key'), config('desk.ai.timeout'),
         ));
+        $this->app->bind(Writer::class, fn (Application $app) => new ChatWriter($app->make(AiService::class), config('desk.ai.model')));
+        $this->app->bind(Painter::class, fn (Application $app) => new ImagesApi($app->make(AiService::class), config('desk.pictures.model')));
+        $this->app->bind(Looker::class, fn (Application $app) => new VisionChat($app->make(AiService::class), config('desk.pictures.eyes')));
 
         $this->app->bind(Press::class, fn (Application $app) => new HttpPress(
             $app->make(Factory::class),

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Desk;
+namespace App\Ai;
 
 use Illuminate\Contracts\Cache\Repository;
 
@@ -18,7 +18,7 @@ final readonly class AiBreaker
 
     private const int REMEMBER = 600;
 
-    public function __construct(private Repository $cache, private int $limit, private int $pause) {}
+    public function __construct(private Repository $cache, private int $limit, private int $pause, private int $longestPause = 60) {}
 
     /** Seconds to wait before asking the AI, 0 when this worker may ask now. */
     public function wait(): int
@@ -49,7 +49,7 @@ final readonly class AiBreaker
         $this->cache->add(self::FAILURES, 0, self::REMEMBER);
         $failures = (int) $this->cache->increment(self::FAILURES);
         if ($failures >= $this->limit) {
-            $pause = max($retryAfter ?? 0, min(60, $this->pause * 2 ** min(5, $failures - $this->limit)));
+            $pause = max($retryAfter ?? 0, min($this->longestPause, $this->pause * 2 ** min(5, $failures - $this->limit)));
             $this->cache->put(self::PAUSED_UNTIL, now()->getTimestamp() + $pause, self::REMEMBER);
             $this->cache->forget(self::TRIAL);
         }

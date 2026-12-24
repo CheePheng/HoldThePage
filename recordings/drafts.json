@@ -1,4 +1,25 @@
 {
+ "ayer-hitam/cat/1": {
+  "hash": "f1414d1be905b882",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-24T19:29Z",
+  "ms": 3532
+ },
+ "ayer-hitam/cat/1/look": {
+  "hash": "a02fa44c8c0598b6",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-24T19:29Z",
+  "ms": 2511,
+  "tokensIn": 443,
+  "tokensOut": 36,
+  "answer": {
+   "cats": 1,
+   "coat": "a black and white cat",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
+  }
+ },
  "ayer-hitam/v1/1": {
   "hash": "0a4a06b96a279fc6",
   "model": "Gemma 4 26B",
@@ -251,6 +272,48 @@
    ]
   }
  },
+ "batu-pahat/cat/1": {
+  "hash": "70a90526233ce36f",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-24T19:29Z",
+  "ms": 2751
+ },
+ "batu-pahat/cat/1/look": {
+  "hash": "5f538c03af8ac63d",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-24T19:29Z",
+  "ms": 2686,
+  "tokensIn": 443,
+  "tokensOut": 50,
+  "answer": {
+   "cats": 1,
+   "coat": "a white cat with one black ear",
+   "writing": true,
+   "people": false,
+   "body_is_right": true
+  }
+ },
+ "batu-pahat/cat/2": {
+  "hash": "f410a5624c5ec47d",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-24T19:29Z",
+  "ms": 4885
+ },
+ "batu-pahat/cat/2/look": {
+  "hash": "46f4163e1b378f80",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-24T19:29Z",
+  "ms": 1438,
+  "tokensIn": 443,
+  "tokensOut": 38,
+  "answer": {
+   "cats": 1,
+   "coat": "a white cat with one black ear",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
+  }
+ },
  "batu-pahat/v1/1": {
   "hash": "5227e29280dcb84a",
   "model": "Gemma 4 26B",
@@ -417,6 +480,27 @@
      "answer": "We close at 11.30 pm every day."
     }
    ]
+  }
+ },
+ "bekok/cat/1": {
+  "hash": "86561192903a19d1",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-24T19:29Z",
+  "ms": 3233
+ },
+ "bekok/cat/1/look": {
+  "hash": "bb571f4afdcc8d27",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-24T19:29Z",
+  "ms": 2092,
+  "tokensIn": 443,
+  "tokensOut": 34,
+  "answer": {
+   "cats": 1,
+   "coat": "a grey tabby",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
   }
  },
  "bekok/v1/1": {
@@ -587,6 +671,27 @@
    ]
   }
  },
+ "gelang-patah/cat/1": {
+  "hash": "e71b9ff0e6d6e8fa",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-24T19:29Z",
+  "ms": 2416
+ },
+ "gelang-patah/cat/1/look": {
+  "hash": "4db6024dac04c3d7",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-24T19:29Z",
+  "ms": 2245,
+  "tokensIn": 443,
+  "tokensOut": 34,
+  "answer": {
+   "cats": 1,
+   "coat": "an orange tabby",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
+  }
+ },
  "gelang-patah/v1/1": {
   "hash": "6ee77920ef717fd4",
   "model": "Gemma 4 26B",
@@ -711,6 +816,27 @@
      "answer": "We have 8 kg washers for RM 4.50 and 16 kg washers for RM 8.50."
     }
    ]
+  }
+ },
+ "johor-bahru/cat/1": {
+  "hash": "597a2d722443491a",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-24T19:28Z",
+  "ms": 4204
+ },
+ "johor-bahru/cat/1/look": {
+  "hash": "1b30d1b6cebcc7e8",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-24T19:28Z",
+  "ms": 2364,
+  "tokensIn": 443,
+  "tokensOut": 35,
+  "answer": {
+   "cats": 1,
+   "coat": "a smoky grey cat",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
   }
  },
  "johor-bahru/v1/1": {
@@ -881,6 +1007,27 @@
    ]
   }
  },
+ "kluang/cat/1": {
+  "hash": "af433ee43f773774",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-24T19:29Z",
+  "ms": 3800
+ },
+ "kluang/cat/1/look": {
+  "hash": "a5075806f3c78655",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-24T19:29Z",
+  "ms": 2034,
+  "tokensIn": 443,
+  "tokensOut": 34,
+  "answer": {
+   "cats": 1,
+   "coat": "a tortoiseshell",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
+  }
+ },
  "kluang/v1/1": {
   "hash": "4eee651b7da9e181",
   "model": "Gemma 4 26B",
@@ -1048,6 +1195,12 @@
     }
    ]
   }
+ },
+ "kota-tinggi/cat/1": {
+  "hash": "a43332a4cf6b95d5",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-24T19:29Z",
+  "ms": 2843
  },
  "kota-tinggi/v1/1": {
   "hash": "1bbc22c7c6dd1112",
@@ -1301,6 +1454,27 @@
    ]
   }
  },
+ "kulai/cat/1": {
+  "hash": "8a3f9a152e6b4c44",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-24T19:29Z",
+  "ms": 3402
+ },
+ "kulai/cat/1/look": {
+  "hash": "23385cc6ca344078",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-24T19:29Z",
+  "ms": 2483,
+  "tokensIn": 443,
+  "tokensOut": 35,
+  "answer": {
+   "cats": 1,
+   "coat": "a smoky grey cat",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
+  }
+ },
  "kulai/v1/1": {
   "hash": "ccf1f571eb43b0ad",
   "model": "Gemma 4 26B",
@@ -1469,6 +1643,27 @@
    ]
   }
  },
+ "labis/cat/1": {
+  "hash": "8ce62340aa6ab713",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-24T19:29Z",
+  "ms": 2788
+ },
+ "labis/cat/1/look": {
+  "hash": "5f23069181b39085",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-24T19:29Z",
+  "ms": 1121,
+  "tokensIn": 444,
+  "tokensOut": 36,
+  "answer": {
+   "cats": 1,
+   "coat": "a black and white cat",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
+  }
+ },
  "labis/v1/1": {
   "hash": "94cab2ec93a243e7",
   "model": "Gemma 4 26B",
@@ -1593,6 +1788,27 @@
      "answer": "Yes, we have free Wi-Fi."
     }
    ]
+  }
+ },
+ "masai/cat/1": {
+  "hash": "eb782193f2f14507",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-24T19:29Z",
+  "ms": 3969
+ },
+ "masai/cat/1/look": {
+  "hash": "66cf8a34dd9615da",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-24T19:29Z",
+  "ms": 1894,
+  "tokensIn": 443,
+  "tokensOut": 34,
+  "answer": {
+   "cats": 1,
+   "coat": "a calico",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
   }
  },
  "masai/v1/1": {
@@ -1763,6 +1979,27 @@
    ]
   }
  },
+ "mersing/cat/1": {
+  "hash": "0c4a69f439868dd6",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-24T19:29Z",
+  "ms": 3260
+ },
+ "mersing/cat/1/look": {
+  "hash": "37b84eb71f7580cc",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-24T19:29Z",
+  "ms": 1171,
+  "tokensIn": 444,
+  "tokensOut": 34,
+  "answer": {
+   "cats": 1,
+   "coat": "a calico",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
+  }
+ },
  "mersing/v1/1": {
   "hash": "7f580a0353a4a1ca",
   "model": "Gemma 4 26B",
@@ -1929,6 +2166,27 @@
      "answer": "Yes, we accept e-wallet and coins."
     }
    ]
+  }
+ },
+ "muar/cat/1": {
+  "hash": "10432a8090abbc77",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-24T19:29Z",
+  "ms": 4177
+ },
+ "muar/cat/1/look": {
+  "hash": "31f6755359ced2ee",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-24T19:29Z",
+  "ms": 1929,
+  "tokensIn": 443,
+  "tokensOut": 34,
+  "answer": {
+   "cats": 1,
+   "coat": "a grey tabby",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
   }
  },
  "muar/v1/1": {
@@ -2099,6 +2357,27 @@
    ]
   }
  },
+ "pagoh/cat/1": {
+  "hash": "6e4e15d75588762a",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-24T19:29Z",
+  "ms": 5476
+ },
+ "pagoh/cat/1/look": {
+  "hash": "1793a2c15d5078a5",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-24T19:29Z",
+  "ms": 3310,
+  "tokensIn": 444,
+  "tokensOut": 34,
+  "answer": {
+   "cats": 1,
+   "coat": "a cream cat",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
+  }
+ },
  "pagoh/v1/1": {
   "hash": "44d7f032a88e3481",
   "model": "Gemma 4 26B",
@@ -2265,6 +2544,27 @@
      "answer": "The shop is open 24 hours every day."
     }
    ]
+  }
+ },
+ "paloh/cat/1": {
+  "hash": "dd7750871eec773f",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-24T19:29Z",
+  "ms": 3135
+ },
+ "paloh/cat/1/look": {
+  "hash": "ef799f4cba432d48",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-24T19:29Z",
+  "ms": 987,
+  "tokensIn": 444,
+  "tokensOut": 38,
+  "answer": {
+   "cats": 1,
+   "coat": "a white cat with one black ear",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
   }
  },
  "paloh/v1/1": {
@@ -2519,6 +2819,48 @@
    ]
   }
  },
+ "parit-raja/cat/1": {
+  "hash": "197da17d6193d9c1",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-24T19:29Z",
+  "ms": 3939
+ },
+ "parit-raja/cat/1/look": {
+  "hash": "bf435a55140dc5e0",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-24T19:29Z",
+  "ms": 2444,
+  "tokensIn": 443,
+  "tokensOut": 38,
+  "answer": {
+   "cats": 1,
+   "coat": "a brown tabby with a white chest",
+   "writing": true,
+   "people": false,
+   "body_is_right": true
+  }
+ },
+ "parit-raja/cat/2": {
+  "hash": "a65750d780a70328",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-24T19:29Z",
+  "ms": 2714
+ },
+ "parit-raja/cat/2/look": {
+  "hash": "db010e6aa1ac6eb0",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-24T19:29Z",
+  "ms": 1902,
+  "tokensIn": 443,
+  "tokensOut": 38,
+  "answer": {
+   "cats": 1,
+   "coat": "a brown tabby with a white chest",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
+  }
+ },
  "parit-raja/v1/1": {
   "hash": "b3490e599c6d8e79",
   "model": "Gemma 4 26B",
@@ -2643,6 +2985,48 @@
      "answer": "No, we take coins only."
     }
    ]
+  }
+ },
+ "pasir-gudang/cat/1": {
+  "hash": "9032d6b4f57cfdc3",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-24T19:29Z",
+  "ms": 2712
+ },
+ "pasir-gudang/cat/1/look": {
+  "hash": "cd4147a06ae6688b",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-24T19:29Z",
+  "ms": 1964,
+  "tokensIn": 443,
+  "tokensOut": 38,
+  "answer": {
+   "cats": 1,
+   "coat": "a white cat with one black ear",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
+  }
+ },
+ "pasir-gudang/cat/2": {
+  "hash": "a033c7cb459e74a3",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-24T19:29Z",
+  "ms": 3741
+ },
+ "pasir-gudang/cat/2/look": {
+  "hash": "385f779ebcfa65af",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-24T19:29Z",
+  "ms": 1116,
+  "tokensIn": 444,
+  "tokensOut": 34,
+  "answer": {
+   "cats": 1,
+   "coat": "a cream cat",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
   }
  },
  "pasir-gudang/v1/1": {
@@ -2811,6 +3195,27 @@
      "answer": "The wash time is 35 minutes."
     }
    ]
+  }
+ },
+ "pontian/cat/1": {
+  "hash": "f3b31d1507db31ac",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-24T19:29Z",
+  "ms": 4392
+ },
+ "pontian/cat/1/look": {
+  "hash": "9bc7361c899f7426",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-24T19:29Z",
+  "ms": 1754,
+  "tokensIn": 443,
+  "tokensOut": 34,
+  "answer": {
+   "cats": 1,
+   "coat": "a cream cat",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
   }
  },
  "pontian/v1/1": {
@@ -3023,6 +3428,27 @@
    ]
   }
  },
+ "segamat/cat/1": {
+  "hash": "e2cdb001eee132cc",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-24T19:29Z",
+  "ms": 3255
+ },
+ "segamat/cat/1/look": {
+  "hash": "900c20af0177c51f",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-24T19:29Z",
+  "ms": 2917,
+  "tokensIn": 444,
+  "tokensOut": 37,
+  "answer": {
+   "cats": 1,
+   "coat": "a black cat with white paws",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
+  }
+ },
  "segamat/v1/1": {
   "hash": "4da0be0f3e3f9e44",
   "model": "Gemma 4 26B",
@@ -3189,6 +3615,27 @@
      "answer": "We close at midnight every day."
     }
    ]
+  }
+ },
+ "senai/cat/1": {
+  "hash": "8acb80b978f85801",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-24T19:29Z",
+  "ms": 3965
+ },
+ "senai/cat/1/look": {
+  "hash": "3388a75c218440a7",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-24T19:29Z",
+  "ms": 1934,
+  "tokensIn": 443,
+  "tokensOut": 34,
+  "answer": {
+   "cats": 1,
+   "coat": "an orange tabby",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
   }
  },
  "senai/v1/1": {
@@ -3359,6 +3806,27 @@
    ]
   }
  },
+ "simpang-renggam/cat/1": {
+  "hash": "851efca53d6f77c0",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-24T19:29Z",
+  "ms": 2945
+ },
+ "simpang-renggam/cat/1/look": {
+  "hash": "ac6c5f031a59f4a3",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-24T19:29Z",
+  "ms": 1421,
+  "tokensIn": 443,
+  "tokensOut": 36,
+  "answer": {
+   "cats": 1,
+   "coat": "a ginger and white cat",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
+  }
+ },
  "simpang-renggam/v1/1": {
   "hash": "bce6148c8452ae61",
   "model": "Gemma 4 26B",
@@ -3483,6 +3951,27 @@
      "answer": "Dryers cost RM 1 for 8 minutes."
     }
    ]
+  }
+ },
+ "skudai/cat/1": {
+  "hash": "5f1063aff33650b9",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-24T19:28Z",
+  "ms": 4181
+ },
+ "skudai/cat/1/look": {
+  "hash": "ea198914311eb58a",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-24T19:28Z",
+  "ms": 2513,
+  "tokensIn": 443,
+  "tokensOut": 34,
+  "answer": {
+   "cats": 1,
+   "coat": "an orange tabby",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
   }
  },
  "skudai/v1/1": {
@@ -4031,6 +4520,48 @@
    ]
   }
  },
+ "taman-benang-skudai/cat/1": {
+  "hash": "02032a822a248f6d",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-24T19:29Z",
+  "ms": 3334
+ },
+ "taman-benang-skudai/cat/1/look": {
+  "hash": "618ff1f522157445",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-24T19:29Z",
+  "ms": 961,
+  "tokensIn": 444,
+  "tokensOut": 34,
+  "answer": {
+   "cats": 1,
+   "coat": "a tortoiseshell",
+   "writing": true,
+   "people": false,
+   "body_is_right": true
+  }
+ },
+ "taman-benang-skudai/cat/2": {
+  "hash": "ee7be4b27f0ccc84",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-24T19:29Z",
+  "ms": 2909
+ },
+ "taman-benang-skudai/cat/2/look": {
+  "hash": "965cd1c744ce4222",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-24T19:29Z",
+  "ms": 1939,
+  "tokensIn": 443,
+  "tokensOut": 34,
+  "answer": {
+   "cats": 1,
+   "coat": "a tortoiseshell",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
+  }
+ },
  "taman-benang-skudai/v1/1": {
   "hash": "b519a21eea833c30",
   "model": "Gemma 4 26B",
@@ -4155,6 +4686,27 @@
      "answer": "We offer pickup and delivery for RM 9 a trip."
     }
    ]
+  }
+ },
+ "taman-berus-senai/cat/1": {
+  "hash": "3a360fd1162a0468",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-24T19:29Z",
+  "ms": 3163
+ },
+ "taman-berus-senai/cat/1/look": {
+  "hash": "a64768c44a14942a",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-24T19:29Z",
+  "ms": 1302,
+  "tokensIn": 444,
+  "tokensOut": 34,
+  "answer": {
+   "cats": 1,
+   "coat": "a calico",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
   }
  },
  "taman-berus-senai/v1/1": {
@@ -4283,6 +4835,12 @@
    ]
   }
  },
+ "taman-buih-batu-pahat/cat/1": {
+  "hash": "ce075d392113cb83",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-24T19:29Z",
+  "ms": 2420
+ },
  "taman-buih-batu-pahat/v1/1": {
   "hash": "11f090aa12f33e01",
   "model": "Gemma 4 26B",
@@ -4407,6 +4965,27 @@
      "answer": "The shop closes at 11.30 pm every day."
     }
    ]
+  }
+ },
+ "taman-butang-kulai/cat/1": {
+  "hash": "129e71dec754c619",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-24T19:29Z",
+  "ms": 2805
+ },
+ "taman-butang-kulai/cat/1/look": {
+  "hash": "f29af02d1f5c6f06",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-24T19:29Z",
+  "ms": 2126,
+  "tokensIn": 443,
+  "tokensOut": 38,
+  "answer": {
+   "cats": 1,
+   "coat": "a brown tabby with a white chest",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
   }
  },
  "taman-butang-kulai/v1/1": {
@@ -5249,6 +5828,27 @@
    ]
   }
  },
+ "taman-langsir-masai/cat/1": {
+  "hash": "de2be82ce6505e95",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-24T19:29Z",
+  "ms": 3748
+ },
+ "taman-langsir-masai/cat/1/look": {
+  "hash": "ee527a9828b3bf52",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-24T19:29Z",
+  "ms": 1483,
+  "tokensIn": 443,
+  "tokensOut": 36,
+  "answer": {
+   "cats": 1,
+   "coat": "a black and white cat",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
+  }
+ },
  "taman-langsir-masai/v1/1": {
   "hash": "c2a048f72558f2e4",
   "model": "Gemma 4 26B",
@@ -5373,6 +5973,27 @@
      "answer": "The shop closes at midnight every day."
     }
    ]
+  }
+ },
+ "taman-lembut-pontian/cat/1": {
+  "hash": "e25e4df0a2add602",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-24T19:29Z",
+  "ms": 3412
+ },
+ "taman-lembut-pontian/cat/1/look": {
+  "hash": "6cafbbb4c5666c04",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-24T19:29Z",
+  "ms": 1421,
+  "tokensIn": 443,
+  "tokensOut": 34,
+  "answer": {
+   "cats": 1,
+   "coat": "a tortoiseshell",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
   }
  },
  "taman-lembut-pontian/v1/1": {
@@ -5794,6 +6415,12 @@
     }
    ]
   }
+ },
+ "taman-poket-muar/cat/1": {
+  "hash": "f410a5624c5ec47d",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-24T19:29Z",
+  "ms": 2613
  },
  "taman-poket-muar/v1/1": {
   "hash": "58034040fa0168fb",
@@ -6425,6 +7052,27 @@
    ]
   }
  },
+ "taman-stokin-johor-bahru/cat/1": {
+  "hash": "1c2346cc33c7e5ea",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-24T19:29Z",
+  "ms": 4786
+ },
+ "taman-stokin-johor-bahru/cat/1/look": {
+  "hash": "66b4f611bacf2758",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-24T19:29Z",
+  "ms": 1359,
+  "tokensIn": 444,
+  "tokensOut": 34,
+  "answer": {
+   "cats": 1,
+   "coat": "a calico",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
+  }
+ },
  "taman-stokin-johor-bahru/v1/1": {
   "hash": "c2f9a4b01088795b",
   "model": "Gemma 4 26B",
@@ -6803,6 +7451,27 @@
    ]
   }
  },
+ "tangkak/cat/1": {
+  "hash": "e10960e6d492bbb5",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-24T19:29Z",
+  "ms": 3780
+ },
+ "tangkak/cat/1/look": {
+  "hash": "1a64b4766a3dc96e",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-24T19:29Z",
+  "ms": 2915,
+  "tokensIn": 444,
+  "tokensOut": 34,
+  "answer": {
+   "cats": 1,
+   "coat": "a tortoiseshell",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
+  }
+ },
  "tangkak/v1/1": {
   "hash": "f248169723ac1782",
   "model": "Gemma 4 26B",
@@ -6971,6 +7640,27 @@
    ]
   }
  },
+ "ulu-tiram/cat/1": {
+  "hash": "e4c5dba0bc975ac6",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-24T19:29Z",
+  "ms": 2973
+ },
+ "ulu-tiram/cat/1/look": {
+  "hash": "f6649a3fc80cae5c",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-24T19:29Z",
+  "ms": 2277,
+  "tokensIn": 443,
+  "tokensOut": 36,
+  "answer": {
+   "cats": 1,
+   "coat": "a ginger and white cat",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
+  }
+ },
  "ulu-tiram/v1/1": {
   "hash": "7155f2f3d8f56c9e",
   "model": "Gemma 4 26B",
@@ -7095,6 +7785,27 @@
      "answer": "Yes, we accept e-wallet and coins."
     }
    ]
+  }
+ },
+ "yong-peng/cat/1": {
+  "hash": "8941b31d7c3037c2",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-24T19:29Z",
+  "ms": 3049
+ },
+ "yong-peng/cat/1/look": {
+  "hash": "d13e9b08906438e8",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-24T19:29Z",
+  "ms": 2657,
+  "tokensIn": 443,
+  "tokensOut": 34,
+  "answer": {
+   "cats": 1,
+   "coat": "a grey tabby",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
   }
  },
  "yong-peng/v1/1": {

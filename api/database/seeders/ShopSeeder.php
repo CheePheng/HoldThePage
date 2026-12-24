@@ -8,6 +8,7 @@ use App\Models\Page;
 use App\Models\Prompt;
 use App\Models\Service;
 use App\Models\Shop;
+use App\Pictures\Coat;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 use Random\Engine\Mt19937;
@@ -36,10 +37,6 @@ class ShopSeeder extends Seeder
         'Pandan', 'Wangi', 'Lembut', 'Kabus', 'Ribut', 'Roti', 'Teh', 'Kaya', 'Santan', 'Gula', 'Halia', 'Serai', 'Kunyit', 'Cili', 'Durian',
         'Rambutan', 'Manggis', 'Nangka', 'Betik', 'Ciku', 'Belimbing', 'Bulan', 'Bintang', 'Mentari', 'Senja', 'Embun', 'Pelangi',
         'Guntur', 'Kilat', 'Kacang', 'Selimut', 'Keropok', 'Bubur', 'Cendol', 'Laksa'];
-
-    private const array COATS = ['a grey tabby', 'an orange tabby', 'a black cat with white paws', 'a white cat with one black ear', 'a calico',
-        'a black and white cat', 'a brown tabby with a white chest', 'a ginger and white cat', 'a smoky grey cat', 'a tortoiseshell',
-        'a cream cat', 'a black cat'];
 
     private const array HOURS = [[0, 1440], [360, 1440], [420, 1380], [480, 1320], [390, 1410], [450, 1350], [360, 1380], [420, 1440]];
 
@@ -95,7 +92,7 @@ class ShopSeeder extends Seeder
                 'takes_cards' => $dice->getInt(1, 10) <= 4,
                 'takes_ewallet' => $dice->getInt(1, 10) <= 7,
                 'cat_name' => self::CATS[$i % count(self::CATS)],
-                'cat_coat' => $pick(self::COATS),
+                'cat_coat' => $pick(Coat::cases())->value,
             ]);
 
             $washers = [];

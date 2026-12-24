@@ -2,6 +2,7 @@
 
 namespace Tests\Support;
 
+use App\Pictures\Coat;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
@@ -15,6 +16,15 @@ final class World
     /** @var list<string> every request to publish, as "slug-r1" */
     public array $orders = [];
 
+    /** @var list<string> what the image model was asked for */
+    public array $wishes = [];
+
+    /** @var list<array<string, mixed>|callable(): mixed> what the second model sees in the next pictures, beside a good one */
+    public array $seen = [];
+
+    /** @var array<string, int> how often each picture was put on the website, by file name */
+    public array $uploads = [];
+
     /** @var array<string, int> the revision that is online, by slug */
     public array $online = [];
 
@@ -26,7 +36,11 @@ final class World
         $world = new self;
         Http::preventStrayRequests();
         Http::fake([
-            'ai.test/*' => fn (Request $request) => $world->write($request),
+            'ai.test/*' => fn (Request $request) => match (true) {
+                str_contains($request->url(), '/images/') => $world->paint($request),
+                is_array(data_get($request->data(), 'messages.1.content')) => $world->look($request),
+                default => $world->write($request),
+            },
             'press.test/*' => fn (Request $request) => $world->print($request),
         ]);
 
@@ -47,8 +61,37 @@ final class World
         ]) : $said;
     }
 
+    private function paint(Request $request): mixed
+    {
+        $this->wishes[] = (string) $request['prompt'];
+
+        return Http::response(['data' => [['b64_json' => base64_encode("\xFF\xD8 a picture of ".count($this->wishes))]]]);
+    }
+
+    /** The coat it sees is the one that was asked for, unless the test says otherwise. */
+    private function look(Request $request): mixed
+    {
+        $coats = array_filter(Coat::cases(), fn (Coat $coat) => str_contains((string) end($this->wishes), " of {$coat->value}"));
+        // "a black cat" is part of "a black cat with white paws": the longest one is meant.
+        usort($coats, fn (Coat $a, Coat $b) => strlen($b->value) <=> strlen($a->value));
+        $seen = array_shift($this->seen) ?? [];
+        if (is_callable($seen)) {
+            return $seen();
+        }
+
+        return Http::response(['choices' => [['message' => ['content' => json_encode([
+            'cats' => 1, 'coat' => $coats[0]->value, 'writing' => false, 'people' => false, 'body_is_right' => true, ...$seen,
+        ])]]]]);
+    }
+
     private function print(Request $request): mixed
     {
+        if (str_contains($request->url(), '/photos/')) {
+            $file = basename($request->url());
+            $this->uploads[$file] = ($this->uploads[$file] ?? 0) + 1;
+
+            return Http::response(['url' => "https://wetcat.test/photos/{$file}"], 201);
+        }
         $slug = trim((string) parse_url($request->url(), PHP_URL_PATH), '/');
         $revision = (int) $request->header('X-Revision')[0];
         $this->orders[] = $request->header('Idempotency-Key')[0];

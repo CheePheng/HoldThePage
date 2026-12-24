@@ -14,6 +14,8 @@ enum PageStatus: string
     case Checking = 'checking';
     case Held = 'held';
     case Approved = 'approved';
+    case Drawing = 'drawing';
+    case Drawn = 'drawn';
     case Publishing = 'publishing';
     case Live = 'live';
 
@@ -28,7 +30,8 @@ enum PageStatus: string
         return match ($this) {
             self::Writing => [self::Waiting, self::Writing],
             self::Checking => [self::Written, self::Checking],
-            self::Publishing => [self::Approved, self::Publishing],
+            self::Drawing => [self::Approved, self::Drawing],
+            self::Publishing => [self::Drawn, self::Publishing],
             default => [],
         };
     }
@@ -39,18 +42,19 @@ enum PageStatus: string
         return match ($this) {
             self::Writing => self::Waiting,
             self::Checking => self::Written,
-            self::Publishing => self::Approved,
+            self::Drawing => self::Approved,
+            self::Publishing => self::Drawn,
             default => $this,
         };
     }
 
     public function needsWorker(): bool
     {
-        return in_array($this, [self::Waiting, self::Written, self::Approved], true);
+        return in_array($this, [self::Waiting, self::Written, self::Approved, self::Drawn], true);
     }
 
     public function isBeingWorkedOn(): bool
     {
-        return in_array($this, [self::Writing, self::Checking, self::Publishing], true);
+        return in_array($this, [self::Writing, self::Checking, self::Drawing, self::Publishing], true);
     }
 }

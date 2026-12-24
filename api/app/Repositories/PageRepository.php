@@ -17,7 +17,7 @@ final class PageRepository
     public function changedSince(int $eventId): Collection
     {
         return Page::query()
-            ->with('shop:id,name,town,slug')
+            ->with(['shop:id,name,town,slug', 'photo:id,page_id,file'])
             ->when($eventId > 0, fn (Builder $query) => $query->whereIn('id', PageEvent::query()->select('page_id')->where('id', '>', $eventId)))
             ->orderBy('id')
             ->get();
@@ -46,7 +46,7 @@ final class PageRepository
     public function inStatus(PageStatus $status, int $perPage = 50): CursorPaginator
     {
         return Page::query()
-            ->with('shop:id,name,town,slug')
+            ->with(['shop:id,name,town,slug', 'photo:id,page_id,file'])
             ->where('status', $status)
             ->orderByDesc('status_at')->orderByDesc('id')
             ->cursorPaginate($perPage)->withQueryString();
@@ -56,7 +56,7 @@ final class PageRepository
     public function whole(int $pageId): Page
     {
         return Page::query()
-            ->with(['prompt:id,version,label', 'drafts.findings', 'events', 'publications', 'shop' => ['client', 'washers', 'services']])
+            ->with(['prompt:id,version,label', 'drafts.findings', 'photos', 'photo:id,page_id,file', 'events', 'publications', 'shop' => ['client', 'washers', 'services']])
             ->findOrFail($pageId);
     }
 

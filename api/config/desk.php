@@ -8,9 +8,18 @@ return [
         'key' => env('AI_KEY', ''),
         'model' => env('AI_MODEL', 'gemma-4-26b'),
         'timeout' => (int) env('AI_TIMEOUT', 45),
-        // After this many failures in a row every worker stops asking for a while (seconds).
+        // After this many failures in a row every worker stops asking for a while. Each time the AI still doesn't answer, the
+        // pause doubles (seconds).
         'failures_before_pause' => 3,
         'pause' => (int) env('AI_PAUSE', 10),
+        'longest_pause' => (int) env('AI_LONGEST_PAUSE', 60),
+    ],
+
+    // The shop's cat: one model makes the picture, another one looks at it.
+    'pictures' => [
+        'model' => env('IMAGE_MODEL', 'flux-2-klein-4b'),
+        'eyes' => env('VISION_MODEL', 'gemma-4-26b'),
+        'max_tries' => 3,
     ],
 
     // The client's website.

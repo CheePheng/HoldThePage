@@ -29,6 +29,7 @@ class PageRow extends JsonResource
             'score' => $this->score,
             'why' => $this->held_because,
             'revision' => $this->revision,
+            'photo' => $this->photo?->file,
         ];
     }
 }

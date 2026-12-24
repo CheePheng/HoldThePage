@@ -87,6 +87,20 @@ final class ApiTest extends DeskTestCase
             ->assertConflict()->assertJsonPath('message', 'This page changed since you opened it.');
     }
 
+    public function test_another_draft_of_a_good_page_asks_for_new_words_and_not_for_fixes(): void
+    {
+        $this->desk('boss')->start(1);
+        $this->work();
+        $url = '/api/pages/1/another-draft';
+        $this->as($this->signIn('writer'))->postJson($url, ['ticket' => $this->page()->ticket])->assertOk();
+        $this->work();
+
+        $asked = $this->world->asked;
+        $this->assertStringContainsString('another version', (string) data_get(end($asked), 'messages.3.content'));
+        $page = $this->page();
+        $this->assertSame([PageStatus::Live, 2, 2], [$page->status, $page->drafts_written, $page->revision]);
+    }
+
     public function test_one_click_puts_the_right_prices_in(): void
     {
         $wrong = fn (array $page) => ['intro' => $page['intro'].' A 12 kg load costs RM 99 and an 18 kg load RM 1.20. We close at 9 pm.'] + $page;

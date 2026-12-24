@@ -1,11 +1,14 @@
 import type { PHP } from "@php-wasm/universal";
 import type { News, WorkerState } from "./messages";
 import type { Php } from "./php";
-import { wait, World } from "./world";
+import { type Request, wait, World } from "./world";
+
+type Message = { type: "idle"; seconds: number } | ({ type: "http" } & Request);
 
 /** Longer than the queue lets a job take (QUEUE_RETRY_AFTER in scripts/pack.mjs), so a frozen worker is always overtaken. */
 const FROZEN = 11_000;
-const NEVER = new Promise<never>(() => {});
+/** A new promise each time: one that everybody shares would keep every dead process, with all its memory, alive. */
+const never = () => new Promise<never>(() => {});
 
 interface Member {
   readonly worker: number;
@@ -13,8 +16,12 @@ interface Member {
   readonly run: number;
   readonly php: PHP;
   alive: boolean;
+  /** its PHP is running now, so it is its turn */
+  running: boolean;
   freezeNext: boolean;
   state: WorkerState;
+  /** the request it waits for right now */
+  asks: string | null;
   wake?: () => void;
 }
 
@@ -32,7 +39,7 @@ export class Crew {
   async hire(worker: number, run = 1): Promise<void> {
     this.tell({ type: "worker", worker, state: "starting", run });
     const php = await this.php.worker();
-    const member: Member = { worker, run, php, alive: true, freezeNext: false, state: "starting" };
+    const member: Member = { worker, run, php, alive: true, running: false, freezeNext: false, state: "starting", asks: null };
     this.members.set(worker, member);
     php.onMessage((message) => this.hear(member, JSON.parse(message)));
     void this.work(member);
@@ -40,16 +47,29 @@ export class Crew {
 
   private async work(member: Member): Promise<void> {
     const { php, worker, run } = member;
+    await this.resume(member);
     try {
-      const output = await php.cli(["php", "/app/artisan", "queue:work", "--queue=publishing,checking,writing", "--sleep=1", "--rest=0.001", "--memory=110"], {
+      const output = await php.cli(["php", "/app/artisan", "queue:work", "--queue=publishing,drawing,checking,rewriting,writing", "--sleep=1", "--rest=0.001", "--memory=110"], {
         env: { WORKER_NAME: `w${worker}`, NO_COLOR: "1", COLUMNS: "90" },
       });
-      await Promise.all([this.listen(member, output.stdout), this.listen(member, output.stderr)]);
+      await Promise.all([this.listen(member, output.stdout), this.listen(member, output.stderr), output.exitCode]);
     } catch (error) {
       if (member.alive) this.tell({ type: "output", worker, text: String(error).slice(0, 300) });
     }
+    this.pause(member);
     // Ended by itself (Laravel ends a worker that uses much memory): the next one takes its place.
     if (member.alive) await this.hire(worker, run + 1);
+  }
+
+  private async resume(member: Member): Promise<void> {
+    await this.php.turn.take("worker");
+    member.running = true;
+  }
+
+  private pause(member: Member): void {
+    if (!member.running) return;
+    member.running = false;
+    this.php.turn.give();
   }
 
   private async listen(member: Member, stream: ReadableStream<Uint8Array>): Promise<void> {
@@ -59,19 +79,27 @@ export class Crew {
   }
 
   /** A worker says something and stands still until it gets an answer. Not answering is how a process ends here. */
-  private async hear(member: Member, message: { type: string; seconds: number; method: string; url: string; headers: Record<string, string>; body: string }): Promise<string> {
-    if (!member.alive) return NEVER;
+  private async hear(member: Member, message: Message): Promise<string> {
+    this.pause(member);
+    const answer = member.alive ? await this.reply(member, message) : "";
+    if (member.alive) await this.resume(member);
+    if (member.alive) return answer;
+    // It died while it was working, or while it waited for the answer or for its turn.
+    this.pause(member);
+    return never();
+  }
+
+  private async reply(member: Member, message: Message): Promise<string> {
     if (message.type === "idle" && message.seconds < 0.01) {
       // Between two jobs (--rest): lets the browser do what else is waiting, or a row of quick jobs would block everything.
       await wait(0);
-      return member.alive ? "go on" : NEVER;
+      return "go on";
     }
     if (message.type === "idle") {
       this.is(member, "idle");
       // Look for work often while there is some, and hardly ever when all is done.
       const seconds = Date.now() - this.lastWork < 12_000 ? message.seconds * 0.4 : 20;
       await Promise.race([wait(seconds * 1000), new Promise<void>((resolve) => (member.wake = resolve))]);
-      if (!member.alive) return NEVER;
       this.is(member, "busy");
       return "awake";
     }
@@ -81,7 +109,9 @@ export class Crew {
     this.is(member, about.to === "ai" ? "asking" : "publishing");
     this.tell({ type: "outside", outside: { ...about } });
     const started = performance.now();
+    member.asks = about.key;
     const reply = await this.world.answer(message, about);
+    member.asks = null;
     if (member.alive && member.freezeNext) {
       member.freezeNext = false;
       this.is(member, "frozen");
@@ -89,7 +119,7 @@ export class Crew {
     }
     if (!member.alive) {
       this.tell({ type: "outside", outside: { ...about, state: "never" } });
-      return NEVER;
+      return "";
     }
     this.lastWork = Date.now();
     this.is(member, "busy");
@@ -98,7 +128,7 @@ export class Crew {
   }
 
   private is(member: Member, state: WorkerState): void {
-    if (member.state === state) return;
+    if (member.state === state || !member.alive) return;
     member.state = state;
     // Between two questions a worker is busy for milliseconds: not worth a message.
     if (state !== "busy") this.tell({ type: "worker", worker: member.worker, state, run: member.run });
@@ -114,9 +144,15 @@ export class Crew {
     return Date.now() - this.lastWork < 12_000;
   }
 
-  kill(worker: number): boolean {
+  /** The member in this place, unless it is dead or has moved on to something else than `during`. */
+  private find(worker: number, during?: string): Member | null {
     const member = this.members.get(worker);
-    if (member === undefined || !member.alive) return false;
+    return member?.alive && (during === undefined || member.asks === during) ? member : null;
+  }
+
+  kill(worker: number, during?: string): boolean {
+    const member = this.find(worker, during);
+    if (member === null) return false;
     member.alive = false;
     this.tell({ type: "worker", worker, state: "dead", run: member.run });
     // On a server a supervisor notices and starts a new process. So does this one.
@@ -124,9 +160,9 @@ export class Crew {
     return true;
   }
 
-  freeze(worker: number): boolean {
-    const member = this.members.get(worker);
-    if (member === undefined || !member.alive) return false;
+  freeze(worker: number, during?: string): boolean {
+    const member = this.find(worker, during);
+    if (member === null) return false;
     member.freezeNext = true;
     return true;
   }

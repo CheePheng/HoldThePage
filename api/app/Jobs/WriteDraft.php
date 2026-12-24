@@ -2,11 +2,11 @@
 
 namespace App\Jobs;
 
+use App\Ai\AiUnavailable;
 use App\Desk\Desk;
 use App\Enums\PageStatus;
 use App\Jobs\Middleware\WaitForTheAi;
 use App\Models\Page;
-use App\Writing\AiUnavailable;
 use App\Writing\Brief;
 use App\Writing\FactSheet;
 use App\Writing\UnreadableAnswer;
@@ -92,13 +92,16 @@ final class WriteDraft implements ShouldQueue
             ->with(['prompt', 'latestDraft.findings', 'shop' => ['client', 'washers', 'services']])
             ->findOrFail($this->pageId);
         $last = $page->latestDraft;
+        $mistakes = $last === null ? [] : array_values($last->findings->pluck('message')->all());
+        // "muar/v3/2" corrects a draft, and "muar/v3/2/new" is another version that a person asked for.
+        $another = $last !== null && $mistakes === [] ? '/new' : '';
 
         return new Brief(
-            key: "{$page->shop->slug}/v{$page->prompt->version}/".($page->drafts_written + 1),
+            key: "{$page->shop->slug}/v{$page->prompt->version}/".($page->drafts_written + 1).$another,
             prompt: $page->prompt->body,
             sheet: FactSheet::of($page->shop),
             lastDraft: $last?->pageCopy(),
-            mistakes: $last === null ? [] : array_values($last->findings->pluck('message')->all()),
+            mistakes: $mistakes,
         );
     }
 

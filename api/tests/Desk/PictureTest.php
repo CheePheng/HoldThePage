@@ -1,0 +1,124 @@
+<?php
+
+namespace Tests\Desk;
+
+use App\Enums\PageStatus;
+use App\Pictures\Coat;
+use App\Pictures\Seen;
+use App\Pictures\Wish;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
+use PHPUnit\Framework\Attributes\DataProvider;
+
+final class PictureTest extends DeskTestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Storage::fake('local');
+        $this->shops();
+    }
+
+    public function test_every_page_gets_a_picture_of_its_own_cat(): void
+    {
+        $this->desk('boss')->start(1);
+        $this->work();
+
+        $page = $this->page();
+        $this->assertSame(PageStatus::Live, $page->status);
+        $this->assertStringContainsString($page->shop->cat_coat, $this->world->wishes[0]);
+        $file = (string) $page->photo?->file;
+        Storage::disk('local')->assertExists("photos/{$file}");
+        $this->assertSame([$file => 1], $this->world->uploads);
+        $this->assertSame(['queued', 'taken', 'written', 'taken', 'passed', 'taken', 'drawn', 'taken', 'published'], $this->history());
+    }
+
+    public function test_a_wrong_cat_is_drawn_again_in_another_place(): void
+    {
+        $this->world->seen = [['cats' => 2]];
+        $this->desk('boss')->start(1);
+        $this->work();
+
+        $this->assertCount(2, $this->world->wishes);
+        $this->assertNotSame($this->world->wishes[0], $this->world->wishes[1]);
+        $first = $this->page()->photos()->firstOrFail();
+        $this->assertSame('There are 2 cats in the picture, and the shop has one', $first->problem);
+        $this->assertNull($first->file);
+        $this->assertSame(PageStatus::Live, $this->page()->status);
+        $this->assertSame(2, $this->page()->photo?->number);
+    }
+
+    public function test_after_three_wrong_cats_the_page_goes_online_without_one(): void
+    {
+        $this->world->seen = array_fill(0, 3, ['cats' => 0]);
+        $this->desk('boss')->start(1);
+        $this->work();
+
+        $this->assertCount(3, $this->world->wishes);
+        $this->assertNull($this->page()->photo);
+        $this->assertSame([], $this->world->uploads);
+        $this->assertSame(PageStatus::Live, $this->page()->status);
+        $this->assertContains('no-picture', $this->history());
+    }
+
+    public function test_a_page_with_a_mistake_costs_no_picture(): void
+    {
+        $this->world->answers = array_fill(0, 3, fn (array $page) => [...$page, 'intro' => 'The best laundry in the world, for RM 99 a load.']);
+        $this->desk('boss')->start(1);
+        $this->work();
+
+        $this->assertSame(PageStatus::Held, $this->page()->status);
+        $this->assertSame([], $this->world->wishes);
+    }
+
+    public function test_a_page_keeps_its_picture_when_only_the_text_changes(): void
+    {
+        $this->desk('boss')->start(1);
+        $this->work();
+        $this->desk('boss')->start(1);
+        $this->work();
+
+        $this->assertSame(2, $this->page()->revision);
+        $this->assertCount(1, $this->world->wishes);
+    }
+
+    public function test_the_picture_waits_while_the_ai_is_down(): void
+    {
+        $this->world->seen = [fn () => Http::response('Service unavailable', 503)];
+        $this->desk('boss')->start(1);
+        $this->work();
+        $this->assertSame(PageStatus::Approved, $this->page()->status);
+        $this->assertSame(0, $this->page()->photos()->count());
+
+        $this->travel(5)->seconds();
+        $this->work();
+        $this->assertSame(PageStatus::Live, $this->page()->status);
+    }
+
+    #[DataProvider('pictures')]
+    public function test_what_the_second_model_sees_decides(Seen $seen, ?string $problem): void
+    {
+        $this->assertSame($problem, $seen->problem(Coat::OrangeTabby));
+    }
+
+    /** @return iterable<string, array{Seen, string|null}> */
+    public static function pictures(): iterable
+    {
+        yield 'the right cat' => [new Seen(1, Coat::OrangeTabby, false, false, true), null];
+        yield 'a coat people mix up too' => [new Seen(1, Coat::GingerAndWhite, false, false, true), null];
+        yield 'another coat' => [new Seen(1, Coat::Black, false, false, true), 'It looks like a black cat, and the shop cat is an orange tabby'];
+        yield 'a coat nobody knows' => [new Seen(1, null, false, false, true), 'It looks like another cat, and the shop cat is an orange tabby'];
+        yield 'letters' => [new Seen(1, Coat::OrangeTabby, true, false, true), 'There is writing in the picture'];
+        yield 'a hand' => [new Seen(1, Coat::OrangeTabby, false, true, true), 'There is a person in the picture'];
+        yield 'five legs' => [new Seen(1, Coat::OrangeTabby, false, false, false), 'Something is wrong with the cat’s body'];
+    }
+
+    public function test_thirty_shops_in_a_row_ask_for_different_pictures(): void
+    {
+        $wishes = array_map(fn (int $shop) => Wish::forShop($shop, Coat::Calico, 1), range(1, 30));
+
+        $this->assertCount(30, array_unique($wishes));
+        $this->assertStringContainsString('a calico cat with', $wishes[0]);
+        $this->assertStringContainsString('of a black cat with white paws with', Wish::forShop(1, Coat::BlackWhitePaws, 1));
+    }
+}

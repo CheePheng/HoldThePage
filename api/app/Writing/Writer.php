@@ -2,6 +2,8 @@
 
 namespace App\Writing;
 
+use App\Ai\AiUnavailable;
+
 interface Writer
 {
     /**

@@ -4,6 +4,7 @@ namespace App\Desk;
 
 use App\Enums\PageStatus;
 use App\Jobs\CheckDraft;
+use App\Jobs\DrawPicture;
 use App\Jobs\PublishPage;
 use App\Jobs\WriteDraft;
 use App\Models\Page;
@@ -168,9 +169,11 @@ final readonly class Desk
     private function nextJob(Page $page): ?ShouldQueue
     {
         return match ($page->status) {
-            PageStatus::Waiting => new WriteDraft($page->id),
+            // A page that already has a draft is nearly done: it goes before the new ones.
+            PageStatus::Waiting => (new WriteDraft($page->id))->onQueue($page->drafts_written > 0 ? 'rewriting' : 'writing'),
             PageStatus::Written => new CheckDraft($page->id),
-            PageStatus::Approved => new PublishPage($page->id),
+            PageStatus::Approved => new DrawPicture($page->id),
+            PageStatus::Drawn => new PublishPage($page->id),
             default => null,
         };
     }
