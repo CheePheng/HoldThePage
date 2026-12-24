@@ -1,0 +1,177 @@
+<?php
+
+namespace App\Desk;
+
+use App\Enums\PageStatus;
+use App\Jobs\CheckDraft;
+use App\Jobs\PublishPage;
+use App\Jobs\WriteDraft;
+use App\Models\Page;
+use Closure;
+use Illuminate\Contracts\Bus\Dispatcher;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Database\ConnectionInterface;
+
+/**
+ * Hands pages out to workers and takes finished work back in.
+ *
+ * A queue promises that a job runs at least once, not exactly once: when a worker dies or hangs, its job goes to another
+ * worker, and the first one may still wake up. So every time a page is taken its ticket number goes up, and work is only
+ * accepted with the newest ticket. That is checked under a row lock, in the same transaction that saves the work.
+ */
+final readonly class Desk
+{
+    public function __construct(
+        private ConnectionInterface $db,
+        private Dispatcher $queue,
+        public string $worker,
+    ) {}
+
+    /** Puts pages in the queue to be written, from the start or once more. */
+    public function start(int ...$pageIds): int
+    {
+        $started = 0;
+        foreach ($pageIds as $pageId) {
+            $page = $this->db->transaction(function () use ($pageId): ?Page {
+                $page = Page::query()->lockForUpdate()->findOrFail($pageId);
+                if ($page->status->needsWorker() || $page->status->isBeingWorkedOn()) {
+                    return null;
+                }
+                $page->moveTo(PageStatus::Waiting)->fill(['held_because' => null])->save();
+                $page->note('queued', null);
+
+                return $page;
+            });
+            $started += $page !== null && $this->sendOn($page) ? 1 : 0;
+        }
+
+        return $started;
+    }
+
+    /** Takes a page for one step. Null when the step is already done, which makes a job that arrives twice harmless. */
+    public function take(int $pageId, PageStatus $step): ?Ticket
+    {
+        return $this->db->transaction(function () use ($pageId, $step): ?Ticket {
+            $page = Page::query()->lockForUpdate()->find($pageId);
+            if ($page === null || ! in_array($page->status, $step->takenFrom(), true)) {
+                return null;
+            }
+
+            $from = $page->status === $step ? $page->worker : null;
+            $page->moveTo($step)->fill(['ticket' => $page->ticket + 1, 'worker' => $this->worker])->save();
+            $page->note($from === null ? 'taken' : 'taken-over', $this->worker, ['step' => $step->value, 'from' => $from]);
+
+            return new Ticket($page->id, $page->ticket, $this->worker);
+        });
+    }
+
+    /**
+     * Saves finished work and passes the page on. Null when the ticket is no longer the newest: the work is thrown away.
+     *
+     * @param  Closure(Page): void  $save  changes the page and saves what belongs to it
+     */
+    public function handIn(Ticket $ticket, Closure $save): ?Page
+    {
+        $page = $this->db->transaction(function () use ($ticket, $save): ?Page {
+            $page = Page::query()->lockForUpdate()->findOrFail($ticket->pageId);
+            if ($page->ticket !== $ticket->number) {
+                $page->note('refused', $ticket->worker, ['ticket' => $ticket->number]);
+
+                return null;
+            }
+            $page->worker = null;
+            $save($page);
+            $page->save();
+
+            return $page;
+        });
+
+        if ($page !== null) {
+            $this->sendOn($page);
+        }
+
+        return $page;
+    }
+
+    /** The step couldn't be done now. The job stays in the queue, so nothing new is sent. */
+    public function putBack(Ticket $ticket, string $why): void
+    {
+        $this->db->transaction(function () use ($ticket, $why): void {
+            $page = Page::query()->lockForUpdate()->findOrFail($ticket->pageId);
+            if ($page->ticket !== $ticket->number) {
+                return;
+            }
+            $page->moveTo($page->status->before())->fill(['worker' => null, 'job_sent_at' => now()])->save();
+            $page->note('put-back', $ticket->worker, ['why' => $why]);
+        });
+    }
+
+    /**
+     * A person changes a page. They must have seen its newest state, and no worker may have it at the moment.
+     *
+     * @param  Closure(Page): void  $change
+     */
+    public function decide(int $pageId, int $ticketSeen, Closure $change): Page
+    {
+        $page = $this->db->transaction(function () use ($pageId, $ticketSeen, $change): Page {
+            $page = Page::query()->lockForUpdate()->findOrFail($pageId);
+            if ($page->status !== PageStatus::Held && $page->status !== PageStatus::Live) {
+                throw new OutOfTurn('This page is being worked on right now.');
+            }
+            if ($page->ticket !== $ticketSeen) {
+                throw new OutOfTurn('This page changed since you opened it.');
+            }
+            $page->ticket++;
+            $change($page);
+            $page->save();
+
+            return $page;
+        });
+        $this->sendOn($page);
+
+        return $page;
+    }
+
+    /** Stops the line for this page until a person decides. */
+    public function hold(int $pageId, string $why): void
+    {
+        $this->db->transaction(function () use ($pageId, $why): void {
+            $page = Page::query()->lockForUpdate()->findOrFail($pageId);
+            if ($page->status === PageStatus::Live || $page->status === PageStatus::Held) {
+                return;
+            }
+            // The ticket goes up too, so a worker that still has the page can't hand it in after this.
+            $page->moveTo(PageStatus::Held)->fill(['held_because' => $why, 'worker' => null, 'ticket' => $page->ticket + 1])->save();
+            $page->note('held', null, ['why' => $why]);
+        });
+    }
+
+    /**
+     * Puts the job for the page's next step in the queue.
+     *
+     * The page was saved first and the job is sent after, so a worker that dies in between leaves a page without a job.
+     * `job_sent_at` stays empty then, and `pages:rescue` sends it.
+     */
+    public function sendOn(Page $page): bool
+    {
+        $job = $this->nextJob($page);
+        if ($job === null) {
+            return false;
+        }
+        $this->queue->dispatch($job);
+        Page::query()->whereKey($page->id)->where('status', $page->status)->where('ticket', $page->ticket)
+            ->update(['job_sent_at' => now()]);
+
+        return true;
+    }
+
+    private function nextJob(Page $page): ?ShouldQueue
+    {
+        return match ($page->status) {
+            PageStatus::Waiting => new WriteDraft($page->id),
+            PageStatus::Written => new CheckDraft($page->id),
+            PageStatus::Approved => new PublishPage($page->id),
+            default => null,
+        };
+    }
+}

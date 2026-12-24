@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd" bootstrap="vendor/autoload.php" colors="false" failOnWarning="true" failOnRisky="true" cacheDirectory=".phpunit.cache">
+    <testsuites>
+        <testsuite name="Checks"><directory>tests/Checks</directory></testsuite>
+        <testsuite name="Desk"><directory>tests/Desk</directory></testsuite>
+        <testsuite name="Api"><directory>tests/Api</directory></testsuite>
+    </testsuites>
+    <source><include><directory>app</directory></include></source>
+    <php>
+        <env name="APP_ENV" value="testing"/>
+        <env name="APP_KEY" value="base64:MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTIzNDU2Nzg5MDE="/>
+        <env name="BCRYPT_ROUNDS" value="4"/>
+        <!-- CI runs the same tests on MySQL and Redis by setting these. -->
+        <env name="DB_CONNECTION" value="sqlite"/>
+        <env name="DB_DATABASE" value=":memory:"/>
+        <env name="QUEUE_CONNECTION" value="database"/>
+        <env name="CACHE_STORE" value="database"/>
+        <env name="LOG_CHANNEL" value="null"/>
+        <env name="WORKER_NAME" value="worker-1"/>
+        <env name="AI_URL" value="http://ai.test/v1"/>
+        <env name="PRESS_URL" value="http://press.test"/>
+        <env name="AI_PAUSE" value="10"/>
+        <env name="QUEUE_RETRY_AFTER" value="90"/>
+    </php>
+</phpunit>

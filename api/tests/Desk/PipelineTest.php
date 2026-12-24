@@ -1,0 +1,142 @@
+<?php
+
+namespace Tests\Desk;
+
+use App\Enums\PageStatus;
+use App\Repositories\PageRepository;
+use Illuminate\Support\Facades\DB;
+use Tests\Support\World;
+
+final class PipelineTest extends DeskTestCase
+{
+    public function test_a_good_page_goes_online_by_itself(): void
+    {
+        $this->shops();
+        $this->desk('boss')->start(1);
+
+        $this->work();
+
+        $page = $this->page();
+        $this->assertSame(PageStatus::Live, $page->status, (string) $page->held_because);
+        $this->assertSame([1, 1, 100], [$page->revision, $page->drafts_written, $page->score]);
+        $this->assertSame(['johor-bahru-r1'], $this->world->orders);
+        $this->assertSame(['queued', 'taken', 'written', 'taken', 'passed', 'taken', 'published'], $this->history());
+        $this->assertSame(0, DB::table('jobs')->count());
+    }
+
+    public function test_a_mistake_goes_back_to_the_ai_with_what_was_wrong(): void
+    {
+        $this->shops();
+        $this->world->answers = [fn (array $page) => ['headline' => 'Open since 1998'] + $page];
+        $this->desk('boss')->start(1);
+
+        $this->work();
+
+        $this->assertSame(PageStatus::Live, $this->page()->status);
+        $this->assertSame(2, $this->page()->drafts_written);
+        $this->assertContains('sent-back', $this->history());
+        $second = $this->world->asked[1]['messages'];
+        $this->assertSame('assistant', $second[2]['role']);
+        $this->assertStringContainsString('The number 1998 isn’t on the fact sheet.', $second[3]['content']);
+    }
+
+    public function test_after_three_bad_drafts_a_person_has_to_look(): void
+    {
+        $this->shops();
+        $bad = fn (array $page) => ['headline' => 'The cheapest laundry'] + $page;
+        $this->world->answers = [$bad, $bad, $bad];
+        $this->desk('boss')->start(1);
+
+        $this->work();
+
+        $page = $this->page();
+        $this->assertSame(PageStatus::Held, $page->status);
+        $this->assertSame('“The cheapest” is a promise nobody can prove.', $page->held_because);
+        $this->assertCount(3, $this->world->asked);
+        $this->assertSame([], $this->world->orders);
+    }
+
+    public function test_an_answer_that_is_no_page_counts_as_a_bad_draft(): void
+    {
+        $this->shops();
+        $nonsense = fn () => ['title' => 'Only a title'];
+        $this->world->answers = [$nonsense, $nonsense, $nonsense];
+        $this->desk('boss')->start(1);
+
+        $this->work();
+
+        $this->assertSame(PageStatus::Held, $this->page()->status);
+        $this->assertSame('The AI didn’t send a usable page', $this->page()->held_because);
+    }
+
+    public function test_the_ai_is_left_alone_when_it_is_down_and_no_page_is_lost(): void
+    {
+        $this->shops(6);
+        $this->world->answers = array_fill(0, 3, World::down());
+        $this->desk('boss')->start(1, 2, 3, 4, 5, 6);
+
+        $this->work();
+        // Three failures, then every worker stops asking.
+        $this->assertCount(3, $this->world->asked);
+        $this->assertSame(['waiting' => 6], $this->counts());
+
+        // The pause is over: one page tries first, and the rest follow once it got through.
+        $this->travel(30)->seconds();
+        $this->work();
+        $this->travel(90)->seconds();
+        $this->work();
+        $this->assertSame(['live' => 6], $this->counts());
+        $this->assertCount(9, $this->world->asked);
+    }
+
+    public function test_it_waits_as_long_as_the_ai_asks_for(): void
+    {
+        $this->shops();
+        $this->world->answers = [World::busy(40)];
+        $this->desk('boss')->start(1);
+
+        $this->work();
+        $this->travel(30)->seconds();
+        $this->work();
+        $this->assertCount(1, $this->world->asked);
+
+        $this->travel(15)->seconds();
+        $this->work();
+        $this->assertSame(PageStatus::Live, $this->page()->status);
+    }
+
+    public function test_a_timeout_is_tried_again(): void
+    {
+        $this->shops();
+        $this->world->answers = [World::silent()];
+        $this->desk('boss')->start(1);
+
+        $this->work();
+        $this->assertSame(PageStatus::Waiting, $this->page()->status);
+        $this->travel(5)->seconds();
+        $this->work();
+
+        $this->assertSame(PageStatus::Live, $this->page()->status);
+        $this->assertContains('put-back', $this->history());
+    }
+
+    public function test_a_page_that_stops_every_worker_is_held(): void
+    {
+        config(['desk.give_up_after' => 2]);
+        $this->shops();
+        $this->desk('boss')->start(1);
+        // Two workers died with this job in their hands.
+        DB::table('jobs')->update(['attempts' => 2]);
+
+        $this->work();
+
+        $this->assertSame(PageStatus::Held, $this->page()->status);
+        $this->assertSame([], $this->world->asked);
+    }
+
+    /** @return array<string, int> */
+    private function counts(): array
+    {
+        return $this->app->make(PageRepository::class)->counts();
+    }
+}

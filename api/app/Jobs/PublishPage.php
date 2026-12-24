@@ -1,0 +1,71 @@
+<?php
+
+namespace App\Jobs;
+
+use App\Desk\Desk;
+use App\Enums\PageStatus;
+use App\Models\Page;
+use App\Publishing\PageTemplate;
+use App\Publishing\Press;
+use App\Publishing\PressOrder;
+use App\Publishing\PressUnavailable;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Queue\Queueable;
+
+/**
+ * Step 3: put the page on the website.
+ *
+ * The website is another system, so it can't be part of our transaction: a worker may die right after the website took the
+ * page and before we wrote that down. The next worker then sends the same revision again, and the website, which knows the
+ * revision, answers "already there" instead of publishing twice.
+ */
+final class PublishPage implements ShouldQueue
+{
+    use Queueable;
+
+    public int $tries = 30;
+
+    public int $timeout = 30;
+
+    public function __construct(public readonly int $pageId)
+    {
+        $this->onQueue('publishing');
+    }
+
+    public function handle(Desk $desk, Press $press, PageTemplate $template): void
+    {
+        $ticket = $desk->take($this->pageId, PageStatus::Publishing);
+        if ($ticket === null) {
+            return;
+        }
+
+        $page = Page::query()->with(['latestDraft', 'shop' => ['client', 'washers', 'services']])->findOrFail($this->pageId);
+        $order = new PressOrder(slug: $page->shop->slug, revision: $page->revision + 1, html: $template->render($page));
+
+        try {
+            $receipt = $press->publish($order);
+        } catch (PressUnavailable $e) {
+            $desk->putBack($ticket, $e->getMessage());
+            $this->release(random_int(2, 5));
+
+            return;
+        }
+
+        $desk->handIn($ticket, function (Page $live) use ($page, $order, $receipt, $ticket): void {
+            $live->publications()->create([
+                'revision' => $order->revision,
+                'draft_id' => $page->latestDraft?->id,
+                'content_hash' => $order->hash(),
+                'url' => $receipt->url,
+                'published_at' => now(),
+            ]);
+            $live->moveTo(PageStatus::Live)->fill(['revision' => $order->revision, 'live_at' => now(), 'held_because' => null]);
+            $live->note('published', $ticket->worker, ['revision' => $order->revision, 'already_there' => $receipt->alreadyThere ?: null]);
+        });
+    }
+
+    public function failed(): void
+    {
+        app(Desk::class)->hold($this->pageId, 'The website didn’t take the page');
+    }
+}

@@ -1,0 +1,40 @@
+<?php
+
+return [
+
+    // The AI that writes. Any service with the common chat format works.
+    'ai' => [
+        'url' => env('AI_URL', 'http://127.0.0.1:8790/v1'),
+        'key' => env('AI_KEY', ''),
+        'model' => env('AI_MODEL', 'gemma-4-26b'),
+        'timeout' => (int) env('AI_TIMEOUT', 45),
+        // After this many failures in a row every worker stops asking for a while (seconds).
+        'failures_before_pause' => 3,
+        'pause' => (int) env('AI_PAUSE', 10),
+    ],
+
+    // The client's website.
+    'press' => [
+        'url' => env('PRESS_URL', 'http://127.0.0.1:8790/press'),
+        'key' => env('PRESS_KEY', ''),
+    ],
+
+    // A page needs this score, and no mistake at all, to go online by itself.
+    'pass_score' => 75,
+
+    // Two pages may share this much of their wording.
+    'alike_limit' => (float) env('DESK_ALIKE_LIMIT', 0.45),
+
+    // Drafts the AI may write for one page before a person looks at it.
+    'max_drafts' => 3,
+
+    // A page that stopped this many workers is held, so that it can't stop them all.
+    'give_up_after' => (int) env('DESK_GIVE_UP_AFTER', 25),
+
+    // Seconds after which a page without a job gets a new one.
+    'rescue_after' => (int) env('DESK_RESCUE_AFTER', 15),
+
+    // "browser" when PHP itself runs in a browser: requests then go through the page around it.
+    'transport' => env('DESK_TRANSPORT', 'network'),
+
+];

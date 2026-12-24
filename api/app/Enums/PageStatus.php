@@ -1,0 +1,56 @@
+<?php
+
+namespace App\Enums;
+
+/**
+ * Where a page is. Three steps need a worker (write, check, publish), and each has a waiting state before it.
+ */
+enum PageStatus: string
+{
+    case New = 'new';
+    case Waiting = 'waiting';
+    case Writing = 'writing';
+    case Written = 'written';
+    case Checking = 'checking';
+    case Held = 'held';
+    case Approved = 'approved';
+    case Publishing = 'publishing';
+    case Live = 'live';
+
+    /**
+     * The states a worker may take a page from to do this step. The step itself is one of them: when a worker dies in the
+     * middle, the next one finds the page still marked as being worked on.
+     *
+     * @return list<self>
+     */
+    public function takenFrom(): array
+    {
+        return match ($this) {
+            self::Writing => [self::Waiting, self::Writing],
+            self::Checking => [self::Written, self::Checking],
+            self::Publishing => [self::Approved, self::Publishing],
+            default => [],
+        };
+    }
+
+    /** The waiting state a page returns to when its step couldn't be done. */
+    public function before(): self
+    {
+        return match ($this) {
+            self::Writing => self::Waiting,
+            self::Checking => self::Written,
+            self::Publishing => self::Approved,
+            default => $this,
+        };
+    }
+
+    public function needsWorker(): bool
+    {
+        return in_array($this, [self::Waiting, self::Written, self::Approved], true);
+    }
+
+    public function isBeingWorkedOn(): bool
+    {
+        return in_array($this, [self::Writing, self::Checking, self::Publishing], true);
+    }
+}

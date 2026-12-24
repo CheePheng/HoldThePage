@@ -1,0 +1,6 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+parameters:
+    level: 8
+    paths: [app, database/seeders]
+    scanFiles: [stubs/browser.php]

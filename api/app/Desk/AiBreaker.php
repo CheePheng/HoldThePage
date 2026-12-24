@@ -1,0 +1,64 @@
+<?php
+
+namespace App\Desk;
+
+use Illuminate\Contracts\Cache\Repository;
+
+/**
+ * When the AI is down, asking it again from every worker only makes things worse. After a few failures in a row all workers
+ * pause together, then one of them tries, and the rest go on once it gets an answer.
+ */
+final readonly class AiBreaker
+{
+    private const string FAILURES = 'ai:failures';
+
+    private const string PAUSED_UNTIL = 'ai:paused-until';
+
+    private const string TRIAL = 'ai:trial';
+
+    private const int REMEMBER = 600;
+
+    public function __construct(private Repository $cache, private int $limit, private int $pause) {}
+
+    /** Seconds to wait before asking the AI, 0 when this worker may ask now. */
+    public function wait(): int
+    {
+        $until = $this->pausedUntil();
+        if ($until === null) {
+            return 0;
+        }
+        $left = $until - now()->getTimestamp();
+        if ($left > 0) {
+            return $left;
+        }
+
+        return $this->cache->add(self::TRIAL, 1, 60) ? 0 : 2;
+    }
+
+    public function answered(): void
+    {
+        if ($this->cache->get(self::FAILURES) !== null) {
+            $this->cache->forget(self::FAILURES);
+            $this->cache->forget(self::PAUSED_UNTIL);
+            $this->cache->forget(self::TRIAL);
+        }
+    }
+
+    public function failed(?int $retryAfter = null): void
+    {
+        $this->cache->add(self::FAILURES, 0, self::REMEMBER);
+        $failures = (int) $this->cache->increment(self::FAILURES);
+        if ($failures >= $this->limit) {
+            $pause = max($retryAfter ?? 0, min(60, $this->pause * 2 ** min(5, $failures - $this->limit)));
+            $this->cache->put(self::PAUSED_UNTIL, now()->getTimestamp() + $pause, self::REMEMBER);
+            $this->cache->forget(self::TRIAL);
+        }
+    }
+
+    public function pausedUntil(): ?int
+    {
+        $until = $this->cache->get(self::PAUSED_UNTIL);
+
+        return $until === null ? null : (int) $until;
+    }
+}

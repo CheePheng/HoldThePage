@@ -1,0 +1,15 @@
+.tools/
+.cache/
+node_modules/
+vendor/
+dist/
+.angular/
+.wrangler/
+.env
+*.sqlite
+*.sqlite-journal
+api/storage/logs/*.log
+api/bootstrap/cache/*.php
+desk/public/engine/
+.phpunit.result.cache
+.phpunit.cache/

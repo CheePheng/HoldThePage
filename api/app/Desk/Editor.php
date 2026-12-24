@@ -1,0 +1,70 @@
+<?php
+
+namespace App\Desk;
+
+use App\Enums\PageStatus;
+use App\Models\Draft;
+use App\Models\Finding;
+use App\Models\Page;
+use App\Models\User;
+use App\Writing\PageCopy;
+
+/** What a person can do with a page that was held back. */
+final readonly class Editor
+{
+    public function __construct(private Desk $desk) {}
+
+    /** Puts the fact sheet's value where the draft has a wrong one, and has the page checked again. */
+    public function correct(int $pageId, int $ticketSeen, User $user): Page
+    {
+        return $this->desk->decide($pageId, $ticketSeen, function (Page $page) use ($user): void {
+            $draft = $this->draftOf($page);
+            $copy = $draft->pageCopy();
+            // From the back to the front, so that a correction doesn't move the ones before it.
+            $fixes = $draft->findings()->whereNotNull('should_be')->get()->sortByDesc('at');
+            foreach ($fixes as $fix) {
+                /** @var Finding $fix */
+                $text = $copy->fields()[$fix->field];
+                $copy = $copy->with($fix->field, mb_substr($text, 0, $fix->at).$fix->should_be.mb_substr($text, $fix->at + $fix->length));
+            }
+            $this->saveDraft($page, $copy, $user, 'corrected', $fixes->count());
+        });
+    }
+
+    public function rewrite(int $pageId, int $ticketSeen, User $user, PageCopy $copy): Page
+    {
+        return $this->desk->decide($pageId, $ticketSeen, fn (Page $page) => $this->saveDraft($page, $copy, $user, 'edited'));
+    }
+
+    /** Publishes a held page as it is. The reason stays in its history. */
+    public function approve(int $pageId, int $ticketSeen, User $user, string $reason): Page
+    {
+        return $this->desk->decide($pageId, $ticketSeen, function (Page $page) use ($user, $reason): void {
+            $this->draftOf($page);
+            $page->moveTo(PageStatus::Approved);
+            $page->note('approved', $user->name, ['why' => $reason]);
+        });
+    }
+
+    /** Has the AI write the page once more. */
+    public function sendBack(int $pageId, int $ticketSeen, User $user): Page
+    {
+        return $this->desk->decide($pageId, $ticketSeen, function (Page $page) use ($user): void {
+            $page->moveTo(PageStatus::Waiting)->fill(['held_because' => null]);
+            $page->note('queued', $user->name);
+        });
+    }
+
+    private function draftOf(Page $page): Draft
+    {
+        return $page->latestDraft()->first() ?? throw new OutOfTurn('This page has no draft yet.');
+    }
+
+    private function saveDraft(Page $page, PageCopy $copy, User $user, string $what, ?int $changes = null): void
+    {
+        $number = (int) $page->drafts()->max('number') + 1;
+        $page->drafts()->create(['number' => $number, 'prompt_id' => null, 'written_by' => $user->name, 'copy' => $copy->jsonSerialize()]);
+        $page->moveTo(PageStatus::Written)->fill(['drafts_written' => $number, 'held_because' => null]);
+        $page->note($what, $user->name, ['draft' => $number, 'changes' => $changes]);
+    }
+}

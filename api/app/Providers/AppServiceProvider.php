@@ -1,0 +1,86 @@
+<?php
+
+namespace App\Providers;
+
+use App\Checking\Checker;
+use App\Checking\Checks;
+use App\Desk\AiBreaker;
+use App\Desk\Desk;
+use App\Publishing\HttpPress;
+use App\Publishing\Press;
+use App\Support\BrowserTransport;
+use App\Writing\ChatWriter;
+use App\Writing\Writer;
+use Illuminate\Contracts\Bus\Dispatcher;
+use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Client\Factory;
+use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\ServiceProvider;
+
+final class AppServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        $this->app->bind(ConnectionInterface::class, fn (Application $app) => $app->make('db')->connection());
+
+        $this->app->singleton(Desk::class, fn (Application $app) => new Desk(
+            $app->make(ConnectionInterface::class),
+            $app->make(Dispatcher::class),
+            getenv('WORKER_NAME') ?: gethostname().'-'.getmypid(),
+        ));
+
+        $this->app->bind(AiBreaker::class, fn (Application $app) => new AiBreaker(
+            $app->make('cache')->store(),
+            config('desk.ai.failures_before_pause'),
+            config('desk.ai.pause'),
+        ));
+
+        $this->app->bind(Writer::class, fn (Application $app) => new ChatWriter(
+            $app->make(Factory::class),
+            config('desk.ai.url'),
+            config('desk.ai.key'),
+            config('desk.ai.model'),
+            config('desk.ai.timeout'),
+        ));
+
+        $this->app->bind(Press::class, fn (Application $app) => new HttpPress(
+            $app->make(Factory::class),
+            config('desk.press.url'),
+            config('desk.press.key'),
+        ));
+
+        // From exact to vague: the first check to mark a word keeps it.
+        $this->app->bind(Checker::class, fn (Application $app) => new Checker([
+            'leftovers' => new Checks\Leftovers,
+            'contact' => new Checks\ContactDetails,
+            'prices' => new Checks\Prices,
+            'hours' => new Checks\Hours,
+            'machines' => new Checks\Machines,
+            'numbers' => new Checks\OtherNumbers,
+            'offers' => new Checks\Offers,
+            'names' => new Checks\Names,
+            'promises' => new Checks\Promises,
+            'copies' => $app->make(Checks\Copies::class),
+            'basics' => new Checks\Basics,
+            'wording' => new Checks\Wording,
+        ], config('desk.pass_score')));
+
+        $this->app->when(Checks\Copies::class)->needs('$limit')->giveConfig('desk.alike_limit');
+    }
+
+    public function boot(): void
+    {
+        // Loading a relation row by row (N+1), or reading a column that wasn't loaded, is an error while developing.
+        Model::shouldBeStrict(! $this->app->isProduction());
+        JsonResource::withoutWrapping();
+        // Pages are paged by the time they changed. Without the milliseconds, a cursor skips those of the same second.
+        Carbon::setToStringFormat('Y-m-d H:i:s.v');
+
+        if (config('desk.transport') === 'browser') {
+            $this->app->make(Factory::class)->globalOptions(['handler' => new BrowserTransport]);
+        }
+    }
+}
