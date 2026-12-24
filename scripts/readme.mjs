@@ -8,41 +8,49 @@ const [run, prompts, checks, kill, careless, table] = ["run", "prompts", "checks
 const n = (number) => number.toLocaleString("en");
 const day = new Date(run.at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 const measured = prompts.filter((one) => one.drafts > 0);
+const row = (question, { rowsRead, ms }) => `| ${question} | ${n(rowsRead)} | ${ms < 10 ? ms : Math.round(ms)} ms |`;
 
-const text = `Measured on ${day}, by ${run.url === null ? run.where : `[${run.where}](${run.url})`}. The tests on GitHub measure everything again on every push, and publish
-it on the [\`proof\` branch](https://github.com/CheePHeng/HoldThePage/tree/proof), where the live page gets it from.
+const text = `Measured on ${day} ${run.url === null ? `on ${run.where}` : `by [${run.where}](${run.url})`}. The tests on GitHub measure all of it again after every push and keep the
+results on the [\`proof\` branch](https://github.com/CheePHeng/HoldThePage/tree/proof). The live page is built with those.
 
 **Better instructions.** The same AI wrote a first draft for all 48 shops, once with each version of its instructions.
 
-| Instructions | Good at the first try | Same wording as the page most like it (median) |
+| Instructions | Good at the first try | Wording shared with the most similar page (median) |
 |---|---|---|
 ${measured.map((one) => `| ${one.version}. ${one.label} | ${one.passed} of ${one.drafts} | ${one.alike.median}% |`).join("\n")}
 ${checks.hidden === 0 ? "" : `
 **The checks.** An AI was asked to hide three mistakes in every finished page. The checks found ${checks.found} of ${checks.hidden}.
-${checks.noMistakes} more turned out to be no mistakes when a person read them all.
+${checks.noMistakes} more turned out to be no mistakes at all and don’t count.
 `}
-**Workers killed at random.** ${n(kill.pages)} pages, ${kill.workers} workers, one of them killed every 400 ms. ${kill.database}, queue in ${kill.queue}.
+**Workers killed at random.** ${n(kill.pages)} pages, ${kill.workers} workers, one of them killed every 400 ms. ${kill.database}, queue in ${kill.queue}. Both runs
+also look for pages that lost their job, so the tickets are the only difference.${careless.tries > 1 ? ` The run without them is number ${careless.tries}: before it, nothing had happened twice.` : ""}
 
 | | With tickets | Without |
 |---|---|---|
 | Workers killed | ${kill.kills} | ${careless.kills} |
-| Pages lost | ${kill.pages - kill.live} | ${careless.pages - careless.live} |
-| Pages that went online twice | ${kill.website.changedTwice} | ${careless.website.changedTwice} |
 | Late workers turned away | ${kill.refused} | ${careless.refused} |
+| Pages written twice | ${kill.pagesWithTwoFirstDrafts} | ${careless.pagesWithTwoFirstDrafts} |
+| Pages that went online twice | ${kill.website.changedTwice} | ${careless.website.changedTwice} |
+| Pages lost | ${kill.pages - kill.live} | ${careless.pages - careless.live} |
 
-**${n(table.pages)} pages in the database.** Rows that ${table.database} reads for the app's own queries:
+**${n(table.pages)} pages in the database.** What ${table.database} reads for each question, and how long that takes it. The dashboard asks the first
+four. The others are about a list for clients with more pages than fit on a wall. The server has it, the dashboard doesn’t use it.
 
 | | Rows read | Time |
 |---|---|---|
-| The newest pages online, without an index | ${n(table.list.without.rowsRead)} | ${table.list.without.ms} ms |
-| The same with an index | ${n(table.list.with.rowsRead)} | ${table.list.with.ms} ms |
-| Screen ${n(table.deep.screen)} of that list with an offset | ${n(table.deep.offset.rowsRead)} | ${table.deep.offset.ms} ms |
-| The same with a cursor | ${n(table.deep.cursor.rowsRead)} | ${table.deep.cursor.ms} ms |
-| What is new since a moment ago | ${n(table.poll.rowsRead)} | ${table.poll.ms} ms |
-| How many pages are in each state | ${n(table.counts.rowsRead)} | ${table.counts.ms} ms |
+${[
+  row(`The wall opens: the first ${table.wall.shows} pages with their shops and pictures`, table.wall.pages),
+  row("The wall opens: the newest lines of the history", table.wall.events),
+  row("While it is open: what is new", table.poll),
+  row("Every time: how many pages are in each state", table.wall.counts),
+  row("A list of the pages online, newest first, 50 a screen", table.list.with),
+  row("The same without its index", table.list.without),
+  row(`Screen ${n(table.deep.screen)} of that list, with a cursor`, table.deep.cursor),
+  row("The same with an offset", table.deep.offset),
+].join("\n")}
 
-While the index was added in place, the longest save had to wait ${Math.round(table.index.online.longestWaitMs)} ms. Copying the table instead stopped
-everybody for ${n(Math.round(table.index.copying.longestWaitMs))} ms.
+MySQL can add an index while people save: the longest save took ${table.index.online.longestWaitMs} ms. If it has to copy the table, as some other
+changes do, nobody can save for ${(table.index.copying.longestWaitMs / 1000).toFixed(1)} seconds.
 `;
 
 const readme = new URL("../README.md", import.meta.url);

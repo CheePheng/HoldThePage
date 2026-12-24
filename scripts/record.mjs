@@ -7,7 +7,8 @@
 //   node scripts/record.mjs [neurons]                                   (this, on port 8790, where Laravel looks for the AI)
 //
 // It asks for nothing new once it has used that many neurons (3,000 unless given), counted over this run. KEEP='v1/1$' gives
-// out the kept answers for such keys even if the request has changed, to record what comes after them.
+// out the kept answers for such keys even if the request has changed, to record what comes after them. A request with the
+// header X-Corrects ("RM 8 became RM 10") is about a draft with a mistake that we put there, and the recording keeps that.
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
@@ -119,6 +120,7 @@ createServer(async (request, response) => {
     ms: Date.now() - started,
     tokensIn: said.usage?.prompt_tokens ?? 0,
     tokensOut: said.usage?.completion_tokens ?? 0,
+    ...(request.headers["x-corrects"] === undefined ? {} : { corrects: request.headers["x-corrects"] }),
     answer: parsed,
   };
   spent += (recordings[key].tokensIn * NEURONS.in + recordings[key].tokensOut * NEURONS.out) / 1e6;

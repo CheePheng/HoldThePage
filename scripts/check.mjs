@@ -57,11 +57,13 @@ const ticketProblems = (page) => page.evaluate(async () => {
   return wrong;
 });
 
+const hasFocus = (locator) => locator.evaluate((one) => one === document.activeElement);
+
 const checks = {
   /** All 48 pages, and the two that need a person, because the client forgot a fact. */
   async "all pages"({ page, expect, begin }) {
     await begin();
-    await page.waitForFunction(() => document.querySelector(".rest")?.textContent.includes("All pages are done"), null, { timeout: ms(100_000) });
+    await page.waitForFunction(() => document.querySelector(".rest")?.textContent.includes("The AI is finished"), null, { timeout: ms(100_000) });
     const online = Number(await page.locator(".count b").innerText());
     const held = await page.locator("a.decision").allInnerTexts();
     expect(online === 46 && held.length === 2, `46 online and 2 held: ${online} and ${held.join(" / ")}`);
@@ -69,6 +71,14 @@ const checks = {
     const tickets = await ticketProblems(page);
     expect(tickets.length === 0, `no ticket is used twice: ${tickets.slice(0, 5).join(", ")} (${tickets.length})`);
     await page.screenshot({ path: picture("wall"), fullPage: true });
+
+    await page.getByRole("button", { name: "Finished: 46 online, 2 held" }).waitFor();
+    const address = page.url();
+    await page.getByRole("button", { name: "2 pages wait for you" }).press("Enter");
+    const decisions = page.getByRole("region", { name: "Needs your decision" });
+    const top = await decisions.evaluate((one) => one.getBoundingClientRect().top / innerHeight);
+    expect(await hasFocus(decisions) && top >= 0 && top < 0.8, `the button leads to the decisions (${top} of the screen)`);
+    expect(page.url() === address, `the address stays the same: ${page.url()}`);
 
     await page.locator("a.decision", { hasText: "15 kg" }).click();
     await page.getByRole("heading", { name: "What does a 15 kg load cost?" }).waitFor();
@@ -78,6 +88,7 @@ const checks = {
     await price.fill("cheap");
     await page.getByRole("button", { name: /^Save it/ }).click();
     await page.getByText("A price looks like 8 or 8.50.").waitFor();
+    expect(await hasFocus(page.getByRole("button", { name: /^Save it/ })), "a refusal leaves the keyboard where it was");
     await price.fill("9");
     await page.getByRole("button", { name: /^Save it/ }).click();
     await page.locator(".chip.live").waitFor({ timeout: ms(25_000) });
@@ -95,14 +106,23 @@ const checks = {
     await page.locator(".chip.live").waitFor({ timeout: ms(25_000) });
     await page.goto(`${site.url}/#/`);
     await page.getByText("48 of 48 online").waitFor();
+    await page.getByText("All pages are done").waitFor();
     return `46 pages in ${seconds}, and 2 after a person asked the client`;
   },
 
-  /** A dead worker and a frozen one: every step of the story has to happen. */
+  /** A dead worker and a frozen one: every step of the story has to happen, and a double click is one story. */
   async "worker trouble"({ page, expect, begin, trouble }) {
     await begin();
-    await trouble("a worker dies in the middle of a page?", 30_000);
-    await trouble("a worker freezes, and wakes up too late?", 40_000);
+    await page.evaluate(() => {
+      window.hurt = [];
+      window.engine.addEventListener("message", ({ data }) => ["dead", "frozen"].includes(data.news?.state) && window.hurt.push(data.news.state));
+    });
+    for (const [question, time] of [["a worker dies in the middle of a page?", 30_000], ["a worker freezes, and wakes up too late?", 40_000]]) {
+      await page.locator("app-what-if button", { hasText: question }).dblclick();
+      await trouble(question, time);
+    }
+    const hurt = await page.evaluate(() => window.hurt.join(", "));
+    expect(hurt === "dead, frozen", `one worker died and one froze: ${hurt}`);
     const steps = await page.locator("app-what-if ol li").allInnerTexts();
     expect(steps.some((step) => step.includes("refused")), "the late worker is refused");
     expect(steps.at(-1).includes("once, not twice"), "the page went online once");
@@ -111,14 +131,26 @@ const checks = {
     await page.screenshot({ path: picture("trouble"), fullPage: true });
   },
 
-  /** The AI goes down, and it gets a price wrong. */
+  /** The AI goes down, and it gets a price wrong: while the pages are written, and once more when all are done. */
   async "ai trouble"({ page, expect, begin, trouble }) {
+    const [price, outage] = ["the AI gets a price wrong?", "the AI service goes down?"];
+    // A price is only changed where the AI's real correction was recorded, too.
+    const canPlay = Object.values(JSON.parse(readFileSync(new URL("../recordings/drafts.json", import.meta.url), "utf8"))).some((one) => one.corrects);
     await begin();
-    await trouble("the AI gets a price wrong?", 45_000);
+    await page.locator("app-what-if button", { hasText: price }).dblclick();
+    await trouble(price, 45_000);
     const steps = await page.locator("app-what-if ol li").allInnerTexts();
-    expect(/became RM/.test(steps[0]), "it says what was planted");
-    expect(/^Found: .*RM/.test(steps[1]), "the check names the price");
-    await trouble("the AI service goes down?", 60_000);
+    if (canPlay) {
+      expect(/became RM/.test(steps[0]), `it says what was planted: ${steps[0]}`);
+      expect(/^Found: .*RM/.test(steps[1]), `the check names the price: ${steps[1]}`);
+    }
+    await page.locator("app-what-if button", { hasText: outage }).dblclick();
+    await trouble(outage, 60_000);
+    await page.waitForFunction(() => /The AI is finished|All pages are done/.test(document.querySelector(".rest")?.textContent), null, { timeout: ms(100_000) });
+    await trouble(price, 40_000);
+    const end = await page.locator("app-what-if ol li").last().innerText();
+    expect(/with the right price$|has had its drafts/.test(end), `it also ends when all pages are done: ${end}`);
+    return canPlay ? end : "no price was changed, because no correction is recorded yet";
   },
 
   /** What a person can do: edit, let through with a reason, put the right price in, ask for another draft. */
@@ -127,6 +159,7 @@ const checks = {
     await page.waitForFunction(() => Number(document.querySelector(".count b")?.textContent) >= 2, null, { timeout: ms(40_000) });
     await page.goto(`${site.url}/#/page/1`);
     await page.getByRole("button", { name: "Edit the text" }).click();
+    expect(await hasFocus(page.getByLabel("Title in Google")), "the editor starts in its first field");
     await page.getByLabel("Headline").fill("The best laundry in the world, with free coffee");
     await page.getByRole("button", { name: "Save and check it again" }).click();
     await page.locator(".chip.held").waitFor({ timeout: ms(25_000) });
@@ -155,6 +188,20 @@ const checks = {
     await page.getByRole("button", { name: "Ask the AI for another draft" }).click();
     await page.locator(".chip.live").waitFor({ state: "detached" });
     await page.locator(".chip.live").waitFor({ timeout: ms(40_000) });
+  },
+
+  /** Nothing on the first screen moves while PHP starts, however wide the window is. */
+  async "nothing moves"({ page, expect }) {
+    const top = () => page.locator(".mat").evaluate((one) => Math.round(one.getBoundingClientRect().top + scrollY));
+    for (const width of [390, 820, 1000, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.reload();
+      await page.getByText("in your browser…").waitFor();
+      const before = await top();
+      await page.getByText("Takes about a minute").waitFor();
+      const after = await top();
+      expect(before === after, `at ${width} pixels the wall stays where it is (${before}, then ${after})`);
+    }
   },
 
   /** A phone: two workers, nothing wider than the screen, buttons big enough for a thumb. */
@@ -223,6 +270,60 @@ const checks = {
     const tickets = await ticketProblems(page);
     expect(tickets.length === 0, `no ticket is used twice: ${tickets.slice(0, 5).join(", ")} (${tickets.length})`);
     return file;
+  },
+
+  /** Where most visitors meet it: in my portfolio's viewer, which is a sandboxed frame on another address. */
+  async "in the portfolio"({ page }) {
+    const portfolio = "https://portfolio.doctorwilddoctorwild.workers.dev/";
+    // Under its own address, too: a browser doesn't let a public page frame one from this computer.
+    const home = "https://hold-the-page.doctorwilddoctorwild.workers.dev";
+    await page.route(`${home}/**`, async (route) => route.fulfill({ response: await route.fetch({ url: route.request().url().replace(home, site.url) }) }));
+    await page.route(portfolio, (route) => route.fulfill({
+      contentType: "text/html",
+      body: `<title>Viewer</title><iframe src="${home}/" title="The demo" allow="fullscreen; autoplay; clipboard-write; microphone"
+        sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads"
+        style="position: fixed; inset: 0; width: 100%; height: 100%; border: 0"></iframe>`,
+    }));
+    await page.goto(portfolio);
+    const demo = page.frameLocator("iframe");
+    await demo.getByRole("button", { name: "Write all 48 pages" }).click();
+    await demo.locator(".count b", { hasNotText: /^0$/ }).waitFor({ timeout: ms(40_000) });
+    await demo.getByRole("link", { name: "Website", exact: true }).click();
+    await demo.frameLocator("iframe").getByRole("heading", { name: "Prices" }).waitFor();
+    await page.screenshot({ path: picture("portfolio") });
+  },
+
+  /** A download that doesn't arrive: every screen says so, and one click tries it again. */
+  async "no connection"({ page, expect }) {
+    await page.route("**/app.json*.gz", (route) => route.abort());
+    await page.reload();
+    const message = page.getByRole("alert");
+    for (const hash of ["", "page/1", "website", "how"]) {
+      await page.goto(`${site.url}/#/${hash}`);
+      await message.getByText("The demo didn’t load completely").waitFor();
+      const isHonest = await page.waitForFunction(() => !/Starting PHP|still starting|in your browser…/.test(document.querySelector("main").innerText), null, { timeout: ms(2000) }).then(() => true, () => false);
+      expect(isHonest, `/${hash} doesn't claim to be starting`);
+    }
+    await page.unroute("**/app.json*.gz");
+    await page.goto(`${site.url}/#/page/1`);
+    await page.getByRole("button", { name: "Try again" }).click();
+    await page.getByRole("heading", { name: "Johor Bahru" }).waitFor();
+    expect(await message.count() === 0, "the message is gone");
+
+    // The other half of PHP, and a phone that has no memory left for it.
+    await page.route("**/php_8_5-*.js", (route) => route.abort());
+    await page.goto(site.url);
+    await page.reload();
+    await message.getByText("The demo didn’t load completely").waitFor();
+    expect(/PHP didn’t load/.test(await message.innerText()), `it says what is missing: ${await message.innerText()}`);
+    await page.unroute("**/php_8_5-*.js");
+    await page.route("**/engine/engine.js", async (route) => {
+      const answer = await route.fetch();
+      await route.fulfill({ response: answer, body: `WebAssembly.instantiate = () => Promise.reject(new RangeError("Out of memory"));\n${await answer.text()}` });
+    });
+    await page.reload();
+    await message.getByText("PHP didn’t start in this browser").waitFor();
+    expect(/Out of memory/.test(await message.innerText()), "it says why");
   },
 };
 

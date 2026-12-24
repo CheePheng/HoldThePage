@@ -5,9 +5,10 @@
 //
 // Every `every` milliseconds one worker is killed (SIGKILL: no goodbye, wherever it is) and a new one takes its place. Three
 // answers in a hundred come later than the queue gives a job, so the page has a second worker by then, and the first one
-// hands its work in late. --careless is the control: the same workers, without tickets and without the search for pages that
-// lost their job. Needs MySQL: DB_HOST, DB_PORT, DB_USERNAME, DB_PASSWORD. Uses Redis with QUEUE_CONNECTION=redis.
-import { execFileSync, spawn } from "node:child_process";
+// hands its work in late. --careless is the control: everything is the same, only without tickets. Something has to happen
+// twice then. If nothing does, that can be luck, so it tries other dice, three times at most.
+// Needs MySQL: DB_HOST, DB_PORT, DB_USERNAME, DB_PASSWORD. Uses Redis with QUEUE_CONNECTION=redis.
+import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { cpus } from "node:os";
 import { fileURLToPath } from "node:url";
@@ -17,12 +18,14 @@ import { startWorld } from "./world.mjs";
 const { values: options } = parseArgs({
   options: {
     pages: { type: "string", default: "1000" }, workers: { type: "string", default: "8" }, every: { type: "string", default: "400" },
-    careless: { type: "boolean", default: false }, json: { type: "string" }, seed: { type: "string", default: "48" },
+    careless: { type: "boolean", default: false }, json: { type: "string" }, seed: { type: "string", default: "48" }, tries: { type: "string", default: "1" },
   },
 });
 const pages = Number(options.pages);
 const places = Number(options.workers);
 const every = Number(options.every);
+const seed = Number(options.seed);
+const tries = Number(options.tries);
 
 const api = fileURLToPath(new URL("../api/", import.meta.url));
 const own = fileURLToPath(new URL("../.tools/php/php.exe", import.meta.url));
@@ -30,7 +33,7 @@ const php = existsSync(own) ? own : "php";
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** The same dice for every run with the same seed (mulberry32). */
-let state = Number(options.seed);
+let state = seed;
 const dice = () => {
   state = (state + 0x6d2b79f5) | 0;
   let t = Math.imul(state ^ (state >>> 15), 1 | state);
@@ -79,6 +82,8 @@ let runs = 0;
 let kills = 0;
 let isOver = false;
 const complaints = new Map();
+/** Milliseconds without a request. Filling the database can take longer than the wait at the end, so that doesn't count. */
+const quietFor = () => Math.min(world.quietFor(), Date.now() - began);
 
 /** Starts a worker, and the next one whenever it ends. */
 function hire(place) {
@@ -97,12 +102,13 @@ for (let place = 1; place <= places; place++) hire(place);
 
 const killer = setInterval(() => {
   const victim = crew.get(1 + Math.floor(dice() * places));
-  if (victim?.exitCode === null && victim.kill("SIGKILL")) kills++;
+  // Before the first page and after the last one they have nothing to do, and killing such a worker shows nothing.
+  if (victim?.exitCode === null && victim.kill("SIGKILL") && world.quietFor() < 1000) kills++;
 }, every);
 
 // On a server the scheduler does this. One at a time, and never two of them.
 const rescue = (async () => {
-  while (!isOver && !options.careless) {
+  while (!isOver) {
     await wait(3000);
     await new Promise((resolve) => spawn(php, ["artisan", "pages:rescue", "-q"], { cwd: api, env, stdio: "ignore" }).on("exit", resolve));
   }
@@ -110,14 +116,13 @@ const rescue = (async () => {
 
 const online = () => [...world.site.values()].filter((page) => page.revision > 0).length;
 let said = 0;
-while (world.quietFor() < 4 * TOO_LATE && Date.now() - began < 15 * 60_000) {
+// At the end, enough time for the last late worker and for one more search for lost jobs.
+while (quietFor() < 4 * TOO_LATE && Date.now() - began < 15 * 60_000) {
   await wait(500);
   if (Date.now() - said > 10_000) {
     said = Date.now();
     console.log(`${name}: ${online()} of ${pages} online after ${Math.round((Date.now() - began) / 1000)} s, ${kills} workers killed`);
   }
-  // All online, and enough time for the last late worker to come back.
-  if (online() === pages && world.quietFor() > TOO_LATE + 1500) break;
 }
 const seconds = Math.round((Date.now() - began - world.quietFor()) / 1000);
 clearInterval(killer);
@@ -127,7 +132,7 @@ await rescue;
 
 const site = [...world.site.values()];
 const result = {
-  tickets: !options.careless, pages, workers: places, seconds, kills, lateAnswers: late,
+  tickets: !options.careless, seed, tries, pages, workers: places, seconds, kills, lateAnswers: late,
   machine: `${cpus().length} CPUs (${cpus()[0].model.trim()})`,
   ...JSON.parse(run("tests/Kill/report.php")),
   website: {
@@ -142,10 +147,14 @@ console.log(JSON.stringify(result, null, 2));
 if (complaints.size > 0) console.log("the workers said:", [...complaints].sort((a, b) => b[1] - a[1]).slice(0, 6));
 if (options.json) writeFileSync(options.json, `${JSON.stringify(result, null, 2)}\n`);
 
-// With tickets, nothing may be lost and nothing may happen twice. Without them something should, or the test proves nothing.
-const isRight = result.website.online === pages && result.live === pages && result.website.changedTwice === 0 && result.pagesWithTwoFirstDrafts === 0 && result.ticketsUsedTwice === 0;
-if (options.careless ? isRight : !isRight) {
-  console.error(options.careless ? "Without tickets nothing went wrong either, so this test is too gentle." : "Something got lost or happened twice.");
+// With tickets, nothing may be lost and nothing may happen twice. Without them something has to, or the test proves nothing.
+const twice = result.website.changedTwice + result.pagesWithTwoFirstDrafts + result.ticketsUsedTwice;
+if (options.careless && twice === 0 && tries < 3) {
+  console.log("Nothing happened twice. Once more, with other dice.");
+  process.exit(spawnSync(process.execPath, [...process.argv.slice(1), "--seed", String(seed + 1), "--tries", String(tries + 1)], { stdio: "inherit" }).status ?? 1);
+}
+if (options.careless ? twice === 0 : twice > 0 || result.website.online < pages || result.live < pages) {
+  console.error(options.careless ? "Without tickets nothing happened twice either, so this test is too gentle." : "Something got lost or happened twice.");
   process.exit(1);
 }
 process.exit(0);

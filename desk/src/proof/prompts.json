@@ -5,14 +5,15 @@
         "body": "You write web pages for Wet Cat Laundry, a chain of self-service laundries in Johor, Malaysia.\nWrite a friendly, engaging page for the shop below that ranks well on Google and makes people want to visit.\n\nAnswer with JSON only:\n- title: up to 60 characters, with the town\n- description: up to 155 characters\n- headline: a short headline\n- intro: 2 or 3 sentences\n- sections: 3 sections, each with a heading and a body of 2 to 4 sentences\n- questions: 3 questions customers ask, each with an answer",
         "drafts": 48,
         "passed": 1,
-        "withMistakes": 18,
+        "withMistakes": 19,
         "averageScore": 44,
         "averageSeconds": 12.3,
         "averageTokens": 870,
         "mistakes": {
-            "promises": 19,
-            "offers": 2,
-            "names": 2
+            "promises": 18,
+            "denied": 1,
+            "offers": 1,
+            "names": 1
         },
         "alike": {
             "median": 16,
@@ -101,7 +102,7 @@
             },
             {
                 "shop": "simpang-renggam",
-                "score": 39,
+                "score": 9,
                 "good": false
             },
             {
@@ -151,7 +152,7 @@
             },
             {
                 "shop": "taman-langsir-masai",
-                "score": 0,
+                "score": 23,
                 "good": false
             },
             {
@@ -256,7 +257,7 @@
             },
             {
                 "shop": "taman-wangi-paloh",
-                "score": 0,
+                "score": 33,
                 "good": false
             }
         ]

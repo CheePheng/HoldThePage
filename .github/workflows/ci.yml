@@ -113,8 +113,10 @@ jobs:
           node scripts/kill-test.mjs ${{ matrix.options }} --json proof/kill-${{ matrix.name }}.json
         env:
           DB_CONNECTION: mysql
-          QUEUE_CONNECTION: redis
-          CACHE_STORE: redis
+          # With Redis, a job that ran out of time goes to the end of the list. By the time somebody takes it again the late
+          # worker is long back, so the run without tickets hardly ever shows anything.
+          QUEUE_CONNECTION: database
+          CACHE_STORE: database
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: proof-kill-${{ matrix.name }}

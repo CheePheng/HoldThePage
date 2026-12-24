@@ -14,7 +14,9 @@ const pack = join(root, ".cache/pack");
 const app = join(pack, "app");
 const own = join(root, ".tools");
 const php = existsSync(join(own, "php/php.exe")) ? join(own, "php/php.exe") : "php";
-const composer = existsSync(join(own, "composer.phar")) ? [php, join(own, "composer.phar")] : ["composer"];
+// On Windows the installed Composer is a .bat file, and only cmd can start one.
+const installed = process.platform === "win32" ? ["cmd", "/c", "composer"] : ["composer"];
+const composer = existsSync(join(own, "composer.phar")) ? [php, join(own, "composer.phar")] : installed;
 const run = (command, args, env = {}) =>
   execFileSync(command, args, {
     cwd: app,

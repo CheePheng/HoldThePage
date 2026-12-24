@@ -25,8 +25,13 @@ try {
 console.log(`results from ${measured.url} (commit ${measured.commit.slice(0, 7)})`);
 
 const folder = "desk/src/proof";
+const there = git("ls-tree", "--name-only", "origin/proof").split("\n");
 try {
-  for (const name of readdirSync(folder)) writeFileSync(`${folder}/${name}`, git("show", `origin/proof:${name}`));
+  for (const name of readdirSync(folder)) {
+    // The watcher has a workflow of its own, which may not have run yet. The page shows the date of its result.
+    if (name === "watch.json" && !there.includes(name)) console.log("watch.json is not on the proof branch yet, so the page keeps the one from this repo");
+    else writeFileSync(`${folder}/${name}`, git("show", `origin/proof:${name}`));
+  }
   run("npm run build");
   run("npx wrangler deploy");
 } finally {

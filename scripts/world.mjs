@@ -5,6 +5,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { pathToFileURL } from "node:url";
+import { find } from "../engine/src/recordings.ts";
 
 const recordings = JSON.parse(readFileSync(new URL("../recordings/drafts.json", import.meta.url), "utf8"));
 /** The smallest JPEG there is: one grey pixel. */
@@ -47,11 +48,6 @@ export async function startWorld({ port = 0, recorded = true, delay = () => 0 } 
   const asked = { text: 0, picture: 0, look: 0, press: 0 };
   let lastRequest = Date.now();
 
-  const find = (key) => {
-    const as = (end) => key.replace(/\/\d+(\/new)?$/, end);
-    return recorded ? (recordings[key] ?? recordings[as("/2$1")] ?? recordings[as("/1")]) : undefined;
-  };
-
   const chat = (model, content) => ({ model, choices: [{ message: { role: "assistant", content: typeof content === "string" ? content : JSON.stringify(content) } }], usage: { prompt_tokens: 700, completion_tokens: 500 } });
 
   async function answer(request, body) {
@@ -71,7 +67,7 @@ export async function startWorld({ port = 0, recorded = true, delay = () => 0 } 
       return [200, { data: [{ b64_json: recorded && existsSync(file) ? readFileSync(file).toString("base64") : PIXEL }] }];
     }
     if (path === "/v1/chat/completions") {
-      const kept = find(key);
+      const kept = recorded ? find(recordings, key) : undefined;
       const { messages } = JSON.parse(body);
       if (Array.isArray(messages[1].content)) {
         asked.look++;

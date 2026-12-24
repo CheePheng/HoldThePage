@@ -48,44 +48,56 @@ DB::statement("insert into pages (id, shop_id, prompt_id, status, status_at, tic
     {$numbers} select i, i, 1,
         case when i % 100 < 94 then 'live' when i % 100 < 96 then 'held' when i % 100 = 96 then 'waiting' when i % 100 = 97 then 'writing' when i % 100 = 98 then 'approved' else 'new' end,
         timestampadd(second, (i * 7919) % {$pages}, '2026-01-01'), 4, 1, 100, 1, '2026-01-01', '2026-06-01' from n");
+DB::statement("insert into photos (page_id, number, file, made_by, wish, created_at, updated_at)
+    {$numbers} select i, 1, concat('shop-', i, '.webp'), 'x', 'x', '2026-01-01', '2026-01-01' from n where i % 100 < 94");
 $events = 0;
 for ($step = 0; $step < 6; $step++) {
     $events += DB::affectingStatement("insert into page_events (page_id, what, who, ticket, created_at) {$numbers} select i, 'taken', 'w1', {$step}, timestampadd(second, i, '2026-01-01') from n");
 }
-DB::statement('analyze table pages, page_events, shops');
+DB::statement('analyze table pages, page_events, shops, photos');
 
 // --- Asking the app's own questions
 
 $repository = $app->make(PageRepository::class);
 
 /**
- * Runs one of the app's queries, and has MySQL do it again with a stopwatch.
+ * Asks one of the app's questions, and has MySQL do the queries behind it again with a stopwatch. Often there are several: the
+ * pages, their shops, their pictures. All of them count.
  *
  * @return array{sql: string, rowsRead: int, ms: float, plan: string}
  */
 $ask = function (Closure $question): array {
-    $caught = [];
     DB::flushQueryLog();
     DB::enableQueryLog();
     $question();
-    $caught = DB::getQueryLog()[0];
+    $caught = DB::getQueryLog();
     DB::disableQueryLog();
 
-    $rows = PHP_INT_MAX;
-    for ($i = 0; $i < 3; $i++) { // the first time, MySQL also reads about the table itself
-        DB::statement('flush status');
-        DB::select($caught['query'], $caught['bindings']);
-        $rows = min($rows, array_sum(array_map(fn (object $line) => (int) $line->Value, DB::select("show session status like 'Handler_read%'"))));
+    $sql = $plans = [];
+    $rowsRead = $ms = 0;
+    foreach ($caught as ['query' => $query, 'bindings' => $bindings]) {
+        $rows = PHP_INT_MAX;
+        for ($i = 0; $i < 3; $i++) { // the first time, MySQL also reads about the table itself
+            DB::statement('flush status');
+            DB::select($query, $bindings);
+            $rows = min($rows, array_sum(array_map(fn (object $line) => (int) $line->Value, DB::select("show session status like 'Handler_read%'"))));
+        }
+        $times = [];
+        for ($i = 0; $i < 7; $i++) {
+            $plan = (string) array_first((array) DB::select("explain analyze {$query}", $bindings)[0]);
+            preg_match('/actual time=[\d.e+-]+\.\.([\d.e+-]+)/', $plan, $time);
+            $times[] = (float) $time[1];
+        }
+        sort($times);
+        $sql[] = $query;
+        $plans[] = trim($plan);
+        $rowsRead += $rows;
+        $ms += $times[3];
     }
-    $times = [];
-    for ($i = 0; $i < 7; $i++) {
-        $plan = (string) array_first((array) DB::select("explain analyze {$caught['query']}", $caught['bindings'])[0]);
-        preg_match('/actual time=[\d.e+-]+\.\.([\d.e+-]+)/', $plan, $time);
-        $times[] = (float) $time[1];
-    }
-    sort($times);
+    // The ids of 500 shops tell nobody anything.
+    $text = fn (array $lines) => (string) preg_replace('/(\(\d+, ?\d+, ?\d+), ?[\d, ]+\)/', '$1, …)', implode("\n", $lines));
 
-    return ['sql' => $caught['query'], 'rowsRead' => $rows, 'ms' => round($times[3], 2), 'plan' => $plan];
+    return ['sql' => $text($sql), 'rowsRead' => $rowsRead, 'ms' => round($ms, 2), 'plan' => $text($plans)];
 };
 
 $firstScreen = fn () => $repository->inStatus(PageStatus::Live);
@@ -98,17 +110,25 @@ $deepScreen = function () use ($repository, $cursor): void {
     $repository->inStatus(PageStatus::Live);
     request()->replace([]);
 };
-$deepWithOffset = fn () => Page::query()->where('status', PageStatus::Live)->orderByDesc('status_at')->orderByDesc('id')->offset($deep)->limit(51)->get();
+$deepWithOffset = fn () => Page::query()->with(['shop:id,name,town,slug', 'photo:id,page_id,file'])
+    ->where('status', PageStatus::Live)->orderByDesc('status_at')->orderByDesc('id')->offset($deep)->limit(51)->get();
 $newest = (int) DB::table('page_events')->max('id');
 
-$say('Asking with the index');
+$say('Asking what the wall asks: everything when it opens, and later only what is new');
+$wall = [
+    'shows' => $repository->changedSince(0)->count(),
+    'pages' => $ask(fn () => $repository->changedSince(0)),
+    'events' => $ask(fn () => $repository->eventsSince(0)),
+    'counts' => $ask(fn () => $repository->counts()),
+];
+$poll = $ask(fn () => [$repository->eventsSince($newest - 20), $repository->changedSince($newest - 20)]);
+
+$say('Asking for the list of one status, with its index');
 $with = $ask($firstScreen);
 $deepCursor = $ask($deepScreen);
 $deepOffset = $ask($deepWithOffset);
-$poll = $ask(fn () => $repository->changedSince($newest - 20));
-$counts = $ask(fn () => $repository->counts());
 
-$say('Asking without the index');
+$say('The same without the index');
 Schema::table('pages', fn ($table) => $table->dropIndex(LIST_INDEX));
 $without = $ask($firstScreen);
 
@@ -148,10 +168,10 @@ $result = [
     'database' => 'MySQL '.DB::scalar('select version()'),
     'pages' => $pages,
     'events' => $events,
+    'wall' => $wall,
+    'poll' => $poll,
     'list' => ['without' => $without, 'with' => $with],
     'deep' => ['screen' => intdiv($deep, 50), 'offset' => $deepOffset, 'cursor' => $deepCursor],
-    'poll' => $poll,
-    'counts' => $counts,
     'index' => ['online' => $online, 'copying' => $copying],
 ];
 $json = json_encode($result, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)."\n";
@@ -161,6 +181,7 @@ if (isset($argv[2])) {
 echo $json;
 
 // The claims the page makes. If one stops being true, this fails.
-$isRight = $with['rowsRead'] < 60 && $deepCursor['rowsRead'] < 60 && $without['rowsRead'] >= $pages && $deepOffset['rowsRead'] > $deep
+$isRight = $wall['pages']['rowsRead'] < 3000 && $wall['counts']['ms'] > $wall['pages']['ms'] + $wall['events']['ms']
+    && $with['rowsRead'] < 300 && $deepCursor['rowsRead'] < 300 && $without['rowsRead'] >= $pages && $deepOffset['rowsRead'] > $deep
     && $online['longestWaitMs'] < $copying['longestWaitMs'];
 exit($isRight ? 0 : 1);

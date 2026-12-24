@@ -23,11 +23,15 @@ with a mistake is held back. It is an independent, open-source showcase project.
 - `api/`: Laravel 13 (PHP 8.4 or newer). Runs on MySQL and Redis as a server, and on SQLite inside the browser.
 - `desk/`: the Angular dashboard.
 - `engine/`: starts PHP in the visitor's browser (a web server and four `queue:work` processes) and plays the outside world.
-- `scripts/`: packing, checks, the kill test, the database test.
+- `scripts/`: packing, browser checks, the kill test, recording, the README's results, deploy. The database test is in
+  `api/tests/BigTable`.
+- `recordings/`: the AI's answers and pictures. `desk/src/proof/`: the measured results that the page shows.
 
 ## Environment (Windows dev machine)
 
 - PHP 8.5 and Composer are in `.tools/` (not on PATH, never committed). From Git Bash in the repo root:
   `export PATH="$PWD/.tools/php:$PATH" COMPOSER_HOME="$PWD/.tools/composer-home"`, then `php .tools/composer.phar …`.
-- No Docker, Redis or WSL here. MySQL, Redis and the kill test with eight workers run in CI.
+- No Docker or WSL here, but MySQL 8.4 runs from `.tools/`: `.tools/mysql/bin/mysqld.exe --defaults-file=.tools/mysql.ini` in the
+  repo root, then `DB_PORT=33084` (user root, no password). The kill test and the database test work with it. In Redis's place there
+  is Garnet (`.tools/dl/garnet`, `REDIS_PORT=33085`); the real Redis runs in CI.
 - Before finishing: `vendor/bin/pint`, `vendor/bin/phpstan`, `php artisan test`. LF line endings.
