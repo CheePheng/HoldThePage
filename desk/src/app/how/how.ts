@@ -120,8 +120,7 @@ const CODE = [
           would cost money for every visitor.
         </p>
         <p>
-          The recordings were made by this same program. When you plant a mistake, or when a page has to be written once more, the answer you see was recorded for
-          exactly that case.
+          The recordings were made by this same program: the first drafts, the AI’s corrections, and the second versions that a person asked for.
         </p>
       </div>
       <div class="scroll">

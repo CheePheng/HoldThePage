@@ -6,7 +6,8 @@
 //   npx wrangler dev -c scripts/recorder/wrangler.jsonc --port 8791     (the AI, through the developer's login)
 //   node scripts/record.mjs [neurons]                                   (this, on port 8790, where Laravel looks for the AI)
 //
-// It asks for nothing new once it has used that many neurons (3,000 unless given), counted over this run.
+// It asks for nothing new once it has used that many neurons (3,000 unless given), counted over this run. KEEP='v1/1$' gives
+// out the kept answers for such keys even if the request has changed, to record what comes after them.
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
@@ -17,6 +18,7 @@ const UPSTREAM = process.env.UPSTREAM ?? "http://127.0.0.1:8791/v1";
 const PORT = Number(process.env.PORT ?? 8790);
 
 const LIMIT = Number(process.argv[2] ?? 3000);
+const KEEP = process.env.KEEP === undefined ? null : new RegExp(process.env.KEEP);
 // What a request costs, from Cloudflare's price list: per million tokens in and out, and per picture.
 const NEURONS = { in: 9091, out: 27273, picture: 104.2 };
 
@@ -82,7 +84,7 @@ createServer(async (request, response) => {
   const body = await read(request);
   const key = request.headers["x-request-key"];
   const hash = createHash("sha256").update(body).digest("hex").slice(0, 16);
-  if (recordings[key]?.hash === hash) {
+  if (recordings[key] !== undefined && (recordings[key].hash === hash || KEEP?.test(key))) {
     again++;
     return send(response, 200, isPicture ? picture(key) : chat(recordings[key]));
   }

@@ -24,7 +24,43 @@ in the demo are recordings of real models.
 
 ## Results
 
-RESULTS
+<!-- results: written by scripts/readme.mjs -->
+
+Measured on 25 December 2026, by the developer’s own computer. The tests on GitHub measure everything again on every push, and publish
+it on the [`proof` branch](https://github.com/CheePHeng/HoldThePage/tree/proof), where the live page gets it from.
+
+**Better instructions.** The same AI wrote a first draft for all 48 shops, once with each version of its instructions.
+
+| Instructions | Good at the first try | Same wording as the page most like it (median) |
+|---|---|---|
+| 1. The first try | 1 of 48 | 16% |
+| 2. After reading what went wrong | 46 of 48 | 37% |
+| 3. Right, and nicer to read | 48 of 48 | 26% |
+
+**Workers killed at random.** 1,000 pages, 8 workers, one of them killed every 400 ms. MySQL 8.4.11, queue in the same database.
+
+| | With tickets | Without |
+|---|---|---|
+| Workers killed | 324 | 351 |
+| Pages lost | 0 | 1 |
+| Pages that went online twice | 0 | 3 |
+| Late workers turned away | 18 | 0 |
+
+**200,000 pages in the database.** Rows that MySQL 8.4.11 reads for the app's own queries:
+
+| | Rows read | Time |
+|---|---|---|
+| The newest pages online, without an index | 200,003 | 108 ms |
+| The same with an index | 51 | 0.18 ms |
+| Screen 3,600 of that list with an offset | 180,051 | 357 ms |
+| The same with a cursor | 52 | 0.21 ms |
+| What is new since a moment ago | 62 | 0.08 ms |
+| How many pages are in each state | 200,002 | 37.9 ms |
+
+While the index was added in place, the longest save had to wait 74 ms. Copying the table instead stopped
+everybody for 1,935 ms.
+
+<!-- /results -->
 
 ## How a page gets online
 
@@ -85,7 +121,10 @@ As a server, with a stand-in for the AI and for the client's website that plays 
 
 ```sh
 npm run world                      # port 8790, where AI_URL and PRESS_URL point by default
-cd api && php artisan migrate --seed && php artisan pages:start
+
+cd api                             # in a second terminal
+cp .env.example .env && php artisan key:generate
+php artisan migrate --seed && php artisan pages:start
 php artisan queue:work --queue=publishing,drawing,checking,rewriting,writing
 ```
 
