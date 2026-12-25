@@ -90,9 +90,9 @@ interface Checks {
           @for (one of checks.earlier; track one.round) {
             <h3>The first time, it was {{ one.found }} of {{ one.hidden }}</h3>
             <p>
-              Most of what the check missed were services that a shop doesn’t have, slipped into the middle of a list. So we wrote a check for those, and
-              now it finds {{ one.foundNow }} of the same {{ one.hidden }}. But that only shows that it has learned them. So the AI had to hide new ones,
-              and the number at the top is about those.
+              Most of what the check missed were things that the shop doesn’t have, slipped into a list: fabric repair, coffee, paying by app. So we wrote
+              a check for that, and now it finds {{ one.foundNow }} of the same {{ one.hidden }}. But that only shows that it has learned them. So the AI
+              had to hide new ones, and the number at the top is about those.
             </p>
           }
           <h3>It was wrong about right pages, too</h3>
