@@ -33,7 +33,9 @@ export class QuietEngine extends Engine {
       const startsOver = url.endsWith('since=0');
       const pages = this.pages.filter((page) => startsOver || !this.told.includes(page));
       this.told = this.pages;
-      return json(200, { counts: {}, startsOver, pages, events: [], cursor: ++this.cursor, aiPausedUntil: null });
+      const counts: Partial<Record<Status, number>> = {};
+      for (const { status } of this.pages) counts[status] = (counts[status] ?? 0) + 1;
+      return json(200, { counts, startsOver, pages, events: [], cursor: ++this.cursor, aiPausedUntil: null });
     }
     return json(200, this.whole.get(Number(/\d+/.exec(url)?.[0])) ?? {});
   }

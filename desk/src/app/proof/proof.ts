@@ -19,7 +19,7 @@ const STATUS: Record<Status, string> = {
 const LINES: Record<string, string[]> = {
   prices: ['Washers', 'Dryers', 'Services'], hours: ['Open'], machines: ['Washers', 'Dryers', 'Wash time', 'Parking'], contact: ['Phone', 'Address'],
   names: ['Shop', 'Address', 'Shop cat', 'Nearby'], nearby: ['Nearby'], cat: ['Shop cat', 'Anything else'],
-  offers: ['Services', 'Wi-Fi', 'Parking', 'Payment'], denied: ['Services', 'Wi-Fi', 'Parking', 'Payment'],
+  offers: ['Services', 'Wi-Fi', 'Parking', 'Payment'], denied: ['Services', 'Wi-Fi', 'Parking', 'Payment'], extras: ['Services', 'Wi-Fi', 'Parking', 'Payment'],
 };
 /** The points a page needs to go online: pass_score in api/config/desk.php. */
 const NEEDED = 75;
@@ -498,9 +498,10 @@ export function whyHeld(page: WholePage): string {
       }
       .history li {
         grid-template-columns: 68px 1fr;
+        gap: 0 14px;
       }
       .history li .soft {
-        display: none;
+        grid-column: 2;
       }
     }
   `,

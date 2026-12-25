@@ -1,5 +1,5 @@
-import { afterNextRender, Component, computed, type ElementRef, inject, input, output, viewChild } from '@angular/core';
-import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { afterNextRender, Component, computed, ElementRef, inject, input, output, viewChild } from '@angular/core';
+import { type FormControl, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import type { Copy } from '../core/types';
 
 /** The draft as a form. Saving sends it back to the check, like every other draft. */
@@ -8,16 +8,16 @@ import type { Copy } from '../core/types';
   imports: [ReactiveFormsModule],
   template: `
     <form [formGroup]="form()" (ngSubmit)="save()">
-      <label>Title in Google <input #first formControlName="title" /></label>
-      <label>Description in Google <textarea formControlName="description" rows="2"></textarea></label>
-      <label>Headline <input formControlName="headline" /></label>
-      <label>Opening <textarea formControlName="intro" rows="3"></textarea></label>
+      <label>Title in Google <input #first formControlName="title" /> <small>{{ wrong(form().controls.title) }}</small></label>
+      <label>Description in Google <textarea formControlName="description" rows="2"></textarea> <small>{{ wrong(form().controls.description) }}</small></label>
+      <label>Headline <input formControlName="headline" /> <small>{{ wrong(form().controls.headline) }}</small></label>
+      <label>Opening <textarea formControlName="intro" rows="3"></textarea> <small>{{ wrong(form().controls.intro) }}</small></label>
       <fieldset formArrayName="sections">
         <legend>Sections</legend>
         @for (section of form().controls.sections.controls; track section; let index = $index) {
           <div [formGroupName]="index">
-            <label>Heading {{ index + 1 }} <input formControlName="heading" /></label>
-            <label>Text {{ index + 1 }} <textarea formControlName="body" rows="4"></textarea></label>
+            <label>Heading {{ index + 1 }} <input formControlName="heading" /> <small>{{ wrong(section.controls.heading) }}</small></label>
+            <label>Text {{ index + 1 }} <textarea formControlName="body" rows="4"></textarea> <small>{{ wrong(section.controls.body) }}</small></label>
           </div>
         }
       </fieldset>
@@ -25,8 +25,8 @@ import type { Copy } from '../core/types';
         <legend>Questions</legend>
         @for (question of form().controls.questions.controls; track question; let index = $index) {
           <div [formGroupName]="index">
-            <label>Question {{ index + 1 }} <input formControlName="question" /></label>
-            <label>Answer {{ index + 1 }} <textarea formControlName="answer" rows="2"></textarea></label>
+            <label>Question {{ index + 1 }} <input formControlName="question" /> <small>{{ wrong(question.controls.question) }}</small></label>
+            <label>Answer {{ index + 1 }} <textarea formControlName="answer" rows="2"></textarea> <small>{{ wrong(question.controls.answer) }}</small></label>
           </div>
         }
       </fieldset>
@@ -34,7 +34,7 @@ import type { Copy } from '../core/types';
         <p class="problem" role="alert">{{ problem() }}</p>
       }
       <p class="buttons">
-        <button type="submit" class="button main" [disabled]="form().invalid || isBusy()">Save and check it again</button>
+        <button type="submit" class="button main" [disabled]="isBusy()">Save and check it again</button>
         <button type="button" class="button" (click)="closed.emit()">Cancel</button>
       </p>
     </form>
@@ -78,6 +78,13 @@ import type { Copy } from '../core/types';
     textarea.ng-invalid {
       border-color: var(--red);
     }
+    small {
+      color: var(--red);
+      font-size: 14px;
+    }
+    small:empty {
+      display: none;
+    }
     .problem {
       padding: 10px 12px;
       background: var(--red-wash);
@@ -98,6 +105,7 @@ export class Edit {
   readonly closed = output();
 
   private readonly build = inject(NonNullableFormBuilder);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly form = computed(() => {
     const copy = this.copy();
     const text = (value: string, most: number) => this.build.control(value, [Validators.required, Validators.pattern(/\S/), Validators.maxLength(most)]);
@@ -118,7 +126,16 @@ export class Edit {
     afterNextRender(() => this.first().nativeElement.focus());
   }
 
+  /** Why a field can't be saved like this, right below it. */
+  protected wrong({ value, errors }: FormControl<string>): string {
+    if (errors === null) return '';
+    const most = (errors['maxlength'] as { requiredLength: number } | undefined)?.requiredLength;
+    return most === undefined ? 'This can’t be empty' : `${value.length} characters, and at most ${most} fit`;
+  }
+
+  /** With a field that is wrong it goes there instead, because that one may be far above the button. */
   protected save(): void {
     if (this.form().valid) this.saved.emit(this.form().getRawValue());
+    else this.host.nativeElement.querySelector<HTMLElement>('input.ng-invalid, textarea.ng-invalid')?.focus();
   }
 }

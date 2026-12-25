@@ -88,7 +88,7 @@ export class Trouble {
     this.show(
       kind === 'kill' ? `${who} died while it was working on ${name}` : `${who} froze while it was working on ${name}`,
       'The queue gives a worker 8 seconds. After that, the page is free again',
-      `Another worker takes ${name} over`,
+      `The next free worker takes ${name} over`,
       ...(kind === 'freeze' ? [`${who} wakes up and hands in its work, too late`] : []),
       `${name} is online`,
     );
@@ -98,7 +98,7 @@ export class Trouble {
       if (event.page !== page.id) return;
       if (event.what === 'taken-over') {
         this.tick(1);
-        this.tick(2, `${workerName(event.who)} took ${name} over`);
+        this.tick(2, `${workerName(event.who)}${event.who === `w${worker}` ? ' started again and' : ''} took ${name} over`);
       }
       if (event.what === 'refused') this.tick(3, `${who} woke up and handed in its work. It was refused: the page is no longer its page`);
       const last = this.steps().length - 1;

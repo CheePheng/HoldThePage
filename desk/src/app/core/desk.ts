@@ -6,6 +6,7 @@ import { Session } from './session';
 import type { Copy, DeskAnswer, EventLine, PageRow, Status, WholePage } from './types';
 
 const IN_WORK: Status[] = ['writing', 'checking', 'drawing', 'publishing'];
+const WAITING: Status[] = ['waiting', 'written', 'approved', 'drawn'];
 const DONE: Status[] = ['new', 'live', 'held'];
 /** The versions of the AI's instructions that a visitor can choose from. */
 export const NEWEST = 4;
@@ -19,6 +20,8 @@ export class Desk {
   private readonly session = inject(Session);
 
   private readonly rows = signal<ReadonlyMap<number, PageRow>>(new Map());
+  /** How many pages are in each state. The server counts them: it may have many more than it sends. */
+  private readonly counts = signal<DeskAnswer['counts']>({});
   readonly events = signal<EventLine[]>([]);
   readonly aiPausedUntil = signal<number | null>(null);
   readonly isOpen = signal(false);
@@ -32,10 +35,9 @@ export class Desk {
   readonly bySlug = computed(() => new Map(this.pages().map((page) => [page.slug, page])));
   readonly held = computed(() => this.pages().filter((page) => page.status === 'held'));
   readonly count = computed(() => {
-    const pages = this.pages();
-    const of = (...statuses: Status[]) => pages.filter((page) => statuses.includes(page.status)).length;
-    const [fresh, live, held, inWork] = [of('new'), of('live'), of('held'), of(...IN_WORK)];
-    return { all: pages.length, fresh, live, held, inWork, waiting: pages.length - fresh - live - held - inWork };
+    const counts = this.counts();
+    const of = (...statuses: Status[]) => statuses.reduce((sum, status) => sum + (counts[status] ?? 0), 0);
+    return { fresh: of('new'), live: of('live'), held: of('held'), inWork: of(...IN_WORK), waiting: of(...WAITING) };
   });
   readonly isWorking = computed(() => this.pages().some((page) => !DONE.includes(page.status)));
 
@@ -73,6 +75,7 @@ export class Desk {
     this.finishedAt.set(null);
     this.usedPrompt.set(null);
     this.aiPausedUntil.set(null);
+    this.counts.set({});
     this.rows.update((rows) => new Map([...rows].map(([id, row]) => [id, { ...row, status: 'new', worker: null, photo: null, drafts: 0, revision: 0, why: null } satisfies PageRow])));
     await this.open();
   }
@@ -136,6 +139,7 @@ export class Desk {
     this.seen = seen;
     this.cursor = news.cursor;
     this.aiPausedUntil.set(news.aiPausedUntil);
+    this.counts.set(news.counts);
     if (news.startsOver || news.pages.length > 0) {
       const rows = new Map<number, PageRow>(news.startsOver ? [] : this.rows());
       for (const page of news.pages) rows.set(page.id, page);

@@ -104,8 +104,9 @@ import { short } from '../core/story';
         grid-template-columns: 1fr 1fr;
       }
       button {
-        min-height: 44px;
         flex: 1;
+        min-height: 44px;
+        padding-inline: 8px;
       }
     }
   `,

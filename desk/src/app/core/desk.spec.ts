@@ -73,6 +73,11 @@ describe('Desk', () => {
     expect(board()).toEqual(['1 live', '2 held']);
   });
 
+  it('counts like the server, which may have more pages than it sends', async () => {
+    const { desk } = await setUp({ startsOver: true, pages: [row(1, 'live'), row(2, 'writing')], counts: { live: 300_000, held: 2, writing: 3, drawing: 1, waiting: 20, written: 5, new: 7 } });
+    expect(desk.count()).toEqual({ fresh: 7, live: 300_000, held: 2, inWork: 4, waiting: 25 });
+  });
+
   it('forgets the events it knows when the server goes back to an older copy of its database', async () => {
     const { desk, heard, ids } = await setUp({ events: events(1, 2, 3), cursor: 3 }, { startsOver: true, events: events(1), cursor: 1 }, { events: events(2), cursor: 2 });
     await desk.refresh();

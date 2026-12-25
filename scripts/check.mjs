@@ -214,13 +214,20 @@ const checks = {
     await begin();
     await page.waitForFunction(() => Number(document.querySelector(".count b")?.textContent) >= 3, null, { timeout: ms(40_000) });
     expect(await page.locator("app-crew li").count() === 2, "two workers");
+    await page.setViewportSize({ width: 320, height: 640 });
+    const out = await page.evaluate(() => [...document.querySelectorAll("app-crew button")].filter((one) => one.getBoundingClientRect().right > one.closest("li").getBoundingClientRect().right - 8).length);
+    expect(out === 0, `the smallest phone has every button inside its card (${out} stick out)`);
+    await page.setViewportSize({ width: 390, height: 844 });
     for (const [name, hash] of [["wall", ""], ["page", "page/1"], ["website", "website/johor-bahru"], ["results", "results"], ["how", "how"]]) {
-      await page.goto(`${site.url}/#/${hash}`);
+      // The wall is open already. Safari's engine would load it again, with a new and empty database.
+      if (hash !== "") await page.goto(`${site.url}/#/${hash}`);
       await page.waitForTimeout(700);
       const wider = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       expect(wider <= 0, `${name} fits the screen (${wider}px too wide)`);
       const small = await page.evaluate(() => [...document.querySelectorAll("main button, main a.button, header button")].filter((one) => one.checkVisibility() && one.getBoundingClientRect().height < 40).map((one) => one.textContent.trim().slice(0, 30)));
       expect(small.length === 0, `${name} has no small buttons (${small.join(", ")})`);
+      // The history explains the ticket numbers, so it has to show them.
+      if (name === "page") await page.getByText(/^ticket \d+$/).first().waitFor();
       await page.screenshot({ path: picture(`phone-${name}`), fullPage: true });
     }
   },
@@ -254,6 +261,30 @@ const checks = {
     await page.waitForFunction(() => /worker \d .*WriteDraft .*DONE/.test(document.querySelector("app-how pre:not(app-ask pre)")?.textContent ?? ""), null, { timeout: ms(20_000) });
     await page.screenshot({ path: picture("how"), fullPage: true });
     expect((await page.request.get(`${site.url}/licences.txt`)).ok(), "the licences are there");
+  },
+
+  /** A tab that stays open: one PHP answers only about 2,000 requests, so another has to take its place in time (engine/src/php.ts). */
+  async "a long visit"({ page, expect }) {
+    await page.context().route("**/engine/engine.js", async (route) => {
+      const answer = await route.fetch();
+      const count = "self.started = 0; const start = WebAssembly.instantiate; WebAssembly.instantiate = (...all) => { self.started++; return start.apply(WebAssembly, all); };";
+      await route.fulfill({ response: answer, body: `{ ${count} }\n${await answer.text()}` });
+    });
+    await page.reload();
+    await page.waitForFunction(() => window.engineHeaders?.authorization !== undefined, null, { timeout: ms(20_000) });
+    await page.getByText("Takes about a minute").waitFor();
+    const started = () => page.workers()[0].evaluate(() => self.started);
+    const before = await started();
+    const wrong = await page.evaluate(async () => {
+      const wrong = [];
+      for (let i = 0; i < 1010; i++) {
+        const answer = await window.ask("/api/desk?since=1").catch((error) => ({ error: String(error) }));
+        if (answer.counts?.new !== 48) wrong.push(JSON.stringify(answer).slice(0, 100));
+      }
+      return wrong;
+    });
+    expect(wrong.length === 0, `1,010 requests are answered: ${wrong.length} are not, ${wrong[0]}`);
+    expect(await started() === before + 1, `another PHP answers by now (${before} started at first, ${await started()} now)`);
   },
 
   /** An older browser, without the feature that lets WebAssembly wait by itself. */

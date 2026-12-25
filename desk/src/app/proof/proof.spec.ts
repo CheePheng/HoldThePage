@@ -81,6 +81,7 @@ describe('Proof', () => {
     ['nearby', ['Nearby']],
     ['cat', ['Shop cat', 'Anything else']],
     ['denied', ['Services', 'Parking', 'Wi-Fi', 'Payment']],
+    ['extras', ['Services', 'Parking', 'Wi-Fi', 'Payment']],
   ])('lights up what the check “%s” looks at', async (check, lines) => {
     const facts = { Shop: '', Nearby: '', Services: '', Parking: '', 'Wi-Fi': '', Payment: '', 'Shop cat': '', 'Anything else': '' };
     const { element } = await open(whole({ facts, versions: [draft(1, { findings: [{ ...praise, check, level: 'mistake' }] })] }));

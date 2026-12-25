@@ -33,7 +33,7 @@ const FEW = 4;
           <!-- Both lie in the same place, so that nothing below them moves when one follows the other. -->
           <span class="soft">
             <span [class.away]="engine.state() !== 'loading'">{{ steps[engine.step()] }} in your browser…</span>
-            <span [class.away]="engine.state() === 'loading'">Takes about a minute. The AI’s answers are recordings, played {{ speed }} times faster.</span>
+            <span [class.away]="engine.state() === 'loading'">Takes about a minute{{ engine.workers().length === 2 ? ' and a half' : '' }}. The AI’s answers are recordings, played {{ speed }} times faster.</span>
           </span>
         </p>
         <fieldset [disabled]="desk.isWorking() || wantsToStart()">
@@ -74,6 +74,7 @@ const FEW = 4;
             <button type="button" (click)="toDecisions()">{{ heldText() }}</button>
           }
         </p>
+        <p class="sr-only" role="status">{{ over() }}</p>
         @if (desk.startedAt() !== null) {
           <button type="button" class="link" (click)="startOver()">Start over</button>
         }
@@ -432,6 +433,11 @@ export class Wall {
     const held = this.desk.count().held;
     if (this.desk.isWorking()) return `${held} held for you`;
     return held === 1 ? '1 page waits for you' : `${held} pages wait for you`;
+  });
+  /** For a screen reader: that a wall of small sheets stands still says nothing to it. */
+  protected readonly over = computed(() => {
+    const { live, held } = this.desk.count();
+    return this.desk.finishedAt() === null ? '' : `The AI is finished: ${live} pages are online, ${held} are held.`;
   });
   /** Few again as soon as there are few, for example after a new start. Without the "computed", every piece of news would close the list. */
   protected readonly showsAll = linkedSignal({ source: computed(() => this.desk.held().length > FEW), computation: () => false });

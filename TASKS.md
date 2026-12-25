@@ -15,8 +15,22 @@ What works, what was decided and why, and what is next. Newest decisions first.
 - Record version 4 of the instructions, the missing pictures and the hidden mistakes (needs the AI allowance).
 - First push, first run of the tests and of the watcher on GitHub, first deploy.
 
+## Known limits
+
+- A page that was interrupted, and then finds no worker for more than twelve hours, is held with "The AI never answered", or "The
+  website never answered". The same happens when the AI asks for a pause that is longer than that. One click sends it on.
+- No check understands a story. Somebody should still read each page.
+
 ## Decisions
 
+- **The client's website has a circuit breaker, too.** Publishing goes before writing in the queue, so a website that hangs kept every
+  worker waiting for it, and nothing else was done.
+- **The first check of a draft deletes no findings.** There are none, but with several workers MySQL locked the gap where they would
+  be, and 69 of 2,000 checks ended in a deadlock. Only a later check clears away what the one before it found.
+- **After 1,000 requests another PHP answers in the browser** (`engine/src/php.ts`). PHP-WASM leaves two files open after each one
+  and stops at 4,096. It isn't started earlier, because every PHP takes 77 MB, and a phone has little to spare.
+- **The number of pages in each state comes from the server**, although the demo's wall has all 48 pages. With 200,000 of them the
+  wall shows 500, and couldn't count the others.
 - **One check knows what may be on a page, not what may not** (`Checks/Extras.php`). Nobody can list everything a shop doesn't have.
   So in a list of what the shop offers or takes, every word has to be on its fact sheet or among a few hundred ordinary ones. The
   price is a false alarm when a page uses a harmless word that isn't among them. Then the word goes into `Checking/Vocabulary.php`,
@@ -27,8 +41,8 @@ What works, what was decided and why, and what is next. Newest decisions first.
 - **A page has at least twelve hours from its first failed try**, not from the moment its job was sent. Behind a long line, or
   while no worker ran, a page was given up before anybody had asked the AI. Now a new job follows one that was too old, but only
   once if still nobody tries, so no page goes round for ever.
-- **Texts and pictures have a circuit breaker each.** They come from different models, and one that is down doesn't have to stop
-  the other. The API's `aiPausedUntil` is the later of the two.
+- **Texts and pictures have a circuit breaker each** (`app/Support/Breaker.php`). They come from different models, and one that is
+  down doesn't have to stop the other. The API's `aiPausedUntil` is the later of the two.
 - **An interrupted page gets one new job**, and another one only when no queue holds a job for its step. While no worker was free,
   a new one came every three minutes, and later they took the page from each other.
 - **Nobody takes a page from a worker that still has time for it** (`Desk::take`). That time is the queue's `retry_after` less two

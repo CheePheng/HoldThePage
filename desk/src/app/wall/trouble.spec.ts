@@ -162,6 +162,17 @@ describe('Trouble', () => {
     expect(log).toEqual(['kill muar/v3/1', 'kill muar/v3/1']);
   });
 
+  it('says so when the dead worker’s own successor takes the page over', async () => {
+    const { trouble, workers, happens, texts } = setUp(['muar', 'labis', 'kluang', 'segamat'].map((slug) => page(slug, 'writing')));
+    // The test's events all come from worker 2.
+    workers.set([asking(2, 'muar/v3/1')]);
+    void trouble.start('kill');
+    await wait();
+    expect(texts()[2]).toBe('o The next free worker takes muar over');
+    happens('muar', 'taken-over');
+    expect(texts()[2]).toBe('x Worker 2 started again and took muar over');
+  });
+
   it('has pages written once more when the others only wait for their picture, or got done without it', async () => {
     const { trouble, pages, log } = setUp([...['muar', 'labis', 'kluang', 'segamat'].map((slug) => page(slug, 'approved', 1)), page('pontian', 'live', 1)]);
     void trouble.start('kill');

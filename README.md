@@ -88,12 +88,12 @@ Each step is a queued job (`app/Jobs`), and any worker may take the next one. Th
   fact sheet. Nobody can list everything that a shop doesn't have, so one of them (`Extras`) works the other way round: it knows the
   words that may stand in a list of what the shop offers, and every other one is a mistake. Each finding knows where in the text it
   is and, if the fact sheet says so, what would be right. The dashboard marks it and puts the right value in with one click. One
-  mistake stops a page. Remarks about style cost points, and a page needs 75 of 100. The checks don't understand a story: if the AI
-  changes what happens in the one that a shop's manager told, none of them notices.
+  mistake stops a page. Remarks about style cost points, and a page needs 75 of 100. The checks don't understand a story. The AI
+  got the one that a shop's manager told wrong in four of the 48 first drafts with the newest instructions, and none of them noticed.
 - **The AI is a service that fails** (`app/Ai`). Every answer is validated before it is saved. After three failures in a row a circuit
   breaker makes all workers wait, one of them tries again, and the pause doubles each time. Texts and pictures come from different
-  models and have a breaker each. A page waits at least twelve hours after its first failed try, then a person decides, or it goes
-  online without a picture.
+  models and have a breaker each, and so has the client's website. A page waits at least twelve hours after its first failed try,
+  then a person decides, or it goes online without a picture.
 - **Pictures** (`app/Pictures`). One model paints the shop's cat, another one looks at the result: one cat, the right coat, no writing,
   no people. Three tries, then the page goes online without a picture.
 - **Publishing twice changes nothing** (`app/Publishing`). Every request carries the page's revision, and the website ignores one that
@@ -109,10 +109,12 @@ instance answers the dashboard's requests, and four more each run a real `php ar
 same files that would run on a server, plus a filled SQLite database. Angular's `HttpClient` gets another backend
 (`desk/src/app/core/backend.ts`), so the screens send the same requests that a server would get.
 
-Two things had to be solved. PHP-WASM in a browser grants every file lock, so SQLite couldn't keep two processes apart: only one
-PHP runs at a time, from one answer of the AI to its next question (`engine/src/turn.ts`). And a browser has no `kill` for one PHP
+Three things had to be solved. PHP-WASM in a browser grants every file lock, so SQLite couldn't keep two processes apart: only one
+PHP runs at a time, from one answer of the AI to its next question (`engine/src/turn.ts`). A browser has no `kill` for one PHP
 among others. But a worker waits whenever it asks the AI or the website something, and the answer can be "die": then it ends on
-the spot, in the middle of its job (`engine/src/crew.ts`).
+the spot, in the middle of its job (`engine/src/crew.ts`). And PHP-WASM leaves two files open after every request, until it can't
+open any more: in a tab that stayed open for an hour, nothing worked. So another PHP takes over after 1,000 requests
+(`engine/src/php.ts`).
 
 ## Run it
 
@@ -122,7 +124,7 @@ Needs PHP 8.4 or newer, Composer and Node 26.
 npm install && npm install --prefix desk && composer install -d api
 npm run build                      # packs Laravel, builds the engine and the dashboard
 node scripts/serve.mjs             # http://localhost:4300
-npm run check                      # plays the whole demo in Edge, or in Chrome with BROWSER=chrome
+npm run check                      # plays the whole demo in Edge (BROWSER=chrome: in Chrome, BROWSER=webkit: in Safari's engine)
 ```
 
 The PHP tests run on SQLite, or on MySQL and Redis with the usual Laravel variables (`DB_CONNECTION`, `QUEUE_CONNECTION`…):

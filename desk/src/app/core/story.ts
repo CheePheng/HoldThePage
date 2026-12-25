@@ -51,7 +51,8 @@ export function tell(event: EventLine, page: PageRow | undefined, planted: Reado
     case 'published':
       return line(detail.already_there ? `${name} was online already, so nothing was published twice` : `${name} is online${(detail.revision ?? 1) > 1 ? ` in its ${ordinal(detail.revision ?? 1)} version` : ''}`, 'good');
     case 'taken-over':
-      return line(`${who} took ${name} over from ${worker(detail.from).toLowerCase()}`, 'odd');
+      // A new process gets the name of the dead one, and may be the first to find its page.
+      return line(event.who === detail.from ? `${who} started again and took ${name} over` : `${who} took ${name} over from ${worker(detail.from).toLowerCase()}`, 'odd');
     case 'refused':
       return line(`${who} came back too late with ${name}. Its work was refused`, 'odd');
     case 'put-back':

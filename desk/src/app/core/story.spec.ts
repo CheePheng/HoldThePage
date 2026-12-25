@@ -11,6 +11,10 @@ describe('tell', () => {
     expect(tell(event('taken-over', { from: 'w1' }), page)?.text).toBe('Worker 3 took Muar over from worker 1');
   });
 
+  it('doesn’t let a worker take a page over from itself: a new process has the name of the dead one', () => {
+    expect(tell(event('taken-over', { from: 'w3' }), page)?.text).toBe('Worker 3 started again and took Muar over');
+  });
+
   it('tells a first version from a later one, and from one that was there already', () => {
     expect(tell(event('published', { revision: 1 }), page)?.text).toBe('Muar is online');
     expect(tell(event('published', { revision: 3 }), page)?.text).toBe('Muar is online in its third version');

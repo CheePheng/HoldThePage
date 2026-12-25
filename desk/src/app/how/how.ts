@@ -13,7 +13,7 @@ const STEPS = [
   },
   {
     title: 'The page is checked',
-    text: 'Not by an AI. Sixteen checks in ordinary code compare every price, time, name and number with the fact sheet.',
+    text: 'Not by an AI. Seventeen checks in ordinary code compare every price, time, name and number with the fact sheet.',
     but: 'A mistake?',
     then: 'The AI gets the sentence back with the right value beside it. After three drafts, a person decides.',
   },

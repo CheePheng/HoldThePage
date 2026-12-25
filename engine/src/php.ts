@@ -1,15 +1,21 @@
 import { getPHPLoaderModule } from "@php-wasm/web-8-5";
-import { loadPHPRuntime, PHP, proxyFileSystem, setPhpIniEntries } from "@php-wasm/universal";
+import { loadPHPRuntime, PHP, type PHPResponse, type PHPRunOptions, proxyFileSystem, setPhpIniEntries } from "@php-wasm/universal";
 import packed from "../../.cache/pack/app.json.gz?url";
 import { fromBase64 } from "./base64";
 import { Turn } from "./turn";
 
 type Packed = Record<string, string | { base64: string }>;
 
+/** PHP-WASM leaves two files open after every request. With 4,096 of them it answers nothing any more, so another PHP takes over in time. */
+const REQUESTS = 1000;
+
 /** PHP inside the browser: one instance holds the files and answers requests, the others (the queue workers) share them. */
 export class Php {
   readonly turn = new Turn();
   private lastProcess = 0;
+  /** Whoever answers requests now, when `main` has answered as many as it may. It isn't there earlier, because every PHP takes 77 MB. */
+  private successor?: PHP;
+  private answered = 0;
 
   private constructor(
     private readonly loader: Awaited<ReturnType<typeof getPHPLoaderModule>>,
@@ -77,36 +83,37 @@ export class Php {
     return php;
   }
 
-  private async inTurn<Value>(work: () => Promise<Value>): Promise<Value> {
+  private async run(what: PHPRunOptions): Promise<PHPResponse> {
     await this.turn.take("request");
     try {
-      return await work();
+      if (++this.answered % REQUESTS === 0) {
+        this.successor?.exit();
+        // Without the memory for one more, `main` goes on.
+        this.successor = await this.worker().catch(() => undefined);
+      }
+      return await (this.successor ?? this.main).run(what);
     } finally {
       this.turn.give();
     }
   }
 
-  request(method: string, url: string, headers: Record<string, string>, body?: string) {
-    return this.inTurn(() =>
-      this.main.run({
-        scriptPath: "/app/public/index.php",
-        relativeUri: url,
-        method: method as "GET",
-        headers: { host: "desk.test", accept: "application/json", ...headers },
-        ...(body === undefined ? {} : { body: new TextEncoder().encode(body) }),
-        $_SERVER: { SCRIPT_NAME: "/index.php", REQUEST_URI: url, DOCUMENT_ROOT: "/app/public" },
-      }),
-    );
+  request(method: string, url: string, headers: Record<string, string>, body?: string): Promise<PHPResponse> {
+    return this.run({
+      scriptPath: "/app/public/index.php",
+      relativeUri: url,
+      method: method as "GET",
+      headers: { host: "desk.test", accept: "application/json", ...headers },
+      ...(body === undefined ? {} : { body: new TextEncoder().encode(body) }),
+      $_SERVER: { SCRIPT_NAME: "/index.php", REQUEST_URI: url, DOCUMENT_ROOT: "/app/public" },
+    });
   }
 
   /** `php artisan <command>` in the same instance, for the scheduled work. */
   async artisan(command: string): Promise<string> {
-    const result = await this.inTurn(() =>
-      this.main.run({
-        code: `<?php require '/app/vendor/autoload.php'; $app = require '/app/bootstrap/app.php';
+    const result = await this.run({
+      code: `<?php require '/app/vendor/autoload.php'; $app = require '/app/bootstrap/app.php';
 $kernel = $app->make(Illuminate\\Contracts\\Console\\Kernel::class); $kernel->call(${JSON.stringify(command)}); echo $kernel->output();`,
-      }),
-    );
+    });
     return result.text;
   }
 }

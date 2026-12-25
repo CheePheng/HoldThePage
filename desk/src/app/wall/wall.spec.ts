@@ -31,6 +31,25 @@ describe('Wall', () => {
     expect(started()).toBe(1);
   });
 
+  it('promises a phone, which has only two workers, a longer wait', async () => {
+    const { engine, element, fixture } = await open(pages(['new', 48]));
+    const promise = () => said(element.querySelector('.go > .soft span:last-child'));
+    expect(promise()).toMatch(/^Takes about a minute\. /);
+    engine.workers.update((all) => all.slice(0, 2));
+    await fixture.whenStable();
+    expect(promise()).toMatch(/^Takes about a minute and a half\. /);
+  });
+
+  it('tells a screen reader when the run is over, and not before', async () => {
+    const { engine, desk, element, fixture } = await open(pages(['held', 2], ['writing', 1]));
+    const status = () => said(element.querySelector('[role=status]'));
+    expect(status()).toBe('');
+    engine.pages = pages(['held', 2]);
+    await desk.refresh();
+    await fixture.whenStable();
+    expect(status()).toBe('The AI is finished: 46 pages are online, 2 are held.');
+  });
+
   it('says what is left to do when the AI is finished', async () => {
     const { state, main } = await open(pages(['held', 2]));
     expect(state()).toBe('The AI is finished. 2 pages wait for you');
