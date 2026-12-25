@@ -24,6 +24,9 @@ final class Prices implements Check
     /** Beside a price, these are about the service even where they promise nothing: "if you need to iron, it is RM 4". */
     private const array SERVICES = [...Offers::SERVICES, 'ironing' => '/\biron(?:ing|ed)?\b/i', 'shoe-wash' => '/\b(?:shoes?|sneakers|footwear)\b/i'];
 
+    /** A wash without its size: "washers from RM 5". */
+    private const string WASHING = '/(?<!shoe )(?<!shoe-)\b(?:washers?|washing machines?|wash(?:es|ing)?|machines?|loads?|laundry)\b(?!(?: and |-and-)fold| (?:\w+ )?shoes)/i';
+
     public function look(Proof $proof): iterable
     {
         $known = [100, ...array_column($proof->sheet->washers, 'sen'), ...array_column($proof->sheet->services, 'sen')];
@@ -85,6 +88,13 @@ final class Prices implements Check
         }
         if (count($prices) < count(array_filter(NumberReader::read($sentence), fn (Number $number) => $number->kind === NumberKind::Money))) {
             $things = array_filter($things, fn (array $thing) => $thing[0] !== 'drying');
+        }
+
+        // One price more than things? It may be the washers'. "Washers from RM 5 and dryers from RM 1".
+        $washing = array_column($sheet->washers, 'sen');
+        if ($things !== [] && count($things) < count($prices) && $washing !== [] && preg_match(self::WASHING, $sentence, $match, PREG_OFFSET_CAPTURE) === 1) {
+            $things[$match[0][1]] ??= [strtolower($match[0][0]), in_array($price->value, $washing, true) ? $price->value : min($washing), 'a load'];
+            ksort($things);
         }
 
         // As many things as prices: they go together in order. "RM 5 for 10 kg, RM 8 for 15 kg", "10 and 15 kg cost RM 5 and RM 8".

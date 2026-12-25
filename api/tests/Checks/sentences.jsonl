@@ -1584,3 +1584,13 @@
 {"kind":"paying","wrong":false,"shop":"skudai","field":"questions.0.answer","question":"How can I pay?","text":"We only accept coins, a card or an e-wallet."}
 {"kind":"paying","wrong":true,"shop":"skudai","field":"sections.0.body","text":"We only take coins, cards and e-wallets don’t work here."}
 {"kind":"paying","wrong":true,"shop":"skudai","field":"sections.0.body","text":"We only take coins, not cards and e-wallets."}
+{"kind":"prices-without-size","wrong":false,"shop":"taman-cadar-parit-raja","field":"description","text":"Washers from RM 5.50 and dryers from RM 1."}
+{"kind":"prices-without-size","wrong":false,"shop":"taman-cadar-parit-raja","field":"description","text":"Washes from RM 5.50, ironing from RM 2.50 and dryers from RM 1."}
+{"kind":"prices-without-size","wrong":false,"shop":"taman-cadar-parit-raja","field":"sections.0.body","text":"The washing machines start at RM 5.50, and ironing costs RM 2.50 a piece."}
+{"kind":"prices-without-size","wrong":false,"shop":"taman-cadar-parit-raja","field":"sections.0.body","text":"Our prices: ironing from RM 2.50, dry cleaning from RM 19.50, washing from RM 5.50."}
+{"kind":"prices-without-size","wrong":false,"shop":"taman-cadar-parit-raja","field":"sections.0.body","text":"Laundry from RM 5.50, dryers from RM 1."}
+{"kind":"prices-without-size","wrong":false,"shop":"skudai","field":"sections.0.body","text":"Wash your shoes from RM 12 and your shirts from RM 6."}
+{"kind":"prices-without-size","wrong":true,"shop":"taman-cadar-parit-raja","field":"description","text":"Washers from RM 2.50 and dryers from RM 1."}
+{"kind":"prices-without-size","wrong":true,"shop":"taman-cadar-parit-raja","field":"description","text":"Washers from RM 5.50 and dryers from RM 2."}
+{"kind":"prices-without-size","wrong":true,"shop":"taman-cadar-parit-raja","field":"sections.0.body","text":"Washing starts at RM 5.50 and ironing at RM 5.50."}
+{"kind":"prices-without-size","wrong":true,"shop":"taman-cadar-parit-raja","field":"sections.0.body","text":"Laundry from RM 4.50, dryers from RM 1."}

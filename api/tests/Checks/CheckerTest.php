@@ -9,6 +9,7 @@ use App\Checking\Verdict;
 use App\Writing\FactSheet;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Sheets;
 use Tests\TestCase;
 
@@ -46,6 +47,8 @@ final class CheckerTest extends TestCase
         yield 'two swapped prices in a list' => ['Loads of 10 and 15 kg cost RM 5 and RM 14.', 'RM 14', 'RM 8.50', 'prices'];
         yield 'a service at the wrong price' => ['Wash and fold costs RM 5 per kg.', 'RM 5', 'RM 4', 'prices'];
         yield 'a price for nothing in particular' => ['Prices start at RM 3.', 'RM 3', null, 'prices'];
+        yield 'a wrong price beside washers without a size' => ['Washers from RM 5 and dryers from RM 2.', 'RM 2', 'RM 1', 'prices'];
+        yield 'the price of something else for the washers' => ['Washers from RM 4 and dryers from RM 1.', 'RM 4', 'RM 5', 'prices'];
         yield 'closing too early' => ['We are open from 6 am to 11 pm.', '11 pm', 'midnight', 'hours'];
         yield 'opening too late' => ['The doors open at 7 am.', '7 am', '6 am', 'hours'];
         yield 'open all night' => ['Come at any time, we are open 24 hours.', '24 hours', null, 'hours'];
@@ -262,6 +265,19 @@ final class CheckerTest extends TestCase
 
         $this->assertContains('story', $says('Stokin lives here. The shop is opposite the wet market.'));
         $this->assertNotContains('story', $says('One sock missing? Stokin steals them, and we keep what he stole.'));
+    }
+
+    /** "Senja means dusk" has one word that says anything, and half a joke word by word is enough of it. */
+    #[TestWith(['Senja means dusk. We never see her before that.', 'You won’t see Senja here before dusk.'])]
+    #[TestWith(['Senja means dusk. We never see her before that.', 'Senja? We never see her before that.'])]
+    #[TestWith(['Kilat means lightning. He has never run, not even for dinner.', 'Kilat has never run, not even for dinner.'])]
+    public function test_a_short_line_of_the_manager_is_enough_too(string $line, string $intro): void
+    {
+        $sheet = Sheets::kluang(['more' => $line, 'catName' => strtok($line, ' ')]);
+        $story = fn (string $intro) => array_column($this->app->make(Checker::class)->check(new Proof(Sheets::page(['headline' => 'Laundry', 'intro' => $intro]), $sheet))->rows(), 'check');
+
+        $this->assertNotContains('story', $story($intro));
+        $this->assertContains('story', $story("{$sheet->catName} is here before you are."));
     }
 
     private function look(string $body, ?FactSheet $sheet = null): Verdict
