@@ -272,6 +272,78 @@
    ]
   }
  },
+ "ayer-hitam/v4/1": {
+  "hash": "354aa1b972d71e0e",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:36Z",
+  "ms": 8308,
+  "tokensIn": 765,
+  "tokensOut": 468,
+  "answer": {
+   "title": "Wet Cat Laundry in Ayer Hitam, Johor",
+   "description": "Self-service laundry at 13 Jalan Selimut. 24-hour access to washers and dryers. Wash, fold, iron, and dry cleaning services available.",
+   "headline": "Lembut stays under the last dryer until the siren starts.",
+   "intro": "Wet Cat Ayer Hitam is located at 13 Jalan Selimut, next to the fire station. Lembut is a black and white cat.",
+   "sections": [
+    {
+     "heading": "Washing and Drying",
+     "body": "There are three 10 kg washers for RM 6.50 a load, three 15 kg washers for RM 8 a load, and three 25 kg washers for RM 15 a load. Each wash cycle lasts 30 minutes. Seven dryers are available at RM 1 for 8 minutes."
+    },
+    {
+     "heading": "Additional Services",
+     "body": "Wash and fold costs RM 3.50 per kg. Ironing is RM 3.50 a piece, and dry cleaning is RM 19 a piece. Shoe wash is available for RM 17.50 a pair."
+    },
+    {
+     "heading": "Shop Details",
+     "body": "The shop is open 24 hours every day. There are 8 free parking bays. This location accepts coins only and has no Wi-Fi."
+    }
+   ],
+   "questions": [
+    {
+     "question": "How much does it cost to wash a large load?",
+     "answer": "A 25 kg washer load costs RM 15."
+    },
+    {
+     "question": "Is there a way to pay with a card?",
+     "answer": "No, this shop uses coins only."
+    },
+    {
+     "question": "Can I get my clothes ironed here?",
+     "answer": "Yes, ironing is available for RM 3.50 a piece."
+    }
+   ]
+  }
+ },
+ "ayer-hitam/v4/1/wrong": {
+  "hash": "1f8d1db0f979dbf1",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:42Z",
+  "ms": 5283,
+  "tokensIn": 872,
+  "tokensOut": 225,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "description",
+     "before": "Wash, fold, iron, and dry cleaning services available.",
+     "after": "Wash, fold, iron, shoe wash, and dry cleaning services available.",
+     "what": "Added shoe wash to the service list in the description"
+    },
+    {
+     "field": "sections.0.body",
+     "before": "Seven dryers are available at RM 1 for 8 minutes.",
+     "after": "Seven dryers are available at RM 1 for 10 minutes.",
+     "what": "Changed dryer duration from 8 to 10 minutes"
+    },
+    {
+     "field": "sections.2.body",
+     "before": "There are 8 free parking bays.",
+     "after": "There are 10 free parking bays.",
+     "what": "Changed number of parking bays from 8 to 10"
+    }
+   ]
+  }
+ },
  "batu-pahat/cat/1": {
   "hash": "70a90526233ce36f",
   "model": "flux-2-klein-4b",
@@ -482,6 +554,163 @@
    ]
   }
  },
+ "batu-pahat/v4/1": {
+  "hash": "2b5a7102835c63cb",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:33Z",
+  "ms": 12287,
+  "tokensIn": 726,
+  "tokensOut": 461,
+  "answer": {
+   "title": "Wet Cat Laundry | Batu Pahat",
+   "description": "Self-service laundry at 36 Jalan Cadar, Batu Pahat. Washers, dryers, and wash and fold services available daily from 6.30 am to 11.30 pm.",
+   "headline": "Benang turns his black ear to the washers when they start to spin.",
+   "intro": "Wet Cat is located at 36 Jalan Cadar, Batu Pahat, beside the primary school. Benang is a white cat with one black ear.",
+   "sections": [
+    {
+     "heading": "Machines and pricing",
+     "body": "There are two 10 kg washers for RM 6 a load and three 15 kg washers for RM 9 a load. Each wash cycle lasts 38 minutes. You can use one of the four dryers for RM 1 per 7 minutes."
+    },
+    {
+     "heading": "Laundry services",
+     "body": "You can use the wash and fold service for RM 4.50 per kg. Shoe washing is available for RM 14.50 a pair. We accept both coins and cards for payment."
+    },
+    {
+     "heading": "Operating hours",
+     "body": "The shop is open every day from 6.30 am to 11.30 pm. There are 8 free parking bays available. There is no Wi-Fi at this location."
+    }
+   ],
+   "questions": [
+    {
+     "question": "How much does it cost to wash a large load?",
+     "answer": "A 15 kg washer costs RM 9 per load."
+    },
+    {
+     "question": "Can I pay with a credit card?",
+     "answer": "Yes, we accept both coins and cards."
+    },
+    {
+     "question": "Do you wash shoes?",
+     "answer": "Yes, shoe wash is RM 14.50 per pair."
+    }
+   ]
+  }
+ },
+ "batu-pahat/v4/1/wrong": {
+  "hash": "417a59a2acf2565d",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:43Z",
+  "ms": 3562,
+  "tokensIn": 829,
+  "tokensOut": 229,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "sections.0.body",
+     "before": "You can use one of the four dryers for RM 1 per 7 minutes.",
+     "after": "You can use one of the five dryers for RM 1 per 7 minutes.",
+     "what": "Incorrect number of dryers"
+    },
+    {
+     "field": "sections.1.body",
+     "before": "Shoe washing is available for RM 14.50 a pair.",
+     "after": "Shoe washing and drying is available for RM 14.50 a pair.",
+     "what": "Added service (drying) not in fact sheet"
+    },
+    {
+     "field": "sections.2.body",
+     "before": "There are 8 free parking bays available.",
+     "after": "There are 6 free parking bays available.",
+     "what": "Incorrect number of parking bays"
+    }
+   ]
+  }
+ },
+ "batu-pahat/v4/2/new": {
+  "hash": "8f1c969d81f48df0",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:49Z",
+  "ms": 8879,
+  "tokensIn": 1124,
+  "tokensOut": 326,
+  "answer": {
+   "title": "Wet Cat Laundry | Batu Pahat",
+   "description": "Visit Wet Cat at 36 Jalan Cadar, Batu Pahat. We offer self-service washing, drying, and shoe cleaning services daily.",
+   "headline": "Benang turns his black ear to the washers when they start to spin.",
+   "intro": "Wet Cat is at 36 Jalan Cadar, Batu Pahat, beside the primary school. Benang is a white cat with one black ear.",
+   "sections": [
+    {
+     "heading": "Washing and drying",
+     "body": "Two 10 kg washers are available for RM 6 a load. Three 15 kg washers are available for RM 9 a load. Each wash takes 38 minutes. There are four dryers at RM 1 for 7 minutes."
+    },
+    {
+     "heading": "Additional services",
+     "body": "We provide wash and fold for RM 4.50 per kg. You can also get a shoe wash for RM 14.50 a pair. Payment can be made using cards or coins."
+    },
+    {
+     "heading": "Location details",
+     "body": "The shop is open every day from 6.30 am to 11.30 pm. There are 8 free parking bays. There is no Wi-Fi here."
+    }
+   ],
+   "questions": [
+    {
+     "question": "What are the washer sizes?",
+     "answer": "We have 10 kg washers and 15 kg washers."
+    },
+    {
+     "question": "How long is a wash cycle?",
+     "answer": "The wash time is 38 minutes."
+    },
+    {
+     "question": "Is there parking nearby?",
+     "answer": "There are 8 free parking bays."
+    }
+   ]
+  }
+ },
+ "batu-pahat/v4/3": {
+  "hash": "3593f2f738547811",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:50Z",
+  "ms": 14182,
+  "tokensIn": 1106,
+  "tokensOut": 326,
+  "corrects": "RM 6 became RM 8",
+  "answer": {
+   "title": "Wet Cat Laundry | Batu Pahat",
+   "description": "Visit Wet Cat at 36 Jalan Cadar, Batu Pahat. We offer self-service washing, drying, and shoe cleaning services daily.",
+   "headline": "Benang turns his black ear to the washers when they start to spin.",
+   "intro": "Wet Cat is at 36 Jalan Cadar, Batu Pahat, beside the primary school. Benang is a white cat with one black ear.",
+   "sections": [
+    {
+     "heading": "Washing and drying",
+     "body": "Two 10 kg washers are available for RM 6 a load. Three 15 kg washers are available for RM 9 a load. Each wash takes 38 minutes. There are four dryers at RM 1 for 7 minutes."
+    },
+    {
+     "heading": "Additional services",
+     "body": "We provide wash and fold for RM 4.50 per kg. You can also get a shoe wash for RM 14.50 a pair. Payment can be made using cards or coins."
+    },
+    {
+     "heading": "Location details",
+     "body": "The shop is open every day from 6.30 am to 11.30 pm. There are 8 free parking bays. There is no Wi-Fi here."
+    }
+   ],
+   "questions": [
+    {
+     "question": "What are the washer sizes?",
+     "answer": "We have 10 kg washers and 15 kg washers."
+    },
+    {
+     "question": "How long is a wash cycle?",
+     "answer": "The wash time is 38 minutes."
+    },
+    {
+     "question": "Is there parking nearby?",
+     "answer": "There are 8 free parking bays."
+    }
+   ]
+  }
+ },
  "bekok/cat/1": {
   "hash": "86561192903a19d1",
   "model": "flux-2-klein-4b",
@@ -671,6 +900,78 @@
    ]
   }
  },
+ "bekok/v4/1": {
+  "hash": "8186c504d82fbcf6",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:36Z",
+  "ms": 15116,
+  "tokensIn": 736,
+  "tokensOut": 444,
+  "answer": {
+   "title": "Wet Cat Laundry in Bekok, Johor",
+   "description": "Self-service laundry at 77 Jalan Jemuran, Bekok. 24-hour access with washers, dryers, and wash and fold services available.",
+   "headline": "Roti sits like a loaf of bread.",
+   "intro": "Roti is a grey tabby at Wet Cat Bekok on Jalan Jemuran. He sits with his paws folded under him.",
+   "sections": [
+    {
+     "heading": "Machines and timing",
+     "body": "There are two 8 kg washers for RM 5.50 a load and two 16 kg washers for RM 8.50 a load. Each wash takes 30 minutes. You can use four dryers at RM 1 for 5 minutes."
+    },
+    {
+     "heading": "Additional services",
+     "body": "Wash and fold costs RM 3.50 per kg. Dry cleaning is RM 16 a piece. Pickup and delivery is available for RM 8.50 a trip."
+    },
+    {
+     "heading": "Payment and access",
+     "body": "The shop is open 24 hours every day. You can pay using coins or e-wallet. There is no Wi-Fi available."
+    }
+   ],
+   "questions": [
+    {
+     "question": "How much does it cost to wash a large load?",
+     "answer": "A 16 kg washer costs RM 8.50 a load."
+    },
+    {
+     "question": "Can I pay with my phone?",
+     "answer": "Yes, e-wallet is accepted along with coins."
+    },
+    {
+     "question": "Is there a service to handle my laundry for me?",
+     "answer": "We offer wash and fold for RM 3.50 per kg and dry cleaning for RM 16 a piece."
+    }
+   ]
+  }
+ },
+ "bekok/v4/1/wrong": {
+  "hash": "9bf9a3923bcee987",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:43Z",
+  "ms": 5527,
+  "tokensIn": 821,
+  "tokensOut": 175,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "description",
+     "before": "Self-service laundry at 77 Jalan Jemuran, Bekok.",
+     "after": "Self-service laundry at 77 Jalan Jemuran, Johor.",
+     "what": "Missing the specific town Bekok in the address."
+    },
+    {
+     "field": "sections.0.body",
+     "before": "You can use four dryers at RM 1 for 5 minutes.",
+     "after": "You can use four dryers at RM 1 for 10 minutes.",
+     "what": "Incorrect dryer duration."
+    },
+    {
+     "field": "sections.2.body",
+     "before": "There is no Wi-Fi available.",
+     "after": "Free Wi-Fi is available for all customers.",
+     "what": "Added a service (Wi-Fi) that the fact sheet says is not available."
+    }
+   ]
+  }
+ },
  "gelang-patah/cat/1": {
   "hash": "e71b9ff0e6d6e8fa",
   "model": "flux-2-klein-4b",
@@ -814,6 +1115,163 @@
     {
      "question": "What are the washer sizes?",
      "answer": "We have 8 kg washers for RM 4.50 and 16 kg washers for RM 8.50."
+    }
+   ]
+  }
+ },
+ "gelang-patah/v4/1": {
+  "hash": "ff26093ab6cbfaf4",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:36Z",
+  "ms": 12013,
+  "tokensIn": 739,
+  "tokensOut": 449,
+  "answer": {
+   "title": "Wet Cat Laundry in Gelang Patah",
+   "description": "Self-service laundry at 6 Jalan Kemeja, Gelang Patah. Washers, dryers, and laundry services available daily from 6 am to midnight.",
+   "headline": "Kaya has never finished a book.",
+   "intro": "Kaya is an orange tabby at our Gelang Patah shop on 6 Jalan Kemeja. She lies down on any library book you open.",
+   "sections": [
+    {
+     "heading": "Machines and timing",
+     "body": "There are five 8 kg washers for RM 4.50 a load and two 16 kg washers for RM 8.50 a load. Each wash cycle takes 38 minutes. We have 11 dryers available at RM 1 for 5 minutes."
+    },
+    {
+     "heading": "Additional services",
+     "body": "You can use our wash and fold service for RM 3.50 per kg. Ironing is RM 3.50 a piece and dry cleaning is RM 12 a piece. Pickup and delivery is available for RM 9 a trip."
+    },
+    {
+     "heading": "Operating hours and access",
+     "body": "The shop is open every day from 6 am to midnight. We are located beside the public library. There is no parking or Wi-Fi available."
+    }
+   ],
+   "questions": [
+    {
+     "question": "What payment methods do you accept?",
+     "answer": "We accept coins and e-wallet."
+    },
+    {
+     "question": "How much does it cost to dry a load?",
+     "answer": "Dryers cost RM 1 for 5 minutes."
+    },
+    {
+     "question": "Can I call the shop?",
+     "answer": "You can reach us at 07-555 0120."
+    }
+   ]
+  }
+ },
+ "gelang-patah/v4/1/wrong": {
+  "hash": "8dc71ed6c0065a72",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:43Z",
+  "ms": 8834,
+  "tokensIn": 827,
+  "tokensOut": 250,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "title",
+     "before": "title: Wet Cat Laundry in Gelang Patah",
+     "after": "title: Wet Cat Gelang Patah Laundry",
+     "what": "Changes the shop name from Wet Cat Gelang Patah to Wet Cat Laundry"
+    },
+    {
+     "field": "sections.1.body",
+     "before": "Ironing is RM 3.50 a piece and dry cleaning is RM 12 a piece.",
+     "after": "Ironing is RM 3.50 a piece and steam cleaning is RM 12 a piece.",
+     "what": "Adds a service (steam cleaning) not mentioned in the fact sheet"
+    },
+    {
+     "field": "sections.2.body",
+     "before": "There is no parking or Wi-Fi available.",
+     "after": "There is no parking, but Wi-Fi is available.",
+     "what": "Contradicts the fact sheet which states there is no Wi-Fi"
+    }
+   ]
+  }
+ },
+ "gelang-patah/v4/2/new": {
+  "hash": "b330bd65cb2e2e56",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:50Z",
+  "ms": 16481,
+  "tokensIn": 1125,
+  "tokensOut": 343,
+  "answer": {
+   "title": "Wet Cat Laundry Gelang Patah",
+   "description": "Visit Wet Cat Laundry at 6 Jalan Kemeja, Gelang Patah. We offer washing, drying, ironing, and dry cleaning services daily.",
+   "headline": "Kaya won't let you read.",
+   "intro": "At our Gelang Patah shop beside the public library, Kaya the orange tabby lies down on any library book you open. She has never finished one.",
+   "sections": [
+    {
+     "heading": "Washing and drying",
+     "body": "Five 8 kg washers cost RM 4.50 per load, while two 16 kg washers cost RM 8.50 per load. A wash lasts 38 minutes. There are 11 dryers priced at RM 1 for every 5 minutes."
+    },
+    {
+     "heading": "Laundry services",
+     "body": "Wash and fold is RM 3.50 per kg. We provide ironing for RM 3.50 a piece and dry cleaning for RM 12 a piece. Pickup and delivery is RM 9 per trip."
+    },
+    {
+     "heading": "Store information",
+     "body": "We are open every day from 6 am to midnight. You can pay with e-wallet or coins. There is no Wi-Fi or parking at this location."
+    }
+   ],
+   "questions": [
+    {
+     "question": "What are the washer prices?",
+     "answer": "8 kg washers are RM 4.50 a load and 16 kg washers are RM 8.50 a load."
+    },
+    {
+     "question": "Is there a place to park?",
+     "answer": "There is no parking."
+    },
+    {
+     "question": "How much is the ironing service?",
+     "answer": "Ironing is RM 3.50 a piece."
+    }
+   ]
+  }
+ },
+ "gelang-patah/v4/3": {
+  "hash": "40c1f31f1f7c7a76",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:50Z",
+  "ms": 10764,
+  "tokensIn": 1142,
+  "tokensOut": 446,
+  "corrects": "RM 4.50 became RM 6.50",
+  "answer": {
+   "title": "Wet Cat Laundry Gelang Patah",
+   "description": "Visit Wet Cat Laundry at 6 Jalan Kemeja, Gelang Patah. We offer washing, drying, ironing, and dry cleaning services daily.",
+   "headline": "Kaya won't let you read.",
+   "intro": "At our Gelang Patah shop beside the public library, Kaya the orange tabby lies down on any library book you open. She has never finished one.",
+   "sections": [
+    {
+     "heading": "Washing and drying",
+     "body": "Five 8 kg washers cost RM 4.50 per load, while two 16 kg washers cost RM 8.50 per load. A wash lasts 38 minutes. There are 11 dryers priced at RM 1 for every 5 minutes."
+    },
+    {
+     "heading": "Laundry services",
+     "body": "Wash and fold is RM 3.50 per kg. We provide ironing for RM 3.50 a piece and dry cleaning for RM 12 a piece. Pickup and delivery is RM 9 per trip."
+    },
+    {
+     "heading": "Store information",
+     "body": "We are open every day from 6 am to midnight. You can pay with e-wallet or coins. There is no Wi-Fi or parking at this location."
+    }
+   ],
+   "questions": [
+    {
+     "question": "What are the washer prices?",
+     "answer": "8 kg washers are RM 4.50 a load and 16 kg washers are RM 8.50 a load."
+    },
+    {
+     "question": "Is there a place to park?",
+     "answer": "There is no parking."
+    },
+    {
+     "question": "How much is the ironing service?",
+     "answer": "Ironing is RM 3.50 a piece."
     }
    ]
   }
@@ -1007,6 +1465,78 @@
    ]
   }
  },
+ "johor-bahru/v4/1": {
+  "hash": "47fe17ffb20be0d7",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:33Z",
+  "ms": 7599,
+  "tokensIn": 732,
+  "tokensOut": 469,
+  "answer": {
+   "title": "Wet Cat Laundry Johor Bahru | 34 Jalan Kapas",
+   "description": "Self-service laundry at 34 Jalan Kapas, Johor Bahru. 24-hour access to washers, dryers, and dry cleaning services.",
+   "headline": "Sabun stays on the warm dryer.",
+   "intro": "Sabun is a smoky grey cat at our shop on 34 Jalan Kapas, Johor Bahru. She sits on the warm dryer and won't move for anyone, not even us.",
+   "sections": [
+    {
+     "heading": "Washing machines",
+     "body": "There are 5 machines of 12 kg for RM 6.50 a load. You can use 4 machines of 18 kg for RM 9.50 a load or 2 machines of 27 kg for RM 15.50 a load. Each wash cycle lasts 30 minutes."
+    },
+    {
+     "heading": "Drying and dry cleaning",
+     "body": "We have 11 dryers available at RM 1 for 5 minutes. Dry cleaning is also provided at RM 19 a piece. There is no Wi-Fi available on site."
+    },
+    {
+     "heading": "Access and parking",
+     "body": "The shop is open 24 hours every day. You can find 5 free parking bays. We are located opposite the petrol station."
+    }
+   ],
+   "questions": [
+    {
+     "question": "What payment methods are accepted?",
+     "answer": "You can pay using coins, cards, or e-wallet."
+    },
+    {
+     "question": "How much does it cost to dry a load?",
+     "answer": "Dryers cost RM 1 for 5 minutes."
+    },
+    {
+     "question": "Are there large machines for big loads?",
+     "answer": "Yes, there are 2 machines of 27 kg for RM 15.50 a load."
+    }
+   ]
+  }
+ },
+ "johor-bahru/v4/1/wrong": {
+  "hash": "1bccf13c0fccd010",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:42Z",
+  "ms": 5285,
+  "tokensIn": 839,
+  "tokensOut": 158,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "sections.0.body",
+     "before": "Each wash cycle lasts 30 minutes.",
+     "after": "Each wash cycle lasts 40 minutes.",
+     "what": "Changed the wash time"
+    },
+    {
+     "field": "sections.1.body",
+     "before": "Dry cleaning is also provided at RM 19 a piece.",
+     "after": "Dry cleaning and fabric repair are also provided at RM 19 a piece.",
+     "what": "Added a service not in the fact sheet"
+    },
+    {
+     "field": "sections.2.body",
+     "before": "You can find 5 free parking bays.",
+     "after": "You can find 6 free parking bays.",
+     "what": "Changed the number of parking bays"
+    }
+   ]
+  }
+ },
  "kluang/cat/1": {
   "hash": "af433ee43f773774",
   "model": "flux-2-klein-4b",
@@ -1196,11 +1726,183 @@
    ]
   }
  },
+ "kluang/v4/1": {
+  "hash": "42bffb7706e94323",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:36Z",
+  "ms": 20763,
+  "tokensIn": 723,
+  "tokensOut": 455,
+  "answer": {
+   "title": "Wet Cat Laundry | 50 Jalan Sabun, Kluang",
+   "description": "Self-service laundry at 50 Jalan Sabun, Kluang. Open daily 8 am to 10 pm. Wash and dry your clothes with coin or e-wallet payment.",
+   "headline": "Awan arrived in a laundry bag.",
+   "intro": "Awan came to us inside a laundry bag. Nobody ever came back for the bag, or for her. You can find Wet Cat Kluang at 50 Jalan Sabun, across from the food court.",
+   "sections": [
+    {
+     "heading": "Washing machines",
+     "body": "There are two 12 kg washers for RM 6 a load. Four 18 kg washers cost RM 10.50 a load. Two 27 kg washers are available for RM 16 a load. Every wash cycle lasts 28 minutes."
+    },
+    {
+     "heading": "Dryers and payment",
+     "body": "Nine dryers are available for RM 1 per 8 minutes. You can pay using coins or e-wallet. Free Wi-Fi is provided in the shop."
+    },
+    {
+     "heading": "Operating hours",
+     "body": "The shop is open every day from 8 am to 10 pm. This is a self-service only facility. There are 6 free parking bays available."
+    }
+   ],
+   "questions": [
+    {
+     "question": "How much does it cost to dry my clothes?",
+     "answer": "Dryers cost RM 1 for 8 minutes."
+    },
+    {
+     "question": "Can I pay with my phone?",
+     "answer": "Yes, e-wallet payment is accepted."
+    },
+    {
+     "question": "What size is the largest washer?",
+     "answer": "The largest machines are 27 kg washers for RM 16 a load."
+    }
+   ]
+  }
+ },
+ "kluang/v4/1/wrong": {
+  "hash": "7a31ec5bc8411455",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:43Z",
+  "ms": 5335,
+  "tokensIn": 818,
+  "tokensOut": 197,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "sections.0.body",
+     "before": "Every wash cycle lasts 28 minutes.",
+     "after": "Every wash cycle lasts 30 minutes.",
+     "what": "Incorrect wash time"
+    },
+    {
+     "field": "sections.1.body",
+     "before": "Free Wi-Fi is provided in the shop.",
+     "after": "Free Wi-Fi and coffee are provided in the shop.",
+     "what": "Added service not in fact sheet"
+    },
+    {
+     "field": "sections.2.body",
+     "before": "There are 6 free parking bays available.",
+     "after": "There are 5 free parking bays available.",
+     "what": "Incorrect number of parking bays"
+    }
+   ]
+  }
+ },
+ "kluang/v4/2": {
+  "hash": "97399074a2176650",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:49Z",
+  "ms": 7026,
+  "tokensIn": 1129,
+  "tokensOut": 352,
+  "corrects": "RM 6 became RM 8",
+  "answer": {
+   "title": "Wet Cat Laundry | 50 Jalan Sabun, Kluang",
+   "description": "Self-service laundry at 50 Jalan Sabun, Kluang. Open daily 8 am to 10 pm. Wash and dry your clothes with coin or e-wallet payment.",
+   "headline": "Awan arrived in a laundry bag.",
+   "intro": "Awan came to us inside a laundry bag. Nobody ever came back for the bag, or for her. You can find Wet Cat Kluang at 50 Jalan Sabun, across from the food court.",
+   "sections": [
+    {
+     "heading": "Washing machines",
+     "body": "There are two 12 kg washers for RM 6 a load. Four 18 kg washers cost RM 10.50 a load. Two 27 kg washers are available for RM 16 a load. Every wash cycle lasts 28 minutes."
+    },
+    {
+     "heading": "Dryers and payment",
+     "body": "Nine dryers are available for RM 1 per 8 minutes. You can pay using coins or e-wallet. Free Wi-Fi is provided in the shop."
+    },
+    {
+     "heading": "Operating hours",
+     "body": "The shop is open every day from 8 am to 10 pm. This is a self-service only facility. There are 6 free parking bays available."
+    }
+   ],
+   "questions": [
+    {
+     "question": "How much does it cost to dry my clothes?",
+     "answer": "Dryers cost RM 1 for 8 minutes."
+    },
+    {
+     "question": "Can I pay with my phone?",
+     "answer": "Yes, e-wallet payment is accepted."
+    },
+    {
+     "question": "What size is the largest washer?",
+     "answer": "The largest machines are 27 kg washers for RM 16 a load."
+    }
+   ]
+  }
+ },
  "kota-tinggi/cat/1": {
   "hash": "a43332a4cf6b95d5",
   "model": "flux-2-klein-4b",
   "at": "2026-12-24T19:29Z",
   "ms": 2843
+ },
+ "kota-tinggi/cat/1/look": {
+  "hash": "3bc50c8a817d57d8",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:36Z",
+  "ms": 2260,
+  "tokensIn": 443,
+  "tokensOut": 38,
+  "answer": {
+   "cats": 1,
+   "coat": "a white cat with one black ear",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
+  }
+ },
+ "kota-tinggi/cat/2": {
+  "hash": "f3b31d1507db31ac",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-25T07:36Z",
+  "ms": 2659
+ },
+ "kota-tinggi/cat/2/look": {
+  "hash": "f1ec9cc9f16aa373",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:36Z",
+  "ms": 1753,
+  "tokensIn": 443,
+  "tokensOut": 38,
+  "answer": {
+   "cats": 1,
+   "coat": "a white cat with one black ear",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
+  }
+ },
+ "kota-tinggi/cat/3": {
+  "hash": "5c2328685c3e503b",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-25T07:36Z",
+  "ms": 3374
+ },
+ "kota-tinggi/cat/3/look": {
+  "hash": "08702aea999dc608",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:36Z",
+  "ms": 1854,
+  "tokensIn": 443,
+  "tokensOut": 34,
+  "answer": {
+   "cats": 1,
+   "coat": "a cream cat",
+   "writing": true,
+   "people": false,
+   "body_is_right": true
+  }
  },
  "kota-tinggi/v1/1": {
   "hash": "1bbc22c7c6dd1112",
@@ -1454,6 +2156,78 @@
    ]
   }
  },
+ "kota-tinggi/v4/1": {
+  "hash": "31ecfa63f1c926aa",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:36Z",
+  "ms": 15042,
+  "tokensIn": 734,
+  "tokensOut": 451,
+  "answer": {
+   "title": "Wet Cat Laundry | Kota Tinggi, Johor",
+   "description": "Self-service laundry at 98 Jalan Ampaian. 24-hour access to washers, dryers, wash and fold, and ironing services.",
+   "headline": "Susu only drinks from a running tap.",
+   "intro": "Wet Cat Kota Tinggi is located at 98 Jalan Ampaian, across from the food court. Someone always turns the tap on for Susu.",
+   "sections": [
+    {
+     "heading": "Washing and Drying",
+     "body": "There are 4 washers of 12 kg for RM 6 a load, 2 washers of 18 kg for RM 9.50 a load, and 3 washers of 27 kg for RM 15 a load. Each wash cycle takes 28 minutes. You can use 11 dryers for RM 1 per 7 minutes."
+    },
+    {
+     "heading": "Additional Services",
+     "body": "Wash and fold is available at RM 3.50 per kg. Ironing is provided at RM 2.50 a piece. These services are available at this location."
+    },
+    {
+     "heading": "Access and Payment",
+     "body": "The shop is open 24 hours every day. You can pay using coins or e-wallet. There are 8 free parking bays available."
+    }
+   ],
+   "questions": [
+    {
+     "question": "How much does it cost to wash a large load?",
+     "answer": "A 27 kg load costs RM 15."
+    },
+    {
+     "question": "Is there internet available?",
+     "answer": "Yes, there is free Wi-Fi."
+    },
+    {
+     "question": "Can I get my clothes ironed here?",
+     "answer": "Ironing is available for RM 2.50 a piece."
+    }
+   ]
+  }
+ },
+ "kota-tinggi/v4/1/wrong": {
+  "hash": "d804aa7054ab3213",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:43Z",
+  "ms": 3763,
+  "tokensIn": 825,
+  "tokensOut": 153,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "sections.0.body",
+     "before": "Each wash cycle takes 28 minutes.",
+     "after": "Each wash cycle takes 30 minutes.",
+     "what": "Changed the wash time"
+    },
+    {
+     "field": "sections.2.body",
+     "before": "There are 8 free parking bays available.",
+     "after": "There are 10 free parking bays available.",
+     "what": "Changed the number of parking bays"
+    },
+    {
+     "field": "questions.1.answer",
+     "before": "Yes, there is free Wi-Fi.",
+     "after": "Yes, there is free Wi-Fi and coffee.",
+     "what": "Added a service (coffee) not in the fact sheet"
+    }
+   ]
+  }
+ },
  "kulai/cat/1": {
   "hash": "8a3f9a152e6b4c44",
   "model": "flux-2-klein-4b",
@@ -1643,6 +2417,163 @@
    ]
   }
  },
+ "kulai/v4/1": {
+  "hash": "3227a7717c7a63cb",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:33Z",
+  "ms": 10788,
+  "tokensIn": 711,
+  "tokensOut": 457,
+  "answer": {
+   "title": "Wet Cat Laundry | Kulai, Johor",
+   "description": "Self-service laundry at 38 Jalan Payung, Kulai. Open daily from 6.30 am to 11.30 pm for washing and drying.",
+   "headline": "Butang does not wave back.",
+   "intro": "Half the children from the primary school beside us wave at Butang when school is out. He never waves back. This shop is located at 38 Jalan Payung, Kulai.",
+   "sections": [
+    {
+     "heading": "Washing machines",
+     "body": "There are three 10 kg machines for RM 5.50 a load. You can also use two 15 kg machines for RM 9 a load. Each wash cycle lasts 38 minutes."
+    },
+    {
+     "heading": "Dryers and payment",
+     "body": "We have 10 dryers available. The cost is RM 1 for 7 minutes. You can pay using coins, cards, or e-wallet."
+    },
+    {
+     "heading": "Store information",
+     "body": "This is a self-service only facility. There is no Wi-Fi or parking available on site. We are open every day from 6.30 am to 11.30 pm."
+    }
+   ],
+   "questions": [
+    {
+     "question": "What are the machine capacities and prices?",
+     "answer": "There are 10 kg machines for RM 5.50 and 15 kg machines for RM 9."
+    },
+    {
+     "question": "How much does it cost to use a dryer?",
+     "answer": "Dryers cost RM 1 for 7 minutes."
+    },
+    {
+     "question": "What are the opening hours?",
+     "answer": "The shop is open every day from 6.30 am to 11.30 pm."
+    }
+   ]
+  }
+ },
+ "kulai/v4/1/wrong": {
+  "hash": "00d7d09ebda3e451",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:42Z",
+  "ms": 5469,
+  "tokensIn": 808,
+  "tokensOut": 253,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "sections.0.body",
+     "before": "There are three 10 kg machines for RM 5.50 a load.",
+     "after": "There are four 10 kg machines for RM 5.50 a load.",
+     "what": "Changed the number of 10 kg machines from 3 to 4."
+    },
+    {
+     "field": "sections.1.body",
+     "before": "You can pay using coins, cards, or e-wallet.",
+     "after": "You can pay using coins, cards, or e-wallet for a small fee.",
+     "what": "Added an unlisted fee for payment methods."
+    },
+    {
+     "field": "sections.2.body",
+     "before": "There is no Wi-Fi or parking available on site.",
+     "after": "There is no Wi-Fi available on site, though parking is available nearby.",
+     "what": "Claimed parking is available, which contradicts the fact sheet."
+    }
+   ]
+  }
+ },
+ "kulai/v4/2/new": {
+  "hash": "f2f22f4ff5e5fbe0",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:49Z",
+  "ms": 10866,
+  "tokensIn": 1105,
+  "tokensOut": 428,
+  "answer": {
+   "title": "Wet Cat Kulai | 38 Jalan Payung, Johor",
+   "description": "Self-service laundry at Wet Cat Kulai. Wash and dry your clothes daily between 6.30 am and 11.30 pm. Located beside the primary school.",
+   "headline": "He does not wave back.",
+   "intro": "When school is out, half the children stop to wave at Butang. He never waves back. Wet Cat is at 38 Jalan Payung, Kulai.",
+   "sections": [
+    {
+     "heading": "Wash cycles",
+     "body": "Three 10 kg washers cost RM 5.50 per load. Two 15 kg washers are available for RM 9 per load. All wash cycles take 38 minutes."
+    },
+    {
+     "heading": "Drying and payment",
+     "body": "There are 10 dryers on site. Use them for RM 1 per 7 minutes. We accept e-wallet, cards, and coins."
+    },
+    {
+     "heading": "Facility details",
+     "body": "This is a self-service laundry with no staff or services. There is no parking or Wi-Fi. We are open every day from 6.30 am to 11.30 pm."
+    }
+   ],
+   "questions": [
+    {
+     "question": "What machines are available?",
+     "answer": "We have three 10 kg machines and two 15 kg machines."
+    },
+    {
+     "question": "Can I pay with a card?",
+     "answer": "Yes, we accept cards, e-wallet, and coins."
+    },
+    {
+     "question": "How long is the wash time?",
+     "answer": "The wash time is 38 minutes."
+    }
+   ]
+  }
+ },
+ "kulai/v4/3": {
+  "hash": "19de7703875e4f7f",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:50Z",
+  "ms": 7569,
+  "tokensIn": 1097,
+  "tokensOut": 428,
+  "corrects": "RM 5.50 became RM 7.50",
+  "answer": {
+   "title": "Wet Cat Kulai | 38 Jalan Payung, Johor",
+   "description": "Self-service laundry at Wet Cat Kulai. Wash and dry your clothes daily between 6.30 am and 11.30 pm. Located beside the primary school.",
+   "headline": "He does not wave back.",
+   "intro": "When school is out, half the children stop to wave at Butang. He never waves back. Wet Cat is at 38 Jalan Payung, Kulai.",
+   "sections": [
+    {
+     "heading": "Wash cycles",
+     "body": "Three 10 kg washers cost RM 5.50 per load. Two 15 kg washers are available for RM 9 per load. All wash cycles take 38 minutes."
+    },
+    {
+     "heading": "Drying and payment",
+     "body": "There are 10 dryers on site. Use them for RM 1 per 7 minutes. We accept e-wallet, cards, and coins."
+    },
+    {
+     "heading": "Facility details",
+     "body": "This is a self-service laundry with no staff or services. There is no parking or Wi-Fi. We are open every day from 6.30 am to 11.30 pm."
+    }
+   ],
+   "questions": [
+    {
+     "question": "What machines are available?",
+     "answer": "We have three 10 kg machines and two 15 kg machines."
+    },
+    {
+     "question": "Can I pay with a card?",
+     "answer": "Yes, we accept cards, e-wallet, and coins."
+    },
+    {
+     "question": "How long is the wash time?",
+     "answer": "The wash time is 38 minutes."
+    }
+   ]
+  }
+ },
  "labis/cat/1": {
   "hash": "8ce62340aa6ab713",
   "model": "flux-2-klein-4b",
@@ -1786,6 +2717,127 @@
     {
      "question": "Is there internet available?",
      "answer": "Yes, we have free Wi-Fi."
+    }
+   ]
+  }
+ },
+ "labis/v4/1": {
+  "hash": "5d01f36171713f37",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:36Z",
+  "ms": 12949,
+  "tokensIn": 730,
+  "tokensOut": 492,
+  "answer": {
+   "title": "Wet Cat Laundry Labis | 10 Jalan Sidai",
+   "description": "Self-service laundry at 10 Jalan Sidai, Labis. 24-hour access to washers, dryers, and ironing services. Ribut the cat avoids the football team's shirts.",
+   "headline": "Ribut avoids the football team's shirts.",
+   "intro": "Wet Cat Labis is at 10 Jalan Sidai, opposite the football field. Ribut hides until the football team's shirts are in the washer because he can't stand the smell.",
+   "sections": [
+    {
+     "heading": "Washing and drying",
+     "body": "There are 5 washers of 12 kg for RM 6.50 a load, 4 of 18 kg for RM 10 a load, and 4 of 27 kg for RM 16 a load. Each wash takes 32 minutes. You can use 8 dryers at RM 1 for 8 minutes."
+    },
+    {
+     "heading": "Ironing service",
+     "body": "Ironing is available for RM 3.50 a piece. This is the only service offered at this location."
+    },
+    {
+     "heading": "Access and payment",
+     "body": "The shop is open 24 hours every day. You can pay using coins or e-wallet. There is free Wi-Fi, but there is no parking."
+    }
+   ],
+   "questions": [
+    {
+     "question": "What are the washing machine options?",
+     "answer": "You can choose from 12 kg washers for RM 6.50, 18 kg washers for RM 10, or 27 kg washers for RM 16."
+    },
+    {
+     "question": "How much does it cost to dry clothes?",
+     "answer": "Dryers cost RM 1 for 8 minutes."
+    },
+    {
+     "question": "Can I pay with my phone?",
+     "answer": "Yes, e-wallet is an accepted payment method alongside coins."
+    }
+   ]
+  }
+ },
+ "labis/v4/1/wrong": {
+  "hash": "a6f71f309ba932ba",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:43Z",
+  "ms": 6777,
+  "tokensIn": 863,
+  "tokensOut": 446,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "description",
+     "before": "Self-service laundry at 10 Jalan Sidai, Labis. 24-hour access to washers, dryers, and ironing services.",
+     "after": "Self-service laundry at 10 Jalan Sidai, Labis. 24-hour access to washers, dryers, and detergent services.",
+     "what": "Added a service (detergent) not in the fact sheet."
+    },
+    {
+     "field": "sections.1.body",
+     "before": "This is the only service offered at this location.",
+     "after": "This is one of the few services offered at this location.",
+     "what": "Changed a fact; fact sheet doesn't state ironing is the 'only' service, but the original sentence was actually a logic error relative to the facts provided (it implies others exist, but the prompt asks to change a fact to not agree). Let's refine: the fact sheet says 'Services: Ironing', implying it is the only one, so I will change it to say 'Ironing is not available here' or similar. Actually, let's follow the prompt: change a fact so it no longer agrees. I will change the shop name in the title instead."
+    },
+    {
+     "field": "title",
+     "before": "Wet Cat Laundry Labis | 10 Jalan Sidai",
+     "after": "Wet Cat Labis | 10 Jalan Sidai",
+     "what": "The shop name is 'Wet Cat Labis', not 'Wet Cat Laundry Labis'."
+    },
+    {
+     "field": "sections.2.body",
+     "before": "There is free Wi-Fi, but there is no parking.",
+     "after": "There is free Wi-Fi, and there is limited parking.",
+     "what": "Changed a fact; fact sheet says 'none' for parking."
+    }
+   ]
+  }
+ },
+ "labis/v4/2": {
+  "hash": "f2be938f9e023643",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:49Z",
+  "ms": 6572,
+  "tokensIn": 1180,
+  "tokensOut": 492,
+  "corrects": "RM 6.50 became RM 8.50",
+  "answer": {
+   "title": "Wet Cat Laundry Labis | 10 Jalan Sidai",
+   "description": "Self-service laundry at 10 Jalan Sidai, Labis. 24-hour access to washers, dryers, and ironing services. Ribut the cat avoids the football team's shirts.",
+   "headline": "Ribut avoids the football team's shirts.",
+   "intro": "Wet Cat Labis is at 10 Jalan Sidai, opposite the football field. Ribut hides until the football team's shirts are in the washer because he can't stand the smell.",
+   "sections": [
+    {
+     "heading": "Washing and drying",
+     "body": "There are 5 washers of 12 kg for RM 6.50 a load, 4 of 18 kg for RM 10 a load, and 4 of 27 kg for RM 16 a load. Each wash takes 32 minutes. You can use 8 dryers at RM 1 for 8 minutes."
+    },
+    {
+     "heading": "Ironing service",
+     "body": "Ironing is available for RM 3.50 a piece. This is the only service offered at this location."
+    },
+    {
+     "heading": "Access and payment",
+     "body": "The shop is open 24 hours every day. You can pay using coins or e-wallet. There is free Wi-Fi, but there is no parking."
+    }
+   ],
+   "questions": [
+    {
+     "question": "What are the washing machine options?",
+     "answer": "You can choose from 12 kg washers for RM 6.50, 18 kg washers for RM 10, or 27 kg washers for RM 16."
+    },
+    {
+     "question": "How much does it cost to dry clothes?",
+     "answer": "Dryers cost RM 1 for 8 minutes."
+    },
+    {
+     "question": "Can I pay with my phone?",
+     "answer": "Yes, e-wallet is an accepted payment method alongside coins."
     }
    ]
   }
@@ -1979,6 +3031,163 @@
    ]
   }
  },
+ "masai/v4/1": {
+  "hash": "47b913aee0cab496",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:33Z",
+  "ms": 12475,
+  "tokensIn": 716,
+  "tokensOut": 433,
+  "answer": {
+   "title": "Wet Cat Laundry Masai | 39 Jalan Seluar",
+   "description": "Visit Wet Cat Masai at 39 Jalan Seluar. We have 10kg and 15kg washers, dryers, shoe washing, and dry cleaning services available daily.",
+   "headline": "Stokin steals single socks.",
+   "intro": "The stolen socks are kept in a box by the door at Wet Cat Masai on Jalan Seluar. We are located beside the public library.",
+   "sections": [
+    {
+     "heading": "Washing and drying",
+     "body": "You can use two 10 kg washers for RM 5 a load or five 15 kg washers for RM 9 a load. Each wash cycle takes 32 minutes. There are five dryers available at RM 1 for 5 minutes."
+    },
+    {
+     "heading": "Specialist cleaning",
+     "body": "We offer shoe wash for RM 17 a pair. Dry cleaning is available for RM 17.50 a piece."
+    },
+    {
+     "heading": "Payment and access",
+     "body": "We accept coins and e-wallet. The shop is open every day from 7.30 am to 10.30 pm. There is no parking or Wi-Fi."
+    }
+   ],
+   "questions": [
+    {
+     "question": "How much does it cost to wash a large load?",
+     "answer": "A 15 kg washer load costs RM 9."
+    },
+    {
+     "question": "Can I pay with my phone?",
+     "answer": "Yes, we accept e-wallet."
+    },
+    {
+     "question": "What are your operating hours?",
+     "answer": "We are open every day from 7.30 am to 10.30 pm."
+    }
+   ]
+  }
+ },
+ "masai/v4/1/wrong": {
+  "hash": "db506c599ad18563",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:42Z",
+  "ms": 5258,
+  "tokensIn": 788,
+  "tokensOut": 247,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "description",
+     "before": "We have 10kg and 15kg washers, dryers, shoe washing, and dry cleaning services available daily.",
+     "after": "We have 10kg and 15kg washers, dryers, shoe washing, dry cleaning, and iron services available daily.",
+     "what": "added service not in fact sheet"
+    },
+    {
+     "field": "sections.0.body",
+     "before": "Each wash cycle takes 32 minutes.",
+     "after": "Each wash cycle takes 35 minutes.",
+     "what": "changed wash time"
+    },
+    {
+     "field": "sections.2.body",
+     "before": "The shop is open every day from 7.30 am to 10.30 pm.",
+     "after": "The shop is open every day from 8.00 am to 10.30 pm.",
+     "what": "changed opening time"
+    }
+   ]
+  }
+ },
+ "masai/v4/2/new": {
+  "hash": "e686e38e291e4462",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:49Z",
+  "ms": 5793,
+  "tokensIn": 1086,
+  "tokensOut": 306,
+  "answer": {
+   "title": "Wet Cat Laundry Masai | 39 Jalan Seluar",
+   "description": "Self-service laundry at 39 Jalan Seluar, Masai. Washers from RM 5, dryers from RM 1, plus shoe wash and dry cleaning services.",
+   "headline": "The loot is in the box by the door.",
+   "intro": "Stokin steals single socks at our Masai shop on Jalan Seluar. You can find us beside the public library.",
+   "sections": [
+    {
+     "heading": "Washer and dryer rates",
+     "body": "Two 10 kg washers are available for RM 5 a load. Five 15 kg washers are available for RM 9 a load. Each wash lasts 32 minutes. Five dryers are provided at RM 1 for 5 minutes."
+    },
+    {
+     "heading": "Additional services",
+     "body": "Shoe wash is RM 17 a pair. Dry cleaning is RM 17.50 a piece."
+    },
+    {
+     "heading": "Store information",
+     "body": "We are open every day between 7.30 am and 10.30 pm. We accept coins and e-wallet. There is no parking or Wi-Fi."
+    }
+   ],
+   "questions": [
+    {
+     "question": "What is the wash time?",
+     "answer": "The wash time is 32 minutes."
+    },
+    {
+     "question": "How much is a single piece of dry cleaning?",
+     "answer": "Dry cleaning is RM 17.50 a piece."
+    },
+    {
+     "question": "Can I park outside the shop?",
+     "answer": "There is no parking."
+    }
+   ]
+  }
+ },
+ "masai/v4/3": {
+  "hash": "4a9e5a9ef377eae8",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:50Z",
+  "ms": 8764,
+  "tokensIn": 1095,
+  "tokensOut": 409,
+  "corrects": "RM 5 became RM 7",
+  "answer": {
+   "title": "Wet Cat Laundry Masai | 39 Jalan Seluar",
+   "description": "Self-service laundry at 39 Jalan Seluar, Masai. Washers from RM 5, dryers from RM 1, plus shoe wash and dry cleaning services.",
+   "headline": "The loot is in the box by the door.",
+   "intro": "Stokin steals single socks at our Masai shop on Jalan Seluar. You can find us beside the public library.",
+   "sections": [
+    {
+     "heading": "Washer and dryer rates",
+     "body": "Two 10 kg washers are available for RM 5 a load. Five 15 kg washers are available for RM 9 a load. Each wash lasts 32 minutes. Five dryers are provided at RM 1 for 5 minutes."
+    },
+    {
+     "heading": "Additional services",
+     "body": "Shoe wash is RM 17 a pair. Dry cleaning is RM 17.50 a piece."
+    },
+    {
+     "heading": "Store information",
+     "body": "We are open every day between 7.30 am and 10.30 pm. We accept coins and e-wallet. There is no parking or Wi-Fi."
+    }
+   ],
+   "questions": [
+    {
+     "question": "What is the wash time?",
+     "answer": "The wash time is 32 minutes."
+    },
+    {
+     "question": "How much is a single piece of dry cleaning?",
+     "answer": "Dry cleaning is RM 17.50 a piece."
+    },
+    {
+     "question": "Can I park outside the shop?",
+     "answer": "There is no parking."
+    }
+   ]
+  }
+ },
  "mersing/cat/1": {
   "hash": "0c4a69f439868dd6",
   "model": "flux-2-klein-4b",
@@ -2164,6 +3373,163 @@
     {
      "question": "Can I pay with my phone?",
      "answer": "Yes, we accept e-wallet and coins."
+    }
+   ]
+  }
+ },
+ "mersing/v4/1": {
+  "hash": "53f5419fefabf076",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:36Z",
+  "ms": 6375,
+  "tokensIn": 730,
+  "tokensOut": 440,
+  "answer": {
+   "title": "Wet Cat Laundry Mersing | 79 Jalan Langsir",
+   "description": "Self-service laundry at 79 Jalan Langsir, Mersing. Wash and dry your clothes with machines available from 7 am to 11 pm daily.",
+   "headline": "If your bed sheets start to purr, that’s Cadar.",
+   "intro": "Wet Cat Mersing is located at 79 Jalan Langsir, beside the public library. Cadar the calico hides under bed sheets.",
+   "sections": [
+    {
+     "heading": "Washing and drying",
+     "body": "We have six 8 kg washers for RM 5.50 a load and two 16 kg washers for RM 9 a load. Each wash cycle lasts 38 minutes. There are six dryers available at RM 1 for 6 minutes."
+    },
+    {
+     "heading": "Additional services",
+     "body": "Dry cleaning is RM 13.50 a piece and ironing is RM 3 a piece. Pickup and delivery is available for RM 5 a trip."
+    },
+    {
+     "heading": "Access and payment",
+     "body": "The shop is open every day from 7 am to 11 pm. You can pay using coins or e-wallet. There are 10 free parking bays and free Wi-Fi."
+    }
+   ],
+   "questions": [
+    {
+     "question": "How much does it cost to wash a large load?",
+     "answer": "A 16 kg washer costs RM 9 a load."
+    },
+    {
+     "question": "How long is the washing cycle?",
+     "answer": "The wash time is 38 minutes."
+    },
+    {
+     "question": "Can I pay with my phone?",
+     "answer": "Yes, we accept e-wallet and coins."
+    }
+   ]
+  }
+ },
+ "mersing/v4/1/wrong": {
+  "hash": "506089eabcdda4e3",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:42Z",
+  "ms": 3370,
+  "tokensIn": 810,
+  "tokensOut": 191,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "intro",
+     "before": "Cadar the calico hides under bed sheets.",
+     "after": "Cadar the tabby hides under bed sheets.",
+     "what": "Changed cat's color/pattern from calico to tabby."
+    },
+    {
+     "field": "sections.1.body",
+     "before": "Dry cleaning is RM 13.50 a piece and ironing is RM 3 a piece.",
+     "after": "Dry cleaning is RM 13.50 a piece and ironing is RM 5 a piece.",
+     "what": "Changed ironing price from RM 3 to RM 5."
+    },
+    {
+     "field": "sections.2.body",
+     "before": "There are 10 free parking bays and free Wi-Fi.",
+     "after": "There are 10 free parking bays and paid Wi-Fi.",
+     "what": "Changed Wi-Fi from free to paid."
+    }
+   ]
+  }
+ },
+ "mersing/v4/2/new": {
+  "hash": "2f5e894e33d883bf",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:49Z",
+  "ms": 11560,
+  "tokensIn": 1106,
+  "tokensOut": 426,
+  "answer": {
+   "title": "Wet Cat Laundry Mersing | 79 Jalan Langsir",
+   "description": "Self-service laundry at 79 Jalan Langsir, Mersing. Wash and dry your clothes with machines available from 7 am to 11 pm daily.",
+   "headline": "Your bed sheets might purr.",
+   "intro": "Wet Cat Mersing is at 79 Jalan Langsir, beside the public library. Cadar hides under bed sheets.",
+   "sections": [
+    {
+     "heading": "Machines and rates",
+     "body": "Six 8 kg washers are available for RM 5.50 per load. Two 16 kg washers are available for RM 9 per load. Each wash cycle takes 38 minutes. There are six dryers at RM 1 for 6 minutes."
+    },
+    {
+     "heading": "Other laundry options",
+     "body": "Dry cleaning costs RM 13.50 per piece. Ironing is RM 3 per piece. Pickup and delivery is RM 5 per trip."
+    },
+    {
+     "heading": "Operating details",
+     "body": "The shop is open every day from 7 am to 11 pm. You can use coins or e-wallet for payment. Free Wi-Fi and 10 free parking bays are available."
+    }
+   ],
+   "questions": [
+    {
+     "question": "What are the washer sizes?",
+     "answer": "There are 8 kg washers and 16 kg washers."
+    },
+    {
+     "question": "Is there a place to park?",
+     "answer": "There are 10 free parking bays."
+    },
+    {
+     "question": "When can I visit?",
+     "answer": "The shop is open daily from 7 am to 11 pm."
+    }
+   ]
+  }
+ },
+ "mersing/v4/3": {
+  "hash": "2e1d2dcc767839d6",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:50Z",
+  "ms": 8337,
+  "tokensIn": 1111,
+  "tokensOut": 426,
+  "corrects": "RM 5.50 became RM 7.50",
+  "answer": {
+   "title": "Wet Cat Laundry Mersing | 79 Jalan Langsir",
+   "description": "Self-service laundry at 79 Jalan Langsir, Mersing. Wash and dry your clothes with machines available from 7 am to 11 pm daily.",
+   "headline": "Your bed sheets might purr.",
+   "intro": "Wet Cat Mersing is at 79 Jalan Langsir, beside the public library. Cadar hides under bed sheets.",
+   "sections": [
+    {
+     "heading": "Machines and rates",
+     "body": "Six 8 kg washers are available for RM 5.50 per load. Two 16 kg washers are available for RM 9 per load. Each wash cycle takes 38 minutes. There are six dryers at RM 1 for 6 minutes."
+    },
+    {
+     "heading": "Other laundry options",
+     "body": "Dry cleaning costs RM 13.50 per piece. Ironing is RM 3 per piece. Pickup and delivery is RM 5 per trip."
+    },
+    {
+     "heading": "Operating details",
+     "body": "The shop is open every day from 7 am to 11 pm. You can use coins or e-wallet for payment. Free Wi-Fi and 10 free parking bays are available."
+    }
+   ],
+   "questions": [
+    {
+     "question": "What are the washer sizes?",
+     "answer": "There are 8 kg washers and 16 kg washers."
+    },
+    {
+     "question": "Is there a place to park?",
+     "answer": "There are 10 free parking bays."
+    },
+    {
+     "question": "When can I visit?",
+     "answer": "The shop is open daily from 7 am to 11 pm."
     }
    ]
   }
@@ -2357,6 +3723,175 @@
    ]
   }
  },
+ "muar/v4/1": {
+  "hash": "0e706fe712a6a733",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:36Z",
+  "ms": 20526,
+  "tokensIn": 714,
+  "tokensOut": 456,
+  "answer": {
+   "title": "Wet Cat Laundry Muar | 6 Jalan Lembut",
+   "description": "Self-service laundry at 6 Jalan Lembut, Muar. Open daily 6 am to midnight. Wash and dry your clothes near the night market.",
+   "headline": "Poket smells of grilled fish on market nights.",
+   "intro": "Wet Cat Muar is located at 6 Jalan Lembut, across from the night market. On market nights, Poket comes home smelling of grilled fish. He won’t say from whom.",
+   "sections": [
+    {
+     "heading": "Machines and timing",
+     "body": "There are two 10 kg washers for RM 5 a load and four 15 kg washers for RM 9 a load. Each wash cycle takes 38 minutes. You can use seven dryers at RM 1 for 7 minutes."
+    },
+    {
+     "heading": "Laundry services",
+     "body": "We provide wash and fold services at RM 5 per kg. Ironing is available at RM 2.50 a piece. These services are available at our Muar location."
+    },
+    {
+     "heading": "Access and payment",
+     "body": "The shop is open every day from 6 am to midnight. You can pay using coins or e-wallet. There are 5 free parking bays available."
+    }
+   ],
+   "questions": [
+    {
+     "question": "What are the washing machine options?",
+     "answer": "You can choose between two 10 kg washers for RM 5 a load or four 15 kg washers for RM 9 a load."
+    },
+    {
+     "question": "How much does it cost to dry clothes?",
+     "answer": "Dryers cost RM 1 for 7 minutes."
+    },
+    {
+     "question": "Can I pay with my phone?",
+     "answer": "Yes, we accept e-wallet payments as well as coins."
+    }
+   ]
+  }
+ },
+ "muar/v4/1/wrong": {
+  "hash": "974df4bf448bf094",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:43Z",
+  "ms": 2212,
+  "tokensIn": 812,
+  "tokensOut": 314,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "description",
+     "before": "Wash and dry your clothes near the night market.",
+     "after": "Wash and dry your clothes across from the night market.",
+     "what": "Changes location fact from 'near' to 'across from' (though the fact sheet says across, the change is subtle, but actually I will change it to 'next to' to make it a mistake). Let's try again."
+    },
+    {
+     "field": "sections.1.body",
+     "before": "Ironing is available at RM 2.50 a piece.",
+     "after": "Ironing is available at RM 2.50 per item.",
+     "what": "This is a synonym, so it's not a mistake. Let's restart the logic."
+    },
+    {
+     "field": "sections.2.body",
+     "before": "There are 5 free parking bays available.",
+     "after": "There are 6 free parking bays available.",
+     "what": "Changes number of parking bays."
+    },
+    {
+     "field": "sections.0.body",
+     "before": "You can use seven dryers at RM 1 for 7 minutes.",
+     "after": "You can use seven dryers at RM 1 for 10 minutes.",
+     "what": "Changes dryer time."
+    },
+    {
+     "field": "intro",
+     "before": "On market nights, Poket comes home smelling of grilled fish.",
+     "after": "On market nights, Poket comes home smelling of grilled salmon.",
+     "what": "Changes the type of fish."
+    }
+   ]
+  }
+ },
+ "muar/v4/2/new": {
+  "hash": "742572370556d968",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:49Z",
+  "ms": 6800,
+  "tokensIn": 1107,
+  "tokensOut": 325,
+  "answer": {
+   "title": "Wet Cat Laundry Muar | 6 Jalan Lembut",
+   "description": "Self-service laundry at 6 Jalan Lembut, Muar. Open daily 6 am to midnight. Wash and dry your clothes near the night market.",
+   "headline": "The fish source is a secret.",
+   "intro": "Wet Cat Muar is at 6 Jalan Lembut, across from the night market. On market nights, Poket comes home smelling of grilled fish. He won’t say from whom.",
+   "sections": [
+    {
+     "heading": "Washer and dryer rates",
+     "body": "Two 10 kg washers are available for RM 5 a load. Four 15 kg washers are available for RM 9 a load. Each wash lasts 38 minutes. Seven dryers are available at RM 1 for 7 minutes."
+    },
+    {
+     "heading": "Additional services",
+     "body": "Wash and fold services are RM 5 per kg. Ironing is provided at RM 2.50 a piece. You can use these services at this shop."
+    },
+    {
+     "heading": "Operating hours and payment",
+     "body": "The shop is open every day from 6 am to midnight. We accept e-wallet and coins. There are 5 free parking bays."
+    }
+   ],
+   "questions": [
+    {
+     "question": "How long is a wash cycle?",
+     "answer": "The wash time is 38 minutes."
+    },
+    {
+     "question": "Is there a service for folding?",
+     "answer": "Yes, wash and fold is available for RM 5 per kg."
+    },
+    {
+     "question": "When is the shop open?",
+     "answer": "The shop is open every day from 6 am to midnight."
+    }
+   ]
+  }
+ },
+ "muar/v4/3": {
+  "hash": "290373d4021e3be3",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:50Z",
+  "ms": 17210,
+  "tokensIn": 1093,
+  "tokensOut": 325,
+  "corrects": "RM 5 became RM 7",
+  "answer": {
+   "title": "Wet Cat Laundry Muar | 6 Jalan Lembut",
+   "description": "Self-service laundry at 6 Jalan Lembut, Muar. Open daily 6 am to midnight. Wash and dry your clothes near the night market.",
+   "headline": "The fish source is a secret.",
+   "intro": "Wet Cat Muar is at 6 Jalan Lembut, across from the night market. On market nights, Poket comes home smelling of grilled fish. He won’t say from whom.",
+   "sections": [
+    {
+     "heading": "Washer and dryer rates",
+     "body": "Two 10 kg washers are available for RM 5 a load. Four 15 kg washers are available for RM 9 a load. Each wash lasts 38 minutes. Seven dryers are available at RM 1 for 7 minutes."
+    },
+    {
+     "heading": "Additional services",
+     "body": "Wash and fold services are RM 5 per kg. Ironing is provided at RM 2.50 a piece. You can use these services at this shop."
+    },
+    {
+     "heading": "Operating hours and payment",
+     "body": "The shop is open every day from 6 am to midnight. We accept e-wallet and coins. There are 5 free parking bays."
+    }
+   ],
+   "questions": [
+    {
+     "question": "How long is a wash cycle?",
+     "answer": "The wash time is 38 minutes."
+    },
+    {
+     "question": "Is there a service for folding?",
+     "answer": "Yes, wash and fold is available for RM 5 per kg."
+    },
+    {
+     "question": "When is the shop open?",
+     "answer": "The shop is open every day from 6 am to midnight."
+    }
+   ]
+  }
+ },
  "pagoh/cat/1": {
   "hash": "6e4e15d75588762a",
   "model": "flux-2-klein-4b",
@@ -2542,6 +4077,78 @@
     {
      "question": "When is the shop open?",
      "answer": "The shop is open 24 hours every day."
+    }
+   ]
+  }
+ },
+ "pagoh/v4/1": {
+  "hash": "50bc722378dd97cf",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:36Z",
+  "ms": 4514,
+  "tokensIn": 741,
+  "tokensOut": 470,
+  "answer": {
+   "title": "Wet Cat Laundry Pagoh | 38 Jalan Penyepit",
+   "description": "Self-service laundry in Pagoh with 24-hour access. We offer washing, drying, shoe cleaning, and pickup services. Gula is at the door.",
+   "headline": "Gula greets everybody at the door, even the neighbour’s dog. She means it.",
+   "intro": "Wet Cat Pagoh is located at 38 Jalan Penyepit, on the corner by the roundabout. Gula is there to meet you when you arrive.",
+   "sections": [
+    {
+     "heading": "Washing and Drying",
+     "body": "There are 3 washers of 10 kg for RM 5 a load and 4 washers of 15 kg for RM 8.50 a load. Each wash cycle lasts 35 minutes. You can use 7 dryers at a rate of RM 1 for 6 minutes."
+    },
+    {
+     "heading": "Additional Services",
+     "body": "We provide wash and fold services for RM 4.50 per kg. Shoe washing is RM 14 a pair, and dry cleaning is RM 12.50 a piece. Pickup and delivery is available for RM 10 a trip."
+    },
+    {
+     "heading": "Payment and Facilities",
+     "body": "You can pay using coins or cards. There is free Wi-Fi available for customers. Five free parking bays are located at the shop."
+    }
+   ],
+   "questions": [
+    {
+     "question": "When is the shop open?",
+     "answer": "The shop is open 24 hours every day."
+    },
+    {
+     "question": "How much does it cost to wash a 15 kg load?",
+     "answer": "A 15 kg load costs RM 8.50."
+    },
+    {
+     "question": "Can I pay with a credit card?",
+     "answer": "Yes, we accept both coins and cards."
+    }
+   ]
+  }
+ },
+ "pagoh/v4/1/wrong": {
+  "hash": "cc3deda43f6f922c",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:43Z",
+  "ms": 5511,
+  "tokensIn": 850,
+  "tokensOut": 266,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "description",
+     "before": "We offer washing, drying, shoe cleaning, and pickup services.",
+     "after": "We offer washing, drying, shoe cleaning, and dry cleaning services.",
+     "what": "Added dry cleaning to the description list, but omitted pickup services which are in the fact sheet."
+    },
+    {
+     "field": "sections.1.body",
+     "before": "Shoe washing is RM 14 a pair, and dry cleaning is RM 12.50 a piece.",
+     "after": "Shoe washing is RM 14 a pair, and laundry cleaning is RM 12.50 a piece.",
+     "what": "Changed 'dry cleaning' to 'laundry cleaning', which is not a service offered."
+    },
+    {
+     "field": "sections.2.body",
+     "before": "Five free parking bays are located at the shop.",
+     "after": "Six free parking bays are located at the shop.",
+     "what": "Changed the number of free parking bays from 5 to 6."
     }
    ]
   }
@@ -2819,6 +4426,78 @@
    ]
   }
  },
+ "paloh/v4/1": {
+  "hash": "4a46316a72683459",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:36Z",
+  "ms": 16145,
+  "tokensIn": 754,
+  "tokensOut": 503,
+  "answer": {
+   "title": "Wet Cat Laundry at Paloh, Johor",
+   "description": "Self-service laundry at 80 Jalan Kerusi. We offer washing, drying, and specialized cleaning services. Open daily from 7 am to 11 pm.",
+   "headline": "Halia expects to be pushed in a laundry trolley.",
+   "intro": "Wet Cat Paloh is located at 80 Jalan Kerusi, across from the night market. Most people push Halia, a white cat with one black ear, when she sits in a laundry trolley.",
+   "sections": [
+    {
+     "heading": "Washing and drying",
+     "body": "There are 3 washers of 10 kg for RM 6 a load, 4 washers of 15 kg for RM 8 a load, and 5 washers of 25 kg for RM 14.50 a load. Each wash takes 28 minutes. You can use 7 dryers for RM 1 per 8 minutes."
+    },
+    {
+     "heading": "Specialist cleaning",
+     "body": "We provide wash and fold services for RM 4 per kg. Shoe washing costs RM 15.50 a pair. Dry cleaning is available for RM 18.50 a piece."
+    },
+    {
+     "heading": "Payment and access",
+     "body": "You can pay using coins, cards, or e-wallet. The shop is open every day from 7 am to 11 pm. There are 3 free parking bays available."
+    }
+   ],
+   "questions": [
+    {
+     "question": "What are the machine capacities and prices?",
+     "answer": "We have 10 kg washers for RM 6, 15 kg washers for RM 8, and 25 kg washers for RM 14.50."
+    },
+    {
+     "question": "How much does it cost to dry clothes?",
+     "answer": "Dryers cost RM 1 for 8 minutes."
+    },
+    {
+     "question": "Can I pay with my phone?",
+     "answer": "Yes, we accept e-wallet, cards, and coins."
+    }
+   ]
+  }
+ },
+ "paloh/v4/1/wrong": {
+  "hash": "c9c8842b478f1026",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:43Z",
+  "ms": 8622,
+  "tokensIn": 896,
+  "tokensOut": 410,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "description",
+     "before": "Self-service laundry at 80 Jalan Kerusi. We offer washing, drying, and specialized cleaning services. Open daily from 7 am to 11 pm.",
+     "after": "Self-service laundry at 80 Jalan Kerusi. We offer washing, drying, specialized cleaning, and repair services. Open daily from 7 am to 11 pm.",
+     "what": "Adds repair services not in the fact sheet"
+    },
+    {
+     "field": "sections.0.body",
+     "before": "There are 3 washers of 10 kg for RM 6 a load, 4 washers of 15 kg for RM 8 a load, and 5 washers of 25 kg for RM 14.50 a load.",
+     "after": "There are 3 washers of 10 kg for RM 6 a load, 4 washers of 15 kg for RM 8 a load, and 6 washers of 25 kg for RM 14.50 a load.",
+     "what": "Changes the number of 25 kg washers from 5 to 6"
+    },
+    {
+     "field": "sections.2.body",
+     "before": "You can pay using coins, cards, or e-wallet. The shop is open every day from 7 am to 11 pm. There are 3 free parking bays available.",
+     "after": "You can pay using coins, cards, or e-wallet. The shop is open every day from 7 am to 10 pm. There are 3 free parking bays available.",
+     "what": "Changes the closing time from 11 pm to 10 pm"
+    }
+   ]
+  }
+ },
  "parit-raja/cat/1": {
   "hash": "197da17d6193d9c1",
   "model": "flux-2-klein-4b",
@@ -2983,6 +4662,78 @@
     {
      "question": "Can I pay with a card?",
      "answer": "No, we take coins only."
+    }
+   ]
+  }
+ },
+ "parit-raja/v4/1": {
+  "hash": "e3b81fb1086af193",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:36Z",
+  "ms": 13447,
+  "tokensIn": 703,
+  "tokensOut": 432,
+  "answer": {
+   "title": "Wet Cat Laundry Parit Raja",
+   "description": "Self-service laundry at 46 Jalan Buih, Parit Raja. We have 8kg and 16kg washers and 8 dryers. Open daily from 7.30 am to 10.30 pm.",
+   "headline": "A framed wet paw print.",
+   "intro": "Teh once walked across a white shirt with her wet paws, and the owner framed it. You can find us at 46 Jalan Buih, Parit Raja, next to the fire station.",
+   "sections": [
+    {
+     "heading": "Washing machines",
+     "body": "We have 3 machines that hold 8 kg for RM 5 a load. There are also 4 machines that hold 16 kg for RM 9 a load. Each wash cycle lasts 30 minutes."
+    },
+    {
+     "heading": "Dryers",
+     "body": "There are 8 dryers available for use. The cost is RM 1 for 6 minutes of drying time."
+    },
+    {
+     "heading": "Store details",
+     "body": "This is a self-service shop and we do not provide other services. We accept coins only. There is no Wi-Fi or parking available."
+    }
+   ],
+   "questions": [
+    {
+     "question": "What are the opening hours?",
+     "answer": "The shop is open every day from 7.30 am to 10.30 pm."
+    },
+    {
+     "question": "How much does it cost to wash a large load?",
+     "answer": "A 16 kg washer costs RM 9 per load."
+    },
+    {
+     "question": "Can I pay with a card?",
+     "answer": "No, we take coins only."
+    }
+   ]
+  }
+ },
+ "parit-raja/v4/1/wrong": {
+  "hash": "4237dfd2c781f5bd",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:43Z",
+  "ms": 4911,
+  "tokensIn": 774,
+  "tokensOut": 216,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "description",
+     "before": "We have 8kg and 16kg washers and 8 dryers.",
+     "after": "We have 8kg and 12kg washers and 8 dryers.",
+     "what": "Incorrect washer size"
+    },
+    {
+     "field": "sections.1.body",
+     "before": "The cost is RM 1 for 6 minutes of drying time.",
+     "after": "The cost is RM 1 for 5 minutes of drying time.",
+     "what": "Incorrect dryer duration"
+    },
+    {
+     "field": "sections.2.body",
+     "before": "There is no Wi-Fi or parking available.",
+     "after": "There is no Wi-Fi, though parking is available.",
+     "what": "Contradicts fact sheet regarding parking"
     }
    ]
   }
@@ -3193,6 +4944,78 @@
     {
      "question": "How long does a wash cycle last?",
      "answer": "The wash time is 35 minutes."
+    }
+   ]
+  }
+ },
+ "pasir-gudang/v4/1": {
+  "hash": "4a00b04f48de7d0f",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:33Z",
+  "ms": 12335,
+  "tokensIn": 741,
+  "tokensOut": 487,
+  "answer": {
+   "title": "Wet Cat Laundry Pasir Gudang",
+   "description": "Self-service laundry at 28 Jalan Wangi, Pasir Gudang. Wash and dry your clothes with various machine sizes and payment options available.",
+   "headline": "Kapas counts the lorries on the roundabout.",
+   "intro": "Kapas sits in the window at our Pasir Gudang shop on the corner by the roundabout. She always loses count. You can find us at 28 Jalan Wangi.",
+   "sections": [
+    {
+     "heading": "Washing and drying",
+     "body": "We have five 12 kg washers for RM 6 a load and six 18 kg washers for RM 10 a load. Two 27 kg washers are available for RM 15.50 a load. Each wash cycle lasts 35 minutes. There are four dryers available at RM 1 for 8 minutes."
+    },
+    {
+     "heading": "Additional services",
+     "body": "You can use our ironing service for RM 2.50 a piece. We also provide shoe washing for RM 12.50 a pair. These are the only services offered at this location."
+    },
+    {
+     "heading": "Payment and access",
+     "body": "The shop is open every day from 7 am to midnight. We accept coins, cards, and e-wallets. There is no Wi-Fi or parking available here."
+    }
+   ],
+   "questions": [
+    {
+     "question": "What are the washing machine options?",
+     "answer": "We have 12 kg washers for RM 6, 18 kg washers for RM 10, and 27 kg washers for RM 15.50."
+    },
+    {
+     "question": "How much does it cost to dry clothes?",
+     "answer": "Dryers cost RM 1 for 8 minutes."
+    },
+    {
+     "question": "Can I pay with my phone?",
+     "answer": "Yes, we accept e-wallet payments along with coins and cards."
+    }
+   ]
+  }
+ },
+ "pasir-gudang/v4/1/wrong": {
+  "hash": "ebdbb1c9c94787ad",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:42Z",
+  "ms": 4333,
+  "tokensIn": 869,
+  "tokensOut": 314,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "sections.1.body",
+     "before": "We also provide shoe washing for RM 12.50 a pair.",
+     "after": "We also provide shoe washing and bag cleaning for RM 12.50 a pair.",
+     "what": "Added a service (bag cleaning) not in the fact sheet."
+    },
+    {
+     "field": "sections.2.body",
+     "before": "The shop is open every day from 7 am to midnight.",
+     "after": "The shop is open every day from 7 am to 11 pm.",
+     "what": "Changed the closing time from midnight to 11 pm."
+    },
+    {
+     "field": "questions.0.answer",
+     "before": "We have 12 kg washers for RM 6, 18 kg washers for RM 10, and 27 kg washers for RM 15.50.",
+     "after": "We have 12 kg washers for RM 6, 18 kg washers for RM 10, and 27 kg washers for RM 15.00.",
+     "what": "Changed the price of the 27 kg washer from RM 15.50 to RM 15.00."
     }
    ]
   }
@@ -3428,6 +5251,78 @@
    ]
   }
  },
+ "pontian/v4/1": {
+  "hash": "7808e7143db88cfb",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:33Z",
+  "ms": 11087,
+  "tokensIn": 751,
+  "tokensOut": 512,
+  "answer": {
+   "title": "Wet Cat Laundry Pontian | 20 Jalan Poket",
+   "description": "Self-service laundry at 20 Jalan Poket, Pontian. Wash and dry your clothes with Hujan, the cream cat who enters when it rains.",
+   "headline": "Hujan walks in when it rains, and so does everybody else.",
+   "intro": "Wet Cat Pontian is located at 20 Jalan Poket, opposite the petrol station. Hujan is a cream cat. She walks in when it rains, and so does everybody else.",
+   "sections": [
+    {
+     "heading": "Washing and drying",
+     "body": "There are four 10 kg washers for RM 5.50 a load and three 15 kg washers for RM 8.50 a load. Six 25 kg washers are available for RM 14.50 a load. Each wash takes 38 minutes. Eight dryers are available at RM 1 for 7 minutes."
+    },
+    {
+     "heading": "Additional services",
+     "body": "Ironing is RM 3.50 per piece. Shoe washing costs RM 18 per pair. Pickup and delivery is available for RM 5.50 a trip."
+    },
+    {
+     "heading": "Payment and access",
+     "body": "The shop is open every day from 6 am to 11 pm. You can pay using coins, cards, or e-wallet. There is free Wi-Fi, but there is no parking."
+    }
+   ],
+   "questions": [
+    {
+     "question": "What are the machine capacities and prices?",
+     "answer": "Washers are available in 10 kg (RM 5.50), 15 kg (RM 8.50), and 25 kg (RM 14.50) sizes."
+    },
+    {
+     "question": "How much does it cost to dry clothes?",
+     "answer": "Dryers cost RM 1 for 7 minutes."
+    },
+    {
+     "question": "Can I pay with my phone?",
+     "answer": "Yes, you can use e-wallet, cards, or coins."
+    }
+   ]
+  }
+ },
+ "pontian/v4/1/wrong": {
+  "hash": "65eae1a0fea5da47",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:43Z",
+  "ms": 3799,
+  "tokensIn": 903,
+  "tokensOut": 155,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "sections.0.body",
+     "before": "Each wash takes 38 minutes.",
+     "after": "Each wash takes 48 minutes.",
+     "what": "Incorrect wash time"
+    },
+    {
+     "field": "sections.1.body",
+     "before": "Shoe washing costs RM 18 per pair.",
+     "after": "Shoe washing costs RM 15 per pair.",
+     "what": "Incorrect shoe wash price"
+    },
+    {
+     "field": "sections.2.body",
+     "before": "There is free Wi-Fi, but there is no parking.",
+     "after": "There is free Wi-Fi, but there is limited parking.",
+     "what": "Added a service/feature not in fact sheet"
+    }
+   ]
+  }
+ },
  "segamat/cat/1": {
   "hash": "e2cdb001eee132cc",
   "model": "flux-2-klein-4b",
@@ -3613,6 +5508,78 @@
     {
      "question": "What time do you close?",
      "answer": "We close at midnight every day."
+    }
+   ]
+  }
+ },
+ "segamat/v4/1": {
+  "hash": "475d4a3e31ee8c8c",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:36Z",
+  "ms": 13146,
+  "tokensIn": 732,
+  "tokensOut": 433,
+  "answer": {
+   "title": "Wet Cat Laundry Segamat | 30 Jalan Butang",
+   "description": "Self-service laundry at 30 Jalan Butang, Segamat. We offer washing, drying, ironing, shoe washing, and pickup and delivery services.",
+   "headline": "Baldi fell into a bucket on his first day.",
+   "intro": "Wet Cat Segamat is located on the corner by the roundabout at 30 Jalan Butang. Baldi is a black cat with white paws.",
+   "sections": [
+    {
+     "heading": "Washing and drying",
+     "body": "There are 2 washers of 10 kg for RM 6 a load and 6 washers of 15 kg for RM 8 a load. Each wash takes 30 minutes. You can use 8 dryers at RM 1 for 8 minutes."
+    },
+    {
+     "heading": "Other services",
+     "body": "Ironing is available for RM 2.50 a piece. Shoe wash costs RM 12.50 a pair. Pickup and delivery is RM 8.50 a trip."
+    },
+    {
+     "heading": "Payment and access",
+     "body": "We accept coins, cards, and e-wallet. The shop is open every day from 7 am to midnight. There are 4 free parking bays."
+    }
+   ],
+   "questions": [
+    {
+     "question": "How much does it cost to wash a large load?",
+     "answer": "A 15 kg washer load is RM 8."
+    },
+    {
+     "question": "Can I pay with my phone?",
+     "answer": "Yes, we accept e-wallet payments."
+    },
+    {
+     "question": "Is there internet available?",
+     "answer": "There is no Wi-Fi at this location."
+    }
+   ]
+  }
+ },
+ "segamat/v4/1/wrong": {
+  "hash": "6e191c023309c3e0",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:43Z",
+  "ms": 4858,
+  "tokensIn": 805,
+  "tokensOut": 226,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "description",
+     "before": "We offer washing, drying, ironing, shoe washing, and pickup and delivery services.",
+     "after": "We offer washing, drying, ironing, shoe washing, and pickup and delivery services, including folding.",
+     "what": "Added a service (folding) not in the fact sheet"
+    },
+    {
+     "field": "sections.2.body",
+     "before": "There are 4 free parking bays.",
+     "after": "There are 4 paid parking bays.",
+     "what": "Changed fact about parking being free to paid"
+    },
+    {
+     "field": "questions.2.answer",
+     "before": "There is no Wi-Fi at this location.",
+     "after": "There is limited Wi-Fi available at this location.",
+     "what": "Changed fact about no Wi-Fi to having Wi-Fi"
     }
    ]
   }
@@ -3806,6 +5773,121 @@
    ]
   }
  },
+ "senai/v4/1": {
+  "hash": "0c4a0f2b64a5b343",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:33Z",
+  "ms": 11923,
+  "tokensIn": 725,
+  "tokensOut": 460,
+  "answer": {
+   "title": "Wet Cat Laundry Senai | 73 Jalan Tuala",
+   "description": "Visit Wet Cat Senai at 73 Jalan Tuala. We offer self-service washing, drying, and wash-and-fold services. Open daily from 6.30 am to 11.30 pm.",
+   "headline": "Check your baskets before you use them.",
+   "intro": "Tuala naps in empty laundry baskets and he bites. This shop is at 73 Jalan Tuala, Senai, on the corner by the roundabout.",
+   "sections": [
+    {
+     "heading": "Washing and drying",
+     "body": "There are 6 washers of 8 kg for RM 4.50 a load and 3 washers of 16 kg for RM 9 a load. Each wash takes 35 minutes. You can use 12 dryers for RM 1 per 8 minutes."
+    },
+    {
+     "heading": "Laundry services",
+     "body": "We provide wash and fold services for RM 3.50 per kg. Pickup and delivery is available for RM 9 a trip. We accept coins and e-wallet."
+    },
+    {
+     "heading": "Operating hours",
+     "body": "The shop is open every day from 6.30 am to 11.30 pm. There is no parking or Wi-Fi at this location."
+    }
+   ],
+   "questions": [
+    {
+     "question": "What are the washing machine prices?",
+     "answer": "8 kg washers are RM 4.50 a load and 16 kg washers are RM 9 a load."
+    },
+    {
+     "question": "How much does drying cost?",
+     "answer": "Dryers cost RM 1 for 8 minutes."
+    },
+    {
+     "question": "Can I pay with a phone?",
+     "answer": "Yes, we accept e-wallet and coins."
+    }
+   ]
+  }
+ },
+ "senai/v4/1/wrong": {
+  "hash": "87c049c32af9cef6",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:43Z",
+  "ms": 4192,
+  "tokensIn": 826,
+  "tokensOut": 172,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "title",
+     "before": "Wet Cat Laundry Senai | 73 Jalan Tuala",
+     "after": "Wet Cat Laundry Senai | 75 Jalan Tuala",
+     "what": "Wrong address"
+    },
+    {
+     "field": "sections.1.body",
+     "before": "We accept coins and e-wallet.",
+     "after": "We accept coins, e-wallet, and credit cards.",
+     "what": "Added service not in fact sheet"
+    },
+    {
+     "field": "sections.2.body",
+     "before": "The shop is open every day from 6.30 am to 11.30 pm.",
+     "after": "The shop is open every day from 6.30 am to 10.30 pm.",
+     "what": "Wrong closing time"
+    }
+   ]
+  }
+ },
+ "senai/v4/2": {
+  "hash": "4c86b55adc2a4db3",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:49Z",
+  "ms": 13194,
+  "tokensIn": 1141,
+  "tokensOut": 357,
+  "corrects": "RM 4.50 became RM 6.50",
+  "answer": {
+   "title": "Wet Cat Laundry Senai | 73 Jalan Tuala",
+   "description": "Visit Wet Cat Senai at 73 Jalan Tuala. We offer self-service washing, drying, and wash-and-fold services. Open daily from 6.30 am to 11.30 pm.",
+   "headline": "Check your baskets before you use them.",
+   "intro": "Tuala naps in empty laundry baskets and he bites. This shop is at 73 Jalan Tuala, Senai, on the corner by the roundabout.",
+   "sections": [
+    {
+     "heading": "Washing and drying",
+     "body": "There are 6 washers of 8 kg for RM 4.50 a load and 3 washers of 16 kg for RM 9 a load. Each wash takes 35 minutes. You can use 12 dryers for RM 1 per 8 minutes."
+    },
+    {
+     "heading": "Laundry services",
+     "body": "We provide wash and fold services for RM 3.50 per kg. Pickup and delivery is available for RM 9 a trip. We accept coins and e-wallet."
+    },
+    {
+     "heading": "Operating hours",
+     "body": "The shop is open every day from 6.30 am to 11.30 pm. There is no parking or Wi-Fi at this location."
+    }
+   ],
+   "questions": [
+    {
+     "question": "What are the washing machine prices?",
+     "answer": "8 kg washers are RM 4.50 a load and 16 kg washers are RM 9 a load."
+    },
+    {
+     "question": "How much does drying cost?",
+     "answer": "Dryers cost RM 1 for 8 minutes."
+    },
+    {
+     "question": "Can I pay with a phone?",
+     "answer": "Yes, we accept e-wallet and coins."
+    }
+   ]
+  }
+ },
  "simpang-renggam/cat/1": {
   "hash": "851efca53d6f77c0",
   "model": "flux-2-klein-4b",
@@ -3949,6 +6031,163 @@
     {
      "question": "How much does it cost to dry clothes?",
      "answer": "Dryers cost RM 1 for 8 minutes."
+    }
+   ]
+  }
+ },
+ "simpang-renggam/v4/1": {
+  "hash": "374a3bc3715dd262",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:36Z",
+  "ms": 16571,
+  "tokensIn": 731,
+  "tokensOut": 436,
+  "answer": {
+   "title": "Wet Cat Laundry Simpang Renggam",
+   "description": "Self-service laundry at 40 Jalan Baldi, Simpang Renggam. We offer washing, drying, and folding services from 6 am to midnight daily.",
+   "headline": "Kabus is known by the fish seller.",
+   "intro": "Kabus is a ginger and white cat at our shop on Jalan Baldi. The fish seller opposite the wet market knows him by name, and not because he pays.",
+   "sections": [
+    {
+     "heading": "Washing and drying",
+     "body": "We have five 10 kg washers for RM 5 a load and two 15 kg washers for RM 9 a load. Each wash cycle takes 28 minutes. There are 10 dryers available at RM 1 for 8 minutes."
+    },
+    {
+     "heading": "Other services",
+     "body": "You can use our wash and fold service for RM 4.50 per kg. Ironing is available at RM 3 a piece. Shoe washing costs RM 14 a pair."
+    },
+    {
+     "heading": "Store details",
+     "body": "The shop is open every day from 6 am to midnight. We accept coins and e-wallet payments. There is free Wi-Fi and 4 free parking bays."
+    }
+   ],
+   "questions": [
+    {
+     "question": "How much does it cost to wash a large load?",
+     "answer": "A 15 kg washer load costs RM 9."
+    },
+    {
+     "question": "What are the opening hours?",
+     "answer": "We are open every day from 6 am to midnight."
+    },
+    {
+     "question": "Can I pay with my phone?",
+     "answer": "Yes, we accept e-wallet payments."
+    }
+   ]
+  }
+ },
+ "simpang-renggam/v4/1/wrong": {
+  "hash": "1337b0df509a7733",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:42Z",
+  "ms": 5192,
+  "tokensIn": 807,
+  "tokensOut": 183,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "sections.1.body",
+     "before": "Shoe washing costs RM 14 a pair.",
+     "after": "Shoe washing costs RM 12 a pair.",
+     "what": "Changed the price of shoe washing."
+    },
+    {
+     "field": "sections.2.body",
+     "before": "There is free Wi-Fi and 4 free parking bays.",
+     "after": "There is free Wi-Fi and 6 free parking bays.",
+     "what": "Changed the number of parking bays."
+    },
+    {
+     "field": "intro",
+     "before": "The fish seller opposite the wet market knows him by name, and not because he pays.",
+     "after": "The fish seller across the road knows him by name, and not because he pays.",
+     "what": "The fact sheet says the fish seller is across the road, not opposite the wet market."
+    }
+   ]
+  }
+ },
+ "simpang-renggam/v4/2/new": {
+  "hash": "12a60764b2a08aa6",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:49Z",
+  "ms": 16146,
+  "tokensIn": 1104,
+  "tokensOut": 315,
+  "answer": {
+   "title": "Wet Cat Laundry Simpang Renggam",
+   "description": "Visit Wet Cat Laundry at 40 Jalan Baldi. Self-service washing, drying, and specialized laundry services available daily.",
+   "headline": "The fish seller knows Kabus by name.",
+   "intro": "Kabus is a ginger and white cat at our Simpang Renggam shop. The fish seller across the road knows him by name, and not because he pays.",
+   "sections": [
+    {
+     "heading": "Machine options",
+     "body": "Five 10 kg washers are available for RM 5 per load. Two 15 kg washers are available for RM 9 per load. Every wash cycle lasts 28 minutes. There are 10 dryers at RM 1 for 8 minutes."
+    },
+    {
+     "heading": "Additional services",
+     "body": "We provide wash and fold services at RM 4.50 per kg. Ironing is RM 3 per piece. Shoe washing is RM 14 per pair."
+    },
+    {
+     "heading": "Access and payment",
+     "body": "The shop is open daily from 6 am to midnight. You can pay using coins or e-wallet. There is free Wi-Fi and 4 free parking bays."
+    }
+   ],
+   "questions": [
+    {
+     "question": "How much is the shoe wash?",
+     "answer": "Shoe washing is RM 14 a pair."
+    },
+    {
+     "question": "How many dryers are there?",
+     "answer": "There are 10 dryers available."
+    },
+    {
+     "question": "What are the washer sizes?",
+     "answer": "We have 10 kg washers and 15 kg washers."
+    }
+   ]
+  }
+ },
+ "simpang-renggam/v4/3": {
+  "hash": "84198ebe18682132",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:50Z",
+  "ms": 14890,
+  "tokensIn": 1113,
+  "tokensOut": 314,
+  "corrects": "RM 5 became RM 7",
+  "answer": {
+   "title": "Wet Cat Laundry Simpang Renggam",
+   "description": "Visit Wet Cat Laundry at 40 Jalan Baldi. Self-service washing, drying, and laundry services available daily.",
+   "headline": "The fish seller knows Kabus by name.",
+   "intro": "Kabus is a ginger and white cat at our Simpang Renggam shop. The fish seller across the road knows him by name, and not because he pays.",
+   "sections": [
+    {
+     "heading": "Machine options",
+     "body": "Five 10 kg washers are available for RM 5 per load. Two 15 kg washers are available for RM 9 per load. Every wash cycle lasts 28 minutes. There are 10 dryers at RM 1 for 8 minutes."
+    },
+    {
+     "heading": "Additional services",
+     "body": "We provide wash and fold services at RM 4.50 per kg. Ironing is RM 3 per piece. Shoe washing is RM 14 per pair."
+    },
+    {
+     "heading": "Access and payment",
+     "body": "The shop is open daily from 6 am to midnight. You can pay using coins or e-wallet. There is free Wi-Fi and 4 free parking bays."
+    }
+   ],
+   "questions": [
+    {
+     "question": "How much is the shoe wash?",
+     "answer": "Shoe washing is RM 14 a pair."
+    },
+    {
+     "question": "How many dryers are there?",
+     "answer": "There are 10 dryers available."
+    },
+    {
+     "question": "What are the washer sizes?",
+     "answer": "We have 10 kg washers and 15 kg washers."
     }
    ]
   }
@@ -4142,6 +6381,184 @@
    ]
   }
  },
+ "skudai/v4/1": {
+  "hash": "8acaa44e75e50ac3",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:33Z",
+  "ms": 11209,
+  "tokensIn": 732,
+  "tokensOut": 461,
+  "answer": {
+   "title": "Wet Cat Laundry Skudai - Jalan Benang",
+   "description": "Self-service laundry at 67 Jalan Benang, Skudai. We have washers, dryers, ironing, and shoe washing available daily from 7 am to midnight.",
+   "headline": "Kopi follows anybody who smells of satay.",
+   "intro": "Wet Cat Skudai is located at 67 Jalan Benang, across from the food court. Kopi follows anybody who smells of satay. He usually gets some.",
+   "sections": [
+    {
+     "heading": "Washing and drying",
+     "body": "There are two 10 kg washers for RM 6 a load and two 15 kg washers for RM 8.50 a load. Four 25 kg washers are available for RM 14 a load. Each wash takes 32 minutes. You can use one of eight dryers for RM 1 per 7 minutes."
+    },
+    {
+     "heading": "Additional services",
+     "body": "Ironing is available for RM 2.50 a piece. You can also get a shoe wash for RM 12 a pair. These services are provided on-site."
+    },
+    {
+     "heading": "Payment and access",
+     "body": "We accept coins, cards, and e-wallets. The shop is open every day from 7 am to midnight. There are 8 free parking bays available."
+    }
+   ],
+   "questions": [
+    {
+     "question": "What payment methods are accepted?",
+     "answer": "You can pay using coins, cards, or e-wallet."
+    },
+    {
+     "question": "How much does it cost to wash a large load?",
+     "answer": "A 25 kg washer costs RM 14 a load."
+    },
+    {
+     "question": "Is there Wi-Fi available?",
+     "answer": "Yes, there is free Wi-Fi."
+    }
+   ]
+  }
+ },
+ "skudai/v4/1/wrong": {
+  "hash": "0c8112d8f17e641e",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:42Z",
+  "ms": 1909,
+  "tokensIn": 834,
+  "tokensOut": 206,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "sections.0.body",
+     "before": "Each wash takes 32 minutes.",
+     "after": "Each wash takes 35 minutes.",
+     "what": "Changed the wash time fact"
+    },
+    {
+     "field": "sections.1.body",
+     "before": "These services are provided on-site.",
+     "after": "These services, along with detergent sales, are provided on-site.",
+     "what": "Added a service (detergent sales) not in the fact sheet"
+    },
+    {
+     "field": "sections.2.body",
+     "before": "There are 8 free parking bays available.",
+     "after": "There are 10 free parking bays available.",
+     "what": "Changed the number of parking bays"
+    }
+   ]
+  }
+ },
+ "skudai/v4/2/new": {
+  "hash": "c125ec8816ab1072",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:49Z",
+  "ms": 9391,
+  "tokensIn": 1130,
+  "tokensOut": 341,
+  "answer": {
+   "title": "Wet Cat Laundry Skudai - 67 Jalan Benang",
+   "description": "Self-service laundry in Skudai. Open daily 7 am to midnight with washers, dryers, ironing, and shoe washing.",
+   "headline": "Kopi follows anybody who smells of satay.",
+   "intro": "Wet Cat Skudai is at 67 Jalan Benang, across from the food court. Kopi follows anybody who smells of satay. He usually gets some.",
+   "sections": [
+    {
+     "heading": "Machine capacities",
+     "body": "Two 10 kg washers are RM 6 a load and two 15 kg washers are RM 8.50 a load. There are four 25 kg washers for RM 14 a load. Every wash cycle lasts 32 minutes."
+    },
+    {
+     "heading": "Dryers and extra care",
+     "body": "Eight dryers are available at a rate of RM 1 for 7 minutes. Ironing costs RM 2.50 per piece. Shoe washing is RM 12 per pair."
+    },
+    {
+     "heading": "Store details",
+     "body": "The shop is open every day from 7 am to midnight. You can pay with e-wallet, cards, or coins. There are 8 free parking bays and free Wi-Fi."
+    }
+   ],
+   "questions": [
+    {
+     "question": "What are the dryer rates?",
+     "answer": "Dryers cost RM 1 for 7 minutes."
+    },
+    {
+     "question": "How many 25 kg washers are there?",
+     "answer": "There are 4 of the 25 kg washers available for RM 14 a load."
+    },
+    {
+     "question": "When does the shop close?",
+     "answer": "The shop closes at midnight every day."
+    }
+   ]
+  }
+ },
+ "skudai/v4/3": {
+  "hash": "ffc2fdfdbc691189",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:50Z",
+  "ms": 8926,
+  "tokensIn": 1127,
+  "tokensOut": 445,
+  "corrects": "RM 6 became RM 8",
+  "answer": {
+   "title": "Wet Cat Laundry Skudai - 67 Jalan Benang",
+   "description": "Self-service laundry in Skudai. Open daily 7 am to midnight with washers, dryers, ironing, and shoe washing.",
+   "headline": "Kopi follows anybody who smells of satay.",
+   "intro": "Wet Cat Skudai is at 67 Jalan Benang, across from the food court. Kopi follows anybody who smells of satay. He usually gets some.",
+   "sections": [
+    {
+     "heading": "Machine capacities",
+     "body": "Two 10 kg washers are RM 6 a load and two 15 kg washers are RM 8.50 a load. There are four 25 kg washers for RM 14 a load. Every wash cycle lasts 32 minutes."
+    },
+    {
+     "heading": "Dryers and extra care",
+     "body": "Eight dryers are available at a rate of RM 1 for 7 minutes. Ironing costs RM 2.50 per piece. Shoe washing is RM 12 per pair."
+    },
+    {
+     "heading": "Store details",
+     "body": "The shop is open every day from 7 am to midnight. You can pay with e-wallet, cards, or coins. There are 8 free parking bays and free Wi-Fi."
+    }
+   ],
+   "questions": [
+    {
+     "question": "What are the dryer rates?",
+     "answer": "Dryers cost RM 1 for 7 minutes."
+    },
+    {
+     "question": "How many 25 kg washers are there?",
+     "answer": "There are 4 of the 25 kg washers available for RM 14 a load."
+    },
+    {
+     "question": "When does the shop close?",
+     "answer": "The shop closes at midnight every day."
+    }
+   ]
+  }
+ },
+ "taman-ampaian-ayer-hitam/cat/1": {
+  "hash": "fed29f3642bc2e0c",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-25T07:37Z",
+  "ms": 3475
+ },
+ "taman-ampaian-ayer-hitam/cat/1/look": {
+  "hash": "0532862a40a72dd3",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:37Z",
+  "ms": 1858,
+  "tokensIn": 443,
+  "tokensOut": 34,
+  "answer": {
+   "cats": 1,
+   "coat": "a black cat",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
+  }
+ },
  "taman-ampaian-ayer-hitam/v1/1": {
   "hash": "d7146aecea2f7e6d",
   "model": "Gemma 4 26B",
@@ -4266,6 +6683,120 @@
      "answer": "Yes, we accept e-wallet, cards, and coins."
     }
    ]
+  }
+ },
+ "taman-ampaian-ayer-hitam/v4/1": {
+  "hash": "55c06ebb417225c8",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:37Z",
+  "ms": 3516,
+  "tokensIn": 704,
+  "tokensOut": 433,
+  "answer": {
+   "title": "Wet Cat Laundry in Ayer Hitam, Johor",
+   "description": "Self-service laundry at 96 Jalan Kemeja. We have 8kg and 16kg washers and 8 dryers. Open daily from 8 am to 10 pm.",
+   "headline": "Pelangi means rainbow. She is black.",
+   "intro": "Wet Cat Taman Ampaian is located at 96 Jalan Kemeja, Ayer Hitam, opposite the wet market. Pelangi is a black cat named by my husband.",
+   "sections": [
+    {
+     "heading": "Washing machines",
+     "body": "There are 6 machines with an 8 kg capacity for RM 5 a load. You can also use 4 machines with a 16 kg capacity for RM 9.50 a load. Each wash cycle lasts 32 minutes."
+    },
+    {
+     "heading": "Dryers",
+     "body": "The shop has 8 dryers available for use. The cost is RM 1 for 8 minutes of drying time."
+    },
+    {
+     "heading": "Payment and access",
+     "body": "You can pay using coins, cards, or e-wallet. We are open every day from 8 am to 10 pm. There are 3 free parking bays."
+    }
+   ],
+   "questions": [
+    {
+     "question": "What are the operating hours?",
+     "answer": "The shop is open every day from 8 am to 10 pm."
+    },
+    {
+     "question": "Can I use a credit card?",
+     "answer": "Yes, we accept coins, cards, and e-wallet."
+    },
+    {
+     "question": "Is there a staff member to help me?",
+     "answer": "This is a self-service laundry only."
+    }
+   ]
+  }
+ },
+ "taman-ampaian-ayer-hitam/v4/1/wrong": {
+  "hash": "ba3f1aa7ee00577d",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:42Z",
+  "ms": 5030,
+  "tokensIn": 776,
+  "tokensOut": 228,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "description",
+     "before": "We have 8kg and 16kg washers and 8 dryers.",
+     "after": "We have 8kg and 12kg washers and 8 dryers.",
+     "what": "Incorrect washer capacity"
+    },
+    {
+     "field": "sections.1.body",
+     "before": "The cost is RM 1 for 8 minutes of drying time.",
+     "after": "The cost is RM 1 for 10 minutes of drying time.",
+     "what": "Incorrect dryer rate"
+    },
+    {
+     "field": "sections.2.body",
+     "before": "You can pay using coins, cards, or e-wallet.",
+     "after": "You can pay using coins, cards, or e-wallet. Free Wi-Fi is also available.",
+     "what": "Added service not in fact sheet"
+    }
+   ]
+  }
+ },
+ "taman-bakul-tangkak/cat/1": {
+  "hash": "962c45cc34d5d55b",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-25T07:37Z",
+  "ms": 2908
+ },
+ "taman-bakul-tangkak/cat/1/look": {
+  "hash": "3c8a9fd045095e5a",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:37Z",
+  "ms": 1299,
+  "tokensIn": 443,
+  "tokensOut": 36,
+  "answer": {
+   "cats": 1,
+   "coat": "a black and white cat",
+   "writing": true,
+   "people": false,
+   "body_is_right": true
+  }
+ },
+ "taman-bakul-tangkak/cat/2": {
+  "hash": "4d3860c488e6b26e",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-25T07:37Z",
+  "ms": 2841
+ },
+ "taman-bakul-tangkak/cat/2/look": {
+  "hash": "8fc76df7658691a9",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:37Z",
+  "ms": 1930,
+  "tokensIn": 443,
+  "tokensOut": 36,
+  "answer": {
+   "cats": 1,
+   "coat": "a black and white cat",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
   }
  },
  "taman-bakul-tangkak/v1/1": {
@@ -4394,6 +6925,142 @@
    ]
   }
  },
+ "taman-bakul-tangkak/v4/1": {
+  "hash": "7c36f20ae36c575c",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:37Z",
+  "ms": 14510,
+  "tokensIn": 699,
+  "tokensOut": 443,
+  "answer": {
+   "title": "Wet Cat Laundry at Taman Bakul, Tangkak",
+   "description": "Visit Wet Cat Laundry at 85 Jalan Jemuran. We offer 24-hour self-service washing, drying, and shoe washing services in Tangkak.",
+   "headline": "Senja means dusk. We never see her before that.",
+   "intro": "Wet Cat Taman Bakul is located at 85 Jalan Jemuran, on the corner by the roundabout in Tangkak. You can come here any time because we are open 24 hours every day.",
+   "sections": [
+    {
+     "heading": "Washing and drying",
+     "body": "There are 6 washers of 10 kg for RM 6 a load and 5 washers of 15 kg for RM 8.50 a load. Each wash takes 38 minutes. You can use 5 dryers at a cost of RM 1 for 5 minutes."
+    },
+    {
+     "heading": "Shoe washing",
+     "body": "We provide a shoe wash service. This costs RM 18 per pair."
+    },
+    {
+     "heading": "Payment and facilities",
+     "body": "You can pay using coins or cards. There is free Wi-Fi and 4 free parking bays available."
+    }
+   ],
+   "questions": [
+    {
+     "question": "What are the washing machine options?",
+     "answer": "We have 6 machines of 10 kg for RM 6 a load and 5 machines of 15 kg for RM 8.50 a load."
+    },
+    {
+     "question": "How much does it cost to dry clothes?",
+     "answer": "Dryers cost RM 1 for 5 minutes."
+    },
+    {
+     "question": "Can I pay with a card?",
+     "answer": "Yes, we accept both coins and cards."
+    }
+   ]
+  }
+ },
+ "taman-bakul-tangkak/v4/1/wrong": {
+  "hash": "be8b22d26ca2d742",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:42Z",
+  "ms": 5476,
+  "tokensIn": 781,
+  "tokensOut": 240,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "description",
+     "before": "We offer 24-hour self-service washing, drying, and shoe washing services in Tangkak.",
+     "after": "We offer 24-hour self-service washing, drying, and laundry folding services in Tangkak.",
+     "what": "Added a service (laundry folding) not in the fact sheet"
+    },
+    {
+     "field": "sections.0.body",
+     "before": "Each wash takes 38 minutes.",
+     "after": "Each wash takes 40 minutes.",
+     "what": "Changed the wash time from 38 to 40 minutes"
+    },
+    {
+     "field": "sections.2.body",
+     "before": "You can pay using coins or cards.",
+     "after": "You can pay using coins, cards, or mobile apps.",
+     "what": "Added a payment method (mobile apps) not in the fact sheet"
+    }
+   ]
+  }
+ },
+ "taman-bakul-tangkak/v4/2": {
+  "hash": "08eedd156585ea55",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:49Z",
+  "ms": 6622,
+  "tokensIn": 1093,
+  "tokensOut": 340,
+  "corrects": "RM 6 became RM 8",
+  "answer": {
+   "title": "Wet Cat Laundry at Taman Bakul, Tangkak",
+   "description": "Visit Wet Cat Laundry at 85 Jalan Jemuran. We offer 24-hour self-service washing, drying, and shoe washing services in Tangkak.",
+   "headline": "Senja means dusk. We never see her before that.",
+   "intro": "Wet Cat Taman Bakul is located at 85 Jalan Jemuran, on the corner by the roundabout in Tangkak. You can come here any time because we are open 24 hours every day.",
+   "sections": [
+    {
+     "heading": "Washing and drying",
+     "body": "There are 6 washers of 10 kg for RM 6 a load and 5 washers of 15 kg for RM 8.50 a load. Each wash takes 38 minutes. You can use 5 dryers at a cost of RM 1 for 5 minutes."
+    },
+    {
+     "heading": "Shoe washing",
+     "body": "We provide a shoe wash service. This costs RM 18 per pair."
+    },
+    {
+     "heading": "Payment and facilities",
+     "body": "You can pay using coins or cards. There is free Wi-Fi and 4 free parking bays available."
+    }
+   ],
+   "questions": [
+    {
+     "question": "What are the washing machine options?",
+     "answer": "We have 6 machines of 10 kg for RM 6 a load and 5 machines of 15 kg for RM 8.50 a load."
+    },
+    {
+     "question": "How much does it cost to dry clothes?",
+     "answer": "Dryers cost RM 1 for 5 minutes."
+    },
+    {
+     "question": "Can I pay with a card?",
+     "answer": "Yes, we accept both coins and cards."
+    }
+   ]
+  }
+ },
+ "taman-baldi-pagoh/cat/1": {
+  "hash": "35a7246939e2780f",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-25T07:37Z",
+  "ms": 2702
+ },
+ "taman-baldi-pagoh/cat/1/look": {
+  "hash": "35929aeac428f6d8",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:37Z",
+  "ms": 1929,
+  "tokensIn": 443,
+  "tokensOut": 35,
+  "answer": {
+   "cats": 1,
+   "coat": "a smoky grey cat",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
+  }
+ },
  "taman-baldi-pagoh/v1/1": {
   "hash": "12a804482b7efefe",
   "model": "Gemma 4 26B",
@@ -4516,6 +7183,121 @@
     {
      "question": "Where exactly is the shop located?",
      "answer": "We are at 4 Jalan Wangi, Pagoh, beside the public library."
+    }
+   ]
+  }
+ },
+ "taman-baldi-pagoh/v4/1": {
+  "hash": "251d5a2d0f64e5fb",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:37Z",
+  "ms": 19125,
+  "tokensIn": 737,
+  "tokensOut": 452,
+  "answer": {
+   "title": "Wet Cat Laundry | Taman Baldi, Pagoh",
+   "description": "Self-service laundry at 4 Jalan Wangi, Pagoh. Wash and dry your clothes with machines for 8 kg and 16 kg loads. Open daily.",
+   "headline": "Cendol has opinions.",
+   "intro": "Wet Cat Taman Baldi is at 4 Jalan Wangi, Pagoh, beside the public library. If you call 07-555 0146, the smoky grey cat, Cendol, answers.",
+   "sections": [
+    {
+     "heading": "Washing and drying",
+     "body": "There are two 8 kg washers for RM 5 a load and three 16 kg washers for RM 9 a load. Each wash takes 35 minutes. You can use eight dryers for RM 1 per 7 minutes."
+    },
+    {
+     "heading": "Other services",
+     "body": "Dry cleaning is RM 20 a piece and ironing is RM 4 a piece. Shoe wash costs RM 15.50 a pair. Pickup and delivery is available for RM 10 a trip."
+    },
+    {
+     "heading": "Shop details",
+     "body": "The shop is open every day from 7.30 am to 10.30 pm. We accept coins and e-wallet. There is no parking or Wi-Fi."
+    }
+   ],
+   "questions": [
+    {
+     "question": "How much does it cost to wash a large load?",
+     "answer": "A 16 kg washer load is RM 9."
+    },
+    {
+     "question": "Can I pay with my phone?",
+     "answer": "Yes, we accept e-wallet."
+    },
+    {
+     "question": "How long does a wash cycle last?",
+     "answer": "The wash time is 35 minutes."
+    }
+   ]
+  }
+ },
+ "taman-baldi-pagoh/v4/1/wrong": {
+  "hash": "2c9cfb7025095a61",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:43Z",
+  "ms": 5541,
+  "tokensIn": 829,
+  "tokensOut": 235,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "description",
+     "before": "Wash and dry your clothes with machines for 8 kg and 16 kg loads.",
+     "after": "Wash and dry your clothes with machines for 8 kg, 16 kg, and 20 kg loads.",
+     "what": "Added a 20 kg load option not in the fact sheet"
+    },
+    {
+     "field": "sections.1.body",
+     "before": "Shoe wash costs RM 15.50 a pair.",
+     "after": "Shoe wash costs RM 15.00 a pair.",
+     "what": "Changed the price of shoe wash"
+    },
+    {
+     "field": "sections.2.body",
+     "before": "There is no parking or Wi-Fi.",
+     "after": "There is no Wi-Fi available.",
+     "what": "Removed the fact that there is no parking"
+    }
+   ]
+  }
+ },
+ "taman-baldi-pagoh/v4/2": {
+  "hash": "3d5f635a883ff215",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:49Z",
+  "ms": 6896,
+  "tokensIn": 1139,
+  "tokensOut": 349,
+  "corrects": "RM 5 became RM 7",
+  "answer": {
+   "title": "Wet Cat Laundry | Taman Baldi, Pagoh",
+   "description": "Self-service laundry at 4 Jalan Wangi, Pagoh. Wash and dry your clothes with machines for 8 kg and 16 kg loads. Open daily.",
+   "headline": "Cendol has opinions.",
+   "intro": "Wet Cat Taman Baldi is at 4 Jalan Wangi, Pagoh, beside the public library. If you call 07-555 0146, the smoky grey cat, Cendol, answers.",
+   "sections": [
+    {
+     "heading": "Washing and drying",
+     "body": "There are two 8 kg washers for RM 5 a load and three 16 kg washers for RM 9 a load. Each wash takes 35 minutes. You can use eight dryers for RM 1 per 7 minutes."
+    },
+    {
+     "heading": "Other services",
+     "body": "Dry cleaning is RM 20 a piece and ironing is RM 4 a piece. Shoe wash costs RM 15.50 a pair. Pickup and delivery is available for RM 10 a trip."
+    },
+    {
+     "heading": "Shop details",
+     "body": "The shop is open every day from 7.30 am to 10.30 pm. We accept coins and e-wallet. There is no parking or Wi-Fi."
+    }
+   ],
+   "questions": [
+    {
+     "question": "How much does it cost to wash a large load?",
+     "answer": "A 16 kg washer load is RM 9."
+    },
+    {
+     "question": "Can I pay with my phone?",
+     "answer": "Yes, we accept e-wallet."
+    },
+    {
+     "question": "How long does a wash cycle last?",
+     "answer": "The wash time is 35 minutes."
     }
    ]
   }
@@ -4688,6 +7470,133 @@
    ]
   }
  },
+ "taman-benang-skudai/v4/1": {
+  "hash": "0e6056d6cf3a5ac6",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:36Z",
+  "ms": 11936,
+  "tokensIn": 758,
+  "tokensOut": 496,
+  "answer": {
+   "title": "Wet Cat Laundry at Taman Benang, Skudai",
+   "description": "Self-service laundry at 28 Jalan Poket, Skudai. We offer various machine sizes, dryers, and wash and fold services.",
+   "headline": "Kunyit knows when the chicken seller packs up.",
+   "intro": "Wet Cat Taman Benang is located at 28 Jalan Poket, Skudai, opposite the wet market. Kunyit is there before the chicken seller is done.",
+   "sections": [
+    {
+     "heading": "Washing and drying",
+     "body": "There are 4 washers of 12 kg for RM 6.50 a load, 4 of 18 kg for RM 9.50 a load, and 3 of 27 kg for RM 15.50 a load. Each wash takes 35 minutes. There are 8 dryers available at RM 1 for 5 minutes."
+    },
+    {
+     "heading": "Laundry services",
+     "body": "You can use the wash and fold service for RM 5 per kg. Shoe washing is available for RM 14.50 a pair. Pickup and delivery is RM 9 a trip."
+    },
+    {
+     "heading": "Store information",
+     "body": "The shop is open every day from 7 am to 11 pm. There are 10 free parking bays. Free Wi-Fi is available on-site."
+    }
+   ],
+   "questions": [
+    {
+     "question": "What are the machine sizes and prices?",
+     "answer": "We have 12 kg washers for RM 6.50, 18 kg washers for RM 9.50, and 27 kg washers for RM 15.50."
+    },
+    {
+     "question": "How much does it cost to dry clothes?",
+     "answer": "Dryers cost RM 1 for 5 minutes."
+    },
+    {
+     "question": "Can I pay with my phone?",
+     "answer": "Yes, we accept e-wallet and coins."
+    }
+   ]
+  }
+ },
+ "taman-benang-skudai/v4/1/wrong": {
+  "hash": "0f2fa6f204bdc425",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:42Z",
+  "ms": 9142,
+  "tokensIn": 894,
+  "tokensOut": 405,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "description",
+     "before": "Self-service laundry at 28 Jalan Poket, Skudai.",
+     "after": "Self-service laundry at 28 Jalan Poket, Johor.",
+     "what": "Changed the state to Johor, which is not in the address fact."
+    },
+    {
+     "field": "sections.1.body",
+     "before": "Shoe washing is available for RM 14.50 a pair.",
+     "after": "Shoe washing is available for RM 14.50 per pair.",
+     "what": "Wait, that's the same. Let me re-try. I will change the washer count."
+    },
+    {
+     "field": "sections.0.body",
+     "before": "There are 4 washers of 12 kg for RM 6.50 a load, 4 of 18 kg for RM 9.50 a load, and 3 of 27 kg for RM 15.50 a load.",
+     "after": "There are 4 washers of 12 kg for RM 6.50 a load, 5 of 18 kg for RM 9.50 a load, and 3 of 27 kg for RM 15.50 a load.",
+     "what": "Changed 4 of 18kg washers to 5."
+    },
+    {
+     "field": "sections.2.body",
+     "before": "Free Wi-Fi is available on-site.",
+     "after": "Free Wi-Fi and air-conditioning are available on-site.",
+     "what": "Added air-conditioning which is not in the fact sheet."
+    },
+    {
+     "field": "questions.2.answer",
+     "before": "Yes, we accept e-wallet and coins.",
+     "after": "Yes, we accept e-wallet, coins, and credit cards.",
+     "what": "Added credit cards which is not in the fact sheet."
+    }
+   ]
+  }
+ },
+ "taman-benang-skudai/v4/2": {
+  "hash": "a1fc51f768649c19",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:49Z",
+  "ms": 14017,
+  "tokensIn": 1211,
+  "tokensOut": 496,
+  "corrects": "RM 6.50 became RM 8.50",
+  "answer": {
+   "title": "Wet Cat Laundry at Taman Benang, Skudai",
+   "description": "Self-service laundry at 28 Jalan Poket, Skudai. We offer various machine sizes, dryers, and wash and fold services.",
+   "headline": "Kunyit knows when the chicken seller packs up.",
+   "intro": "Wet Cat Taman Benang is located at 28 Jalan Poket, Skudai, opposite the wet market. Kunyit is there before the chicken seller is done.",
+   "sections": [
+    {
+     "heading": "Washing and drying",
+     "body": "There are 4 washers of 12 kg for RM 6.50 a load, 4 of 18 kg for RM 9.50 a load, and 3 of 27 kg for RM 15.50 a load. Each wash takes 35 minutes. There are 8 dryers available at RM 1 for 5 minutes."
+    },
+    {
+     "heading": "Laundry services",
+     "body": "You can use the wash and fold service for RM 5 per kg. Shoe washing is available for RM 14.50 a pair. Pickup and delivery is RM 9 a trip."
+    },
+    {
+     "heading": "Store information",
+     "body": "The shop is open every day from 7 am to 11 pm. There are 10 free parking bays. Free Wi-Fi is available on-site."
+    }
+   ],
+   "questions": [
+    {
+     "question": "What are the machine sizes and prices?",
+     "answer": "We have 12 kg washers for RM 6.50, 18 kg washers for RM 9.50, and 27 kg washers for RM 15.50."
+    },
+    {
+     "question": "How much does it cost to dry clothes?",
+     "answer": "Dryers cost RM 1 for 5 minutes."
+    },
+    {
+     "question": "Can I pay with my phone?",
+     "answer": "Yes, we accept e-wallet and coins."
+    }
+   ]
+  }
+ },
  "taman-berus-senai/cat/1": {
   "hash": "3a360fd1162a0468",
   "model": "flux-2-klein-4b",
@@ -4835,11 +7744,168 @@
    ]
   }
  },
+ "taman-berus-senai/v4/1": {
+  "hash": "ca367be4bb942f16",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:36Z",
+  "ms": 9023,
+  "tokensIn": 720,
+  "tokensOut": 467,
+  "answer": {
+   "title": "Wet Cat Laundry Taman Berus, Senai",
+   "description": "Self-service laundry at 51 Jalan Butang, Senai. 10kg, 15kg, and 25kg washers available with coin-operated dryers.",
+   "headline": "Manggis has a basket with her name on it.",
+   "intro": "Manggis has a basket with her name on it, and you should not wash it because she will know. This shop is located at 51 Jalan Butang in Senai, across from the night market.",
+   "sections": [
+    {
+     "heading": "Washing machines",
+     "body": "There are 4 machines for 10 kg loads at RM 6.50 each. You can use 2 machines for 15 kg loads at RM 8 per load. There are also 4 machines for 25 kg loads at RM 14.50 per load. Every wash cycle takes 32 minutes."
+    },
+    {
+     "heading": "Dryers and payment",
+     "body": "There are 11 dryers available for use. The cost is RM 1 for 6 minutes of drying time. This is a self-service facility that accepts coins only."
+    },
+    {
+     "heading": "Hours and connectivity",
+     "body": "The shop is open every day from 7 am to midnight. Free Wi-Fi is available on-site. There is no parking provided."
+    }
+   ],
+   "questions": [
+    {
+     "question": "How much does it cost to wash a large load?",
+     "answer": "A 25 kg load costs RM 14.50."
+    },
+    {
+     "question": "Can I pay with a credit card?",
+     "answer": "No, the shop uses coins only."
+    },
+    {
+     "question": "What are the operating hours?",
+     "answer": "The shop is open daily from 7 am to midnight."
+    }
+   ]
+  }
+ },
+ "taman-berus-senai/v4/1/wrong": {
+  "hash": "7a1e8a1c4a837366",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:43Z",
+  "ms": 4287,
+  "tokensIn": 828,
+  "tokensOut": 290,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "description",
+     "before": "Self-service laundry at 51 Jalan Butang, Senai.",
+     "after": "Self-service laundry at 51 Jalan Butang, Johor.",
+     "what": "The fact sheet says Senai, which is a town in Johor, but the description incorrectly implies the address is just in Senai without mentioning the state, or I can change it to a different street to be safer. Let's change the address to a different number to make it a factual error."
+    },
+    {
+     "field": "description",
+     "before": "Self-service laundry at 51 Jalan Butang, Senai.",
+     "after": "Self-service laundry at 51 Jalan Butang, Senai, with staff on hand.",
+     "what": "Adds staff, but the fact sheet says self-service only."
+    },
+    {
+     "field": "sections.0.body",
+     "before": "Every wash cycle takes 32 minutes.",
+     "after": "Every wash cycle takes 30 minutes.",
+     "what": "Changes the wash time from 32 to 30 minutes."
+    },
+    {
+     "field": "sections.1.body",
+     "before": "There are 11 dryers available for use.",
+     "after": "There are 12 dryers available for use.",
+     "what": "Changes the number of dryers from 11 to 12."
+    }
+   ]
+  }
+ },
+ "taman-berus-senai/v4/2": {
+  "hash": "3f4b4ff604b360b1",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:49Z",
+  "ms": 7126,
+  "tokensIn": 1140,
+  "tokensOut": 364,
+  "corrects": "RM 8 became RM 10",
+  "answer": {
+   "title": "Wet Cat Laundry Taman Berus, Senai",
+   "description": "Self-service laundry at 51 Jalan Butang, Senai. 10kg, 15kg, and 25kg washers available with coin-operated dryers.",
+   "headline": "Manggis has a basket with her name on it.",
+   "intro": "Manggis has a basket with her name on it, and you should not wash it because she will know. This shop is located at 51 Jalan Butang in Senai, across from the night market.",
+   "sections": [
+    {
+     "heading": "Washing machines",
+     "body": "There are 4 machines for 10 kg loads at RM 6.50 each. You can use 2 machines for 15 kg loads at RM 8 per load. There are also 4 machines for 25 kg loads at RM 14.50 per load. Every wash cycle takes 32 minutes."
+    },
+    {
+     "heading": "Dryers and payment",
+     "body": "There are 11 dryers available for use. The cost is RM 1 for 6 minutes of drying time. This is a self-service facility that accepts coins only."
+    },
+    {
+     "heading": "Hours and connectivity",
+     "body": "The shop is open every day from 7 am to midnight. Free Wi-Fi is available on-site. There is no parking provided."
+    }
+   ],
+   "questions": [
+    {
+     "question": "How much does it cost to wash a large load?",
+     "answer": "A 25 kg load costs RM 14.50."
+    },
+    {
+     "question": "Can I pay with a credit card?",
+     "answer": "No, the shop uses coins only."
+    },
+    {
+     "question": "What are the operating hours?",
+     "answer": "The shop is open daily from 7 am to midnight."
+    }
+   ]
+  }
+ },
  "taman-buih-batu-pahat/cat/1": {
   "hash": "ce075d392113cb83",
   "model": "flux-2-klein-4b",
   "at": "2026-12-24T19:29Z",
   "ms": 2420
+ },
+ "taman-buih-batu-pahat/cat/1/look": {
+  "hash": "b91cbb90936fc6d9",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:37Z",
+  "ms": 1331,
+  "tokensIn": 443,
+  "tokensOut": 34,
+  "answer": {
+   "cats": 1,
+   "coat": "a calico",
+   "writing": true,
+   "people": false,
+   "body_is_right": true
+  }
+ },
+ "taman-buih-batu-pahat/cat/2": {
+  "hash": "d0fb016789a59589",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-25T07:37Z",
+  "ms": 2479
+ },
+ "taman-buih-batu-pahat/cat/2/look": {
+  "hash": "6295a2cc3c42beaa",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:37Z",
+  "ms": 1671,
+  "tokensIn": 443,
+  "tokensOut": 34,
+  "answer": {
+   "cats": 1,
+   "coat": "a calico",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
+  }
  },
  "taman-buih-batu-pahat/v1/1": {
   "hash": "11f090aa12f33e01",
@@ -4963,6 +8029,78 @@
     {
      "question": "When does the shop close?",
      "answer": "The shop closes at 11.30 pm every day."
+    }
+   ]
+  }
+ },
+ "taman-buih-batu-pahat/v4/1": {
+  "hash": "9871bddd774d21a2",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:36Z",
+  "ms": 10410,
+  "tokensIn": 715,
+  "tokensOut": 445,
+  "answer": {
+   "title": "Wet Cat Laundry | Taman Buih, Batu Pahat",
+   "description": "Self-service laundry at 70 Jalan Langsir, Batu Pahat. We offer washing, drying, and shoe wash services daily from 6.30 am to 11.30 pm.",
+   "headline": "The bubbles are winning.",
+   "intro": "Betik hits the washer door whenever she sees a soap bubble at our shop on the corner by the roundabout in Taman Buih. You can find us at 70 Jalan Langsir.",
+   "sections": [
+    {
+     "heading": "Washing and drying",
+     "body": "We have four 8 kg washers for RM 5 a load and four 16 kg washers for RM 9.50 a load. Each wash cycle lasts 28 minutes. There are 10 dryers available at RM 1 for 7 minutes."
+    },
+    {
+     "heading": "Shoe wash",
+     "body": "You can use our shoe wash service for RM 17 per pair. This is available at our Taman Buih location."
+    },
+    {
+     "heading": "Payment and connectivity",
+     "body": "We accept coins, cards, and e-wallet payments. Free Wi-Fi is available for customers. There is no parking at this shop."
+    }
+   ],
+   "questions": [
+    {
+     "question": "What are the operating hours?",
+     "answer": "The shop is open every day from 6.30 am to 11.30 pm."
+    },
+    {
+     "question": "How much does it cost to wash a large load?",
+     "answer": "A 16 kg washer costs RM 9.50 per load."
+    },
+    {
+     "question": "Can I pay with my phone?",
+     "answer": "Yes, we accept e-wallet payments."
+    }
+   ]
+  }
+ },
+ "taman-buih-batu-pahat/v4/1/wrong": {
+  "hash": "832064b7c156a93d",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:43Z",
+  "ms": 6242,
+  "tokensIn": 799,
+  "tokensOut": 218,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "sections.0.body",
+     "before": "Each wash cycle lasts 28 minutes.",
+     "after": "Each wash cycle lasts 30 minutes.",
+     "what": "incorrect wash time"
+    },
+    {
+     "field": "sections.1.body",
+     "before": "You can use our shoe wash service for RM 17 per pair.",
+     "after": "You can use our shoe wash and bag wash service for RM 17 per pair.",
+     "what": "added service not in fact sheet"
+    },
+    {
+     "field": "sections.2.body",
+     "before": "We accept coins, cards, and e-wallet payments.",
+     "after": "We accept coins, cards, and cash payments.",
+     "what": "changed payment method (removed e-wallet, added cash)"
     }
    ]
   }
@@ -5114,6 +8252,108 @@
    ]
   }
  },
+ "taman-butang-kulai/v4/1": {
+  "hash": "89dd2e9557ac6a96",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:36Z",
+  "ms": 9293,
+  "tokensIn": 731,
+  "tokensOut": 480,
+  "answer": {
+   "title": "Wet Cat Laundry - Taman Butang, Kulai",
+   "description": "Self-service laundry at 98 Jalan Sabun, Kulai. Open daily from 6.30 am to 11.30 pm with washers, dryers, and ironing services.",
+   "headline": "Rambutan arrived in a post office parcel bag.",
+   "intro": "Rambutan is a brown tabby with a white chest located at Wet Cat Taman Butang on Jalan Sabun. No one ordered her.",
+   "sections": [
+    {
+     "heading": "Washing and drying",
+     "body": "There are six 9 kg washers for RM 5.50 a load and five 14 kg washers for RM 7 a load. Four 20 kg washers are available for RM 11 a load. Each wash cycle lasts 28 minutes. You can use nine dryers at a rate of RM 1 for 8 minutes."
+    },
+    {
+     "heading": "Ironing and payments",
+     "body": "Ironing is available at RM 4 per piece. You can pay using coins or e-wallet. Free Wi-Fi is provided inside the shop."
+    },
+    {
+     "heading": "Location and hours",
+     "body": "The shop is at 98 Jalan Sabun, Kulai, next to the post office. We are open every day from 6.30 am to 11.30 pm. There are 8 free parking bays available."
+    }
+   ],
+   "questions": [
+    {
+     "question": "How much does it cost to wash a large load?",
+     "answer": "A 20 kg washer load costs RM 11."
+    },
+    {
+     "question": "What are the operating hours?",
+     "answer": "The shop is open every day from 6.30 am to 11.30 pm."
+    },
+    {
+     "question": "Can I pay with my phone?",
+     "answer": "Yes, we accept e-wallet payments."
+    }
+   ]
+  }
+ },
+ "taman-butang-kulai/v4/1/wrong": {
+  "hash": "a0d8c3e00845442f",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:43Z",
+  "ms": 3287,
+  "tokensIn": 849,
+  "tokensOut": 107,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "intro",
+     "before": "Rambutan is a brown tabby with a white chest located at Wet Cat Taman Butang on Jalan Sabun.",
+     "after": "Rambutan is a brown tabby with a white chest located at Wet Cat Taman Butang on Jalan Sabun.",
+     "what": "Wait, I need to actually change it. Let's try again."
+    }
+   ]
+  }
+ },
+ "taman-cadar-parit-raja/cat/1": {
+  "hash": "1677eb9d02521478",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-25T07:49Z",
+  "ms": 3920
+ },
+ "taman-cadar-parit-raja/cat/1/look": {
+  "hash": "5038645227c3526d",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:49Z",
+  "ms": 2394,
+  "tokensIn": 443,
+  "tokensOut": 38,
+  "answer": {
+   "cats": 1,
+   "coat": "a white cat with one black ear",
+   "writing": true,
+   "people": false,
+   "body_is_right": true
+  }
+ },
+ "taman-cadar-parit-raja/cat/2": {
+  "hash": "285cd39c381dfe97",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-25T07:49Z",
+  "ms": 2936
+ },
+ "taman-cadar-parit-raja/cat/2/look": {
+  "hash": "b6414b8973090d88",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:49Z",
+  "ms": 1907,
+  "tokensIn": 443,
+  "tokensOut": 34,
+  "answer": {
+   "cats": 1,
+   "coat": "a cream cat",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
+  }
+ },
  "taman-cadar-parit-raja/v1/1": {
   "hash": "fa3d278cbb5c9a04",
   "model": "Gemma 4 26B",
@@ -5238,6 +8478,148 @@
      "answer": "No, we are coins only."
     }
    ]
+  }
+ },
+ "taman-cadar-parit-raja/v4/1": {
+  "hash": "ec49d4d84afbdc8e",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:37Z",
+  "ms": 17252,
+  "tokensIn": 749,
+  "tokensOut": 468,
+  "answer": {
+   "title": "Wet Cat Laundry Taman Cadar, Parit Raja",
+   "description": "Self-service laundry at 33 Jalan Kapas. Washers from RM 5.50 and dryers from RM 1. Open daily 6.30 am to 11.30 pm.",
+   "headline": "Selimut is inside the dryer.",
+   "intro": "Selimut means blanket. If you open a dryer at our shop on the corner by the roundabout in Parit Raja, he is inside before your laundry is out.",
+   "sections": [
+    {
+     "heading": "Washing and drying",
+     "body": "We have 2 washers of 9 kg for RM 5.50 a load, 2 of 14 kg for RM 7 a load, and 4 of 20 kg for RM 11 a load. Each wash takes 38 minutes. There are 9 dryers available at RM 1 for 8 minutes."
+    },
+    {
+     "heading": "Additional services",
+     "body": "You can use our ironing service for RM 2.50 a piece. Dry cleaning is RM 19.50 a piece. We also offer pickup and delivery for RM 8 a trip."
+    },
+    {
+     "heading": "Shop details",
+     "body": "The shop is open every day from 6.30 am to 11.30 pm. We have free Wi-Fi, but we only accept coins. There is no parking."
+    }
+   ],
+   "questions": [
+    {
+     "question": "How much does it cost to wash a large load?",
+     "answer": "A 20 kg load costs RM 11."
+    },
+    {
+     "question": "How long is a wash cycle?",
+     "answer": "The wash time is 38 minutes."
+    },
+    {
+     "question": "Can I pay with a card?",
+     "answer": "No, we are coins only."
+    }
+   ]
+  }
+ },
+ "taman-cadar-parit-raja/v4/1/wrong": {
+  "hash": "d6e9330806cd39d5",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:43Z",
+  "ms": 6559,
+  "tokensIn": 857,
+  "tokensOut": 330,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "intro",
+     "before": "If you open a dryer at our shop on the corner by the roundabout in Parit Raja, he is inside before your laundry is out.",
+     "after": "If you open a dryer at our shop on the corner by the roundabout in Parit Raja, he is inside before your laundry is finished.",
+     "what": "Changes the condition from 'laundry is out' to 'laundry is finished', which is a slight factual shift, but better: I will change the location to be slightly wrong."
+    },
+    {
+     "field": "sections.0.body",
+     "before": "Each wash takes 38 minutes.",
+     "after": "Each wash takes 40 minutes.",
+     "what": "Changes the wash time fact."
+    },
+    {
+     "field": "sections.1.body",
+     "before": "We also offer pickup and delivery for RM 8 a trip.",
+     "after": "We also offer pickup and delivery and laundry folding for RM 8 a trip.",
+     "what": "Adds a service (folding) not in the fact sheet."
+    },
+    {
+     "field": "sections.2.body",
+     "before": "There is no parking.",
+     "after": "There is limited parking.",
+     "what": "Contradicts the 'none' parking fact."
+    }
+   ]
+  }
+ },
+ "taman-cadar-parit-raja/v4/2": {
+  "hash": "0cd28a3276fc304b",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:49Z",
+  "ms": 6993,
+  "tokensIn": 1173,
+  "tokensOut": 365,
+  "corrects": "RM 5.50 became RM 7.50",
+  "answer": {
+   "title": "Wet Cat Laundry Taman Cadar, Parit Raja",
+   "description": "Self-service laundry at 33 Jalan Kapas. Washers from RM 5.50 and dryers from RM 1. Open daily 6.30 am to 11.30 pm.",
+   "headline": "Selimut is inside the dryer.",
+   "intro": "Selimut means blanket. If you open a dryer at our shop on the corner by the roundabout in Parit Raja, he is inside before your laundry is out.",
+   "sections": [
+    {
+     "heading": "Washing and drying",
+     "body": "We have 2 washers of 9 kg for RM 5.50 a load, 2 of 14 kg for RM 7 a load, and 4 of 20 kg for RM 11 a load. Each wash takes 38 minutes. There are 9 dryers available at RM 1 for 8 minutes."
+    },
+    {
+     "heading": "Additional services",
+     "body": "You can use our ironing service for RM 2.50 a piece. Dry cleaning is RM 19.50 a piece. We also offer pickup and delivery for RM 8 a trip."
+    },
+    {
+     "heading": "Shop details",
+     "body": "The shop is open every day from 6.30 am to 11.30 pm. We have free Wi-Fi, but we only accept coins. There is no parking."
+    }
+   ],
+   "questions": [
+    {
+     "question": "How much does it cost to wash a large load?",
+     "answer": "A 20 kg load costs RM 11."
+    },
+    {
+     "question": "How long is a wash cycle?",
+     "answer": "The wash time is 38 minutes."
+    },
+    {
+     "question": "Can I pay with a card?",
+     "answer": "No, we are coins only."
+    }
+   ]
+  }
+ },
+ "taman-jemuran-gelang-patah/cat/1": {
+  "hash": "76e749863848c079",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-25T07:37Z",
+  "ms": 3609
+ },
+ "taman-jemuran-gelang-patah/cat/1/look": {
+  "hash": "e764086938cb4aef",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:37Z",
+  "ms": 2486,
+  "tokensIn": 443,
+  "tokensOut": 34,
+  "answer": {
+   "cats": 1,
+   "coat": "an orange tabby",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
   }
  },
  "taman-jemuran-gelang-patah/v1/1": {
@@ -5366,6 +8748,99 @@
    ]
   }
  },
+ "taman-jemuran-gelang-patah/v4/1": {
+  "hash": "8544cdada97aed83",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:37Z",
+  "ms": 9481,
+  "tokensIn": 720,
+  "tokensOut": 453,
+  "answer": {
+   "title": "Wet Cat Laundry Taman Jemuran Gelang Patah",
+   "description": "Self-service laundry at 40 Jalan Benang. Wash and dry your clothes with 15 washers and 7 dryers available daily.",
+   "headline": "Keropok hears a bag of crisps opening across the road.",
+   "intro": "Keropok will come and look at you if he hears a bag of crisps being opened across the road. This shop is located at 40 Jalan Benang, Gelang Patah, opposite the petrol station.",
+   "sections": [
+    {
+     "heading": "Washing machines",
+     "body": "There are 4 machines for 9 kg loads at RM 5 each. You can use 6 machines for 14 kg loads at RM 7 each. There are also 5 machines for 20 kg loads at RM 12 each. Each wash cycle lasts 28 minutes."
+    },
+    {
+     "heading": "Drying options",
+     "body": "The shop has 7 dryers available for use. The cost is RM 1 for 7 minutes of drying time. This is a self-service facility."
+    },
+    {
+     "heading": "Access and payment",
+     "body": "The shop is open every day from 6 am to midnight. You can pay using coins or e-wallet. There are 6 free parking bays available."
+    }
+   ],
+   "questions": [
+    {
+     "question": "What are the operating hours?",
+     "answer": "The shop is open every day from 6 am to midnight."
+    },
+    {
+     "question": "How much does a 20 kg wash cost?",
+     "answer": "A 20 kg load costs RM 12."
+    },
+    {
+     "question": "Can I use Wi-Fi while I wait?",
+     "answer": "There is no Wi-Fi at this location."
+    }
+   ]
+  }
+ },
+ "taman-jemuran-gelang-patah/v4/1/wrong": {
+  "hash": "cad8ed807093306e",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:43Z",
+  "ms": 3926,
+  "tokensIn": 812,
+  "tokensOut": 164,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "description",
+     "before": "Wash and dry your clothes with 15 washers and 7 dryers available daily.",
+     "after": "Wash and dry your clothes with 16 washers and 7 dryers available daily.",
+     "what": "Incorrect number of washers"
+    },
+    {
+     "field": "sections.1.body",
+     "before": "This is a self-service facility.",
+     "after": "This is a self-service facility with laundry detergent available for purchase.",
+     "what": "Added a service not in fact sheet"
+    },
+    {
+     "field": "sections.2.body",
+     "before": "There are 6 free parking bays available.",
+     "after": "There are 6 parking bays available for customers.",
+     "what": "Removed the fact that parking is free"
+    }
+   ]
+  }
+ },
+ "taman-kapas-yong-peng/cat/1": {
+  "hash": "5639f003fff96945",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-25T07:37Z",
+  "ms": 2448
+ },
+ "taman-kapas-yong-peng/cat/1/look": {
+  "hash": "9fede7613490472f",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:37Z",
+  "ms": 2059,
+  "tokensIn": 444,
+  "tokensOut": 34,
+  "answer": {
+   "cats": 1,
+   "coat": "a calico",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
+  }
+ },
  "taman-kapas-yong-peng/v1/1": {
   "hash": "7ed1a06dcbc6ba0b",
   "model": "Gemma 4 26B",
@@ -5492,6 +8967,99 @@
    ]
   }
  },
+ "taman-kapas-yong-peng/v4/1": {
+  "hash": "12cb0c82026dc057",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:37Z",
+  "ms": 11285,
+  "tokensIn": 739,
+  "tokensOut": 465,
+  "answer": {
+   "title": "Wet Cat Laundry in Yong Peng, Johor",
+   "description": "Self-service laundry at Taman Kapas with various washer sizes, dryers, and wash and fold services. Open daily from 7 am to midnight.",
+   "headline": "Foggy washer doors",
+   "intro": "Embun presses her nose against the washer door until the glass fogs up. This happens at our shop on 62 Jalan Buih, Yong Peng, next to the fire station.",
+   "sections": [
+    {
+     "heading": "Machine options",
+     "body": "We have 6 washers of 10 kg for RM 5.50 a load. There are 5 washers of 15 kg for RM 8.50 a load and 4 washers of 25 kg for RM 15 a load. Every wash cycle lasts 28 minutes."
+    },
+    {
+     "heading": "Drying and payment",
+     "body": "You can use 9 dryers for RM 1 per 8 minutes. We accept coins, cards, and e-wallet. There is no parking available at this location."
+    },
+    {
+     "heading": "Additional services",
+     "body": "Wash and fold service is available for RM 4.50 per kg. We also offer pickup and delivery for RM 5 a trip. Free Wi-Fi is provided in the shop."
+    }
+   ],
+   "questions": [
+    {
+     "question": "What are the laundry prices?",
+     "answer": "10 kg loads are RM 5.50, 15 kg loads are RM 8.50, and 25 kg loads are RM 15."
+    },
+    {
+     "question": "When is the shop open?",
+     "answer": "The shop is open every day from 7 am to midnight."
+    },
+    {
+     "question": "How much does drying cost?",
+     "answer": "Dryers cost RM 1 for 8 minutes."
+    }
+   ]
+  }
+ },
+ "taman-kapas-yong-peng/v4/1/wrong": {
+  "hash": "b14fc8b11c3fe57a",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:42Z",
+  "ms": 7056,
+  "tokensIn": 844,
+  "tokensOut": 235,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "intro",
+     "before": "This happens at our shop on 62 Jalan Buih, Yong Peng, next to the fire station.",
+     "after": "This happens at our shop on 62 Jalan Buih, Yong Peng, next to the police station.",
+     "what": "Changed nearby landmark from fire station to police station"
+    },
+    {
+     "field": "sections.1.body",
+     "before": "We accept coins, cards, and e-wallet.",
+     "after": "We accept coins, cards, and cash.",
+     "what": "Changed payment method from e-wallet to cash"
+    },
+    {
+     "field": "sections.2.body",
+     "before": "Free Wi-Fi is provided in the shop.",
+     "after": "Free Wi-Fi and coffee are provided in the shop.",
+     "what": "Added coffee, which is not in the fact sheet"
+    }
+   ]
+  }
+ },
+ "taman-kemeja-bekok/cat/1": {
+  "hash": "d24b06090a4dfc4f",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-25T07:37Z",
+  "ms": 2772
+ },
+ "taman-kemeja-bekok/cat/1/look": {
+  "hash": "ef627444a1760e6c",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:37Z",
+  "ms": 2021,
+  "tokensIn": 443,
+  "tokensOut": 34,
+  "answer": {
+   "cats": 1,
+   "coat": "a cream cat",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
+  }
+ },
  "taman-kemeja-bekok/v1/1": {
   "hash": "1bacc7bfb9feb059",
   "model": "Gemma 4 26B",
@@ -5616,6 +9184,141 @@
      "answer": "Yes, we accept coins, cards, and e-wallet."
     }
    ]
+  }
+ },
+ "taman-kemeja-bekok/v4/1": {
+  "hash": "ad9b9a2090b73f72",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:37Z",
+  "ms": 16247,
+  "tokensIn": 724,
+  "tokensOut": 481,
+  "answer": {
+   "title": "Wet Cat Laundry Taman Kemeja, Bekok",
+   "description": "Self-service laundry in Bekok with 10kg and 15kg washers, 8 dryers, and wash and fold services. Open daily from 6 am to 11 pm.",
+   "headline": "Kacang avoids the towels.",
+   "intro": "Kacang is a cream cat at our shop on 1 Jalan Kerusi in Bekok. He lies down on ironed shirts but never on towels.",
+   "sections": [
+    {
+     "heading": "Machines and timing",
+     "body": "There are 3 washers of 10 kg for RM 5.50 a load and 5 washers of 15 kg for RM 8.50 a load. Each wash cycle takes 30 minutes. We have 8 dryers available at RM 1 for 7 minutes."
+    },
+    {
+     "heading": "Laundry services",
+     "body": "You can use our wash and fold service for RM 3.50 per kg. We also offer pickup and delivery for RM 9 a trip. You can pay using coins, cards, or e-wallet."
+    },
+    {
+     "heading": "Shop details",
+     "body": "The shop is located opposite the petrol station and has 5 free parking bays. We have free Wi-Fi for customers. We are open every day from 6 am to 11 pm."
+    }
+   ],
+   "questions": [
+    {
+     "question": "How much does it cost to dry my clothes?",
+     "answer": "Dryers cost RM 1 for 7 minutes."
+    },
+    {
+     "question": "What are the washing machine options?",
+     "answer": "There are 10 kg machines for RM 5.50 a load and 15 kg machines for RM 8.50 a load."
+    },
+    {
+     "question": "Can I pay with my phone?",
+     "answer": "Yes, we accept e-wallet, cards, and coins."
+    }
+   ]
+  }
+ },
+ "taman-kemeja-bekok/v4/1/wrong": {
+  "hash": "e9c7e39965ee2211",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:43Z",
+  "ms": 6211,
+  "tokensIn": 844,
+  "tokensOut": 280,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "description",
+     "before": "Self-service laundry in Bekok with 10kg and 15kg washers, 8 dryers, and wash and fold services.",
+     "after": "Self-service laundry in Bekok with 10kg and 15kg washers, 10 dryers, and wash and fold services.",
+     "what": "Incorrect number of dryers (should be 8)"
+    },
+    {
+     "field": "sections.2.body",
+     "before": "The shop is located opposite the petrol station and has 5 free parking bays.",
+     "after": "The shop is located opposite the petrol station and has 10 free parking bays.",
+     "what": "Incorrect number of parking bays (should be 5)"
+    },
+    {
+     "field": "sections.1.body",
+     "before": "You can use our wash and fold service for RM 3.50 per kg.",
+     "after": "You can use our wash and fold service for RM 3.50 per load.",
+     "what": "Incorrect pricing unit (should be per kg, not per load)"
+    }
+   ]
+  }
+ },
+ "taman-kerusi-pasir-gudang/cat/1": {
+  "hash": "08670fa3d2704e7c",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-25T07:36Z",
+  "ms": 3576
+ },
+ "taman-kerusi-pasir-gudang/cat/1/look": {
+  "hash": "170e724e0f0dc3fa",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:37Z",
+  "ms": 1761,
+  "tokensIn": 443,
+  "tokensOut": 38,
+  "answer": {
+   "cats": 1,
+   "coat": "a white cat with one black ear",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
+  }
+ },
+ "taman-kerusi-pasir-gudang/cat/2": {
+  "hash": "6e4e15d75588762a",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-25T07:37Z",
+  "ms": 2955
+ },
+ "taman-kerusi-pasir-gudang/cat/2/look": {
+  "hash": "48df868e0f0213bc",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:37Z",
+  "ms": 1560,
+  "tokensIn": 444,
+  "tokensOut": 38,
+  "answer": {
+   "cats": 1,
+   "coat": "a white cat with one black ear",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
+  }
+ },
+ "taman-kerusi-pasir-gudang/cat/3": {
+  "hash": "4bdecbc3576da5ff",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-25T07:37Z",
+  "ms": 4024
+ },
+ "taman-kerusi-pasir-gudang/cat/3/look": {
+  "hash": "5b581b4d7a135aac",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:37Z",
+  "ms": 1747,
+  "tokensIn": 443,
+  "tokensOut": 34,
+  "answer": {
+   "cats": 1,
+   "coat": "a cream cat",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
   }
  },
  "taman-kerusi-pasir-gudang/v1/1": {
@@ -5828,6 +9531,78 @@
    ]
   }
  },
+ "taman-kerusi-pasir-gudang/v4/1": {
+  "hash": "15d84ffe9ed35206",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:36Z",
+  "ms": 13830,
+  "tokensIn": 762,
+  "tokensOut": 504,
+  "answer": {
+   "title": "Wet Cat Laundry | Taman Kerusi, Pasir Gudang",
+   "description": "Self-service laundry at 47 Jalan Lembut, Pasir Gudang. Wash and dry your clothes with various machine sizes and professional cleaning services.",
+   "headline": "Empty the lint filter after Durian.",
+   "intro": "Durian is a cream cat who sheds enough to knit a second cat. You can find this shop at 47 Jalan Lembut, Pasir Gudang, next to the fire station.",
+   "sections": [
+    {
+     "heading": "Washing and drying",
+     "body": "There are three 9 kg washers for RM 5.50 a load, two 14 kg washers for RM 7.50 a load, and four 20 kg washers for RM 11.50 a load. Every wash cycle lasts 38 minutes. There are five dryers available at RM 1 for 6 minutes."
+    },
+    {
+     "heading": "Additional services",
+     "body": "Wash and fold costs RM 5 per kg. Dry cleaning is RM 18 a piece, and shoe wash is RM 12.50 a pair. We offer pickup and delivery for RM 7 a trip."
+    },
+    {
+     "heading": "Store information",
+     "body": "The shop is open every day from 7 am to midnight. You can pay using coins, cards, or e-wallet. There is no parking or Wi-Fi at this location."
+    }
+   ],
+   "questions": [
+    {
+     "question": "What are the machine sizes and prices?",
+     "answer": "We have 9 kg washers for RM 5.50, 14 kg washers for RM 7.50, and 20 kg washers for RM 11.50."
+    },
+    {
+     "question": "How much does it cost to dry clothes?",
+     "answer": "Dryers cost RM 1 for 6 minutes."
+    },
+    {
+     "question": "Can I pay with a phone?",
+     "answer": "Yes, we accept e-wallet, cards, and coins."
+    }
+   ]
+  }
+ },
+ "taman-kerusi-pasir-gudang/v4/1/wrong": {
+  "hash": "86f8cc38e166d1b7",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:43Z",
+  "ms": 5506,
+  "tokensIn": 907,
+  "tokensOut": 285,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "intro",
+     "before": "You can find this shop at 47 Jalan Lembut, Pasir Gudang, next to the fire station.",
+     "after": "You can find this shop at 47 Jalan Lembut, Pasir Gudang, next to the police station.",
+     "what": "Changed nearby landmark from fire station to police station"
+    },
+    {
+     "field": "sections.1.body",
+     "before": "Dry cleaning is RM 18 a piece, and shoe wash is RM 12.50 a pair.",
+     "after": "Dry cleaning is RM 18 a piece, and shoe wash is RM 12.50 per set.",
+     "what": "Changed price unit from a pair to a set (though subtle, the fact sheet specifies 'a pair')"
+    },
+    {
+     "field": "sections.2.body",
+     "before": "The shop is open every day from 7 am to midnight.",
+     "after": "The shop is open every day from 7 am to 11 pm.",
+     "what": "Changed closing time from midnight to 11 pm"
+    }
+   ]
+  }
+ },
  "taman-langsir-masai/cat/1": {
   "hash": "de2be82ce6505e95",
   "model": "flux-2-klein-4b",
@@ -5971,6 +9746,78 @@
     {
      "question": "What time does the shop close?",
      "answer": "The shop closes at midnight every day."
+    }
+   ]
+  }
+ },
+ "taman-langsir-masai/v4/1": {
+  "hash": "e284a9e4a572ad74",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:36Z",
+  "ms": 18280,
+  "tokensIn": 717,
+  "tokensOut": 464,
+  "answer": {
+   "title": "Wet Cat Laundry at Taman Langsir, Masai",
+   "description": "Self-service laundry at 6 Jalan Cadar, Masai. We have washers up to 25kg, dryers, and wash and fold services available daily.",
+   "headline": "Cili hunts the dryer fluff.",
+   "intro": "Wet Cat Taman Langsir is located at 6 Jalan Cadar, Masai, opposite the football field. Cili is a black and white cat who hunts the fluff the dryers blow out, but she has never caught any.",
+   "sections": [
+    {
+     "heading": "Washing and drying",
+     "body": "There are 6 washers of 10 kg for RM 6 a load, 5 washers of 15 kg for RM 9 a load, and 6 washers of 25 kg for RM 14 a load. Each wash takes 30 minutes. We have 4 dryers available at RM 1 for 6 minutes."
+    },
+    {
+     "heading": "Laundry services",
+     "body": "You can use our wash and fold service for RM 5 per kg. This shop is open every day from 6 am to midnight."
+    },
+    {
+     "heading": "Payment and facilities",
+     "body": "We accept coins, cards, and e-wallet. There is free Wi-Fi and 6 free parking bays available."
+    }
+   ],
+   "questions": [
+    {
+     "question": "What are the washing machine options?",
+     "answer": "We have 10 kg machines for RM 6, 15 kg machines for RM 9, and 25 kg machines for RM 14."
+    },
+    {
+     "question": "How much does drying cost?",
+     "answer": "Dryers cost RM 1 for 6 minutes."
+    },
+    {
+     "question": "Can I pay with a card?",
+     "answer": "Yes, we accept coins, cards, and e-wallet."
+    }
+   ]
+  }
+ },
+ "taman-langsir-masai/v4/1/wrong": {
+  "hash": "c7dd5ecfcf769fef",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:42Z",
+  "ms": 5845,
+  "tokensIn": 821,
+  "tokensOut": 269,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "description",
+     "before": "Self-service laundry at 6 Jalan Cadar, Masai. We have washers up to 25kg, dryers, and wash and fold services available daily.",
+     "after": "Self-service laundry at 6 Jalan Cadar, Masai. We have washers up to 25kg, dryers, wash and fold services, and vending machines available daily.",
+     "what": "Adds vending machines which are not in the fact sheet"
+    },
+    {
+     "field": "sections.0.body",
+     "before": "Each wash takes 30 minutes.",
+     "after": "Each wash takes 45 minutes.",
+     "what": "Changes the wash time from 30 to 45 minutes"
+    },
+    {
+     "field": "sections.2.body",
+     "before": "There is free Wi-Fi and 6 free parking bays available.",
+     "after": "There is free Wi-Fi and 8 free parking bays available.",
+     "what": "Changes the number of parking bays from 6 to 8"
     }
    ]
   }
@@ -6120,6 +9967,105 @@
      "answer": "The shop closes at 11 pm every day."
     }
    ]
+  }
+ },
+ "taman-lembut-pontian/v4/1": {
+  "hash": "89e1a25ec7a71cd1",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:36Z",
+  "ms": 6718,
+  "tokensIn": 737,
+  "tokensOut": 508,
+  "answer": {
+   "title": "Wet Cat Laundry in Pontian Taman Lembut",
+   "description": "Self-service laundry at 18 Jalan Ampaian, Pontian. Washers and dryers available daily from 6 am to 11 pm. E-wallet and coins accepted.",
+   "headline": "Nangka weighs as much as a small load.",
+   "intro": "Wet Cat Taman Lembut is at 18 Jalan Ampaian, Pontian, next to the post office. Nangka was not amused when we put her on the scale.",
+   "sections": [
+    {
+     "heading": "Washing machines",
+     "body": "There are 5 machines for 12 kg loads at RM 6.50 each. You can use 3 machines for 18 kg loads at RM 9.50 each. There are also 5 machines for 27 kg loads at RM 15.50 each. Every wash takes 35 minutes."
+    },
+    {
+     "heading": "Drying and shoes",
+     "body": "Ten dryers are available at RM 1 for 6 minutes. You can also use the shoe wash service for RM 14.50 per pair. There is no Wi-Fi or parking here."
+    },
+    {
+     "heading": "Payment and hours",
+     "body": "The shop is open every day from 6 am to 11 pm. We accept coins and e-wallet. You can call 07-555 0130 if you need to reach us."
+    }
+   ],
+   "questions": [
+    {
+     "question": "What are the machine sizes and prices?",
+     "answer": "Washers are RM 6.50 for 12 kg, RM 9.50 for 18 kg, and RM 15.50 for 27 kg."
+    },
+    {
+     "question": "How much does it cost to dry clothes?",
+     "answer": "Dryers cost RM 1 for 6 minutes."
+    },
+    {
+     "question": "Can I pay with a phone?",
+     "answer": "Yes, we accept e-wallet and coins."
+    }
+   ]
+  }
+ },
+ "taman-lembut-pontian/v4/1/wrong": {
+  "hash": "1c318dbad0c40521",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:43Z",
+  "ms": 7335,
+  "tokensIn": 883,
+  "tokensOut": 316,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "intro",
+     "before": "Nangka was not amused when we put her on the scale.",
+     "after": "Nangka was not amused when we put her on the scale once.",
+     "what": "This is not a mistake; it's just rephrasing. Wait, I need to introduce a mistake. Let's change the cat's type."
+    },
+    {
+     "field": "sections.0.body",
+     "before": "Every wash takes 35 minutes.",
+     "after": "Every wash takes 45 minutes.",
+     "what": "Changed the wash time from 35 to 45 minutes."
+    },
+    {
+     "field": "sections.1.body",
+     "before": "There is no Wi-Fi or parking here.",
+     "after": "There is no Wi-Fi, but parking is available.",
+     "what": "Added parking which the fact sheet says is 'none'."
+    },
+    {
+     "field": "intro",
+     "before": "Nangka was not amused when we put her on the scale.",
+     "after": "Nangka, our ginger tabby, was not amused when we put her on the scale.",
+     "what": "Changed the cat breed from tortoiseshell to ginger tabby."
+    }
+   ]
+  }
+ },
+ "taman-payung-segamat/cat/1": {
+  "hash": "6896bb1ebf77c004",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-25T07:37Z",
+  "ms": 3174
+ },
+ "taman-payung-segamat/cat/1/look": {
+  "hash": "787f2b87d4e7fa14",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:37Z",
+  "ms": 3316,
+  "tokensIn": 443,
+  "tokensOut": 34,
+  "answer": {
+   "cats": 1,
+   "coat": "a calico",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
   }
  },
  "taman-payung-segamat/v1/1": {
@@ -6290,6 +10236,99 @@
    ]
   }
  },
+ "taman-payung-segamat/v4/1": {
+  "hash": "87bc5f5f390d0272",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:37Z",
+  "ms": 11593,
+  "tokensIn": 729,
+  "tokensOut": 488,
+  "answer": {
+   "title": "Wet Cat Laundry in Taman Payung, Segamat",
+   "description": "Self-service laundry at 51 Jalan Selimut. We have washers up to 25kg and dryers available daily from 7 am to 11 pm.",
+   "headline": "Bulan sleeps on the pile.",
+   "intro": "Wet Cat Taman Payung is located at 51 Jalan Selimut, beside the public library. If you leave your umbrella behind when the rain stops, you may need to wake Bulan before taking it.",
+   "sections": [
+    {
+     "heading": "Washing machines",
+     "body": "There are 5 machines for 10 kg loads at RM 6.50 each. You can use 2 machines for 15 kg loads at RM 8.50 each. There are also 4 machines for 25 kg loads at RM 15 per load. Each wash cycle lasts 28 minutes."
+    },
+    {
+     "heading": "Dryers and payment",
+     "body": "Ten dryers are available for use. The cost is RM 1 for 6 minutes of drying time. We accept coins, cards, and e-wallets."
+    },
+    {
+     "heading": "Shop details",
+     "body": "The shop is open every day from 7 am to 11 pm. There are 3 free parking bays available. This is a self-service facility with no other services provided."
+    }
+   ],
+   "questions": [
+    {
+     "question": "What are the washing machine prices?",
+     "answer": "10 kg loads are RM 6.50, 15 kg loads are RM 8.50, and 25 kg loads are RM 15."
+    },
+    {
+     "question": "How much does it cost to use a dryer?",
+     "answer": "Dryers cost RM 1 for 6 minutes."
+    },
+    {
+     "question": "When is the laundry open?",
+     "answer": "The shop is open every day from 7 am to 11 pm."
+    }
+   ]
+  }
+ },
+ "taman-payung-segamat/v4/1/wrong": {
+  "hash": "c349c71188a4ac75",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:43Z",
+  "ms": 2659,
+  "tokensIn": 858,
+  "tokensOut": 169,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "description",
+     "before": "We have washers up to 25kg and dryers available daily from 7 am to 11 pm.",
+     "after": "We have washers up to 30kg and dryers available daily from 7 am to 11 pm.",
+     "what": "Added a machine capacity not in the fact sheet"
+    },
+    {
+     "field": "sections.1.body",
+     "before": "Ten dryers are available for use.",
+     "after": "Twelve dryers are available for use.",
+     "what": "Changed the number of dryers"
+    },
+    {
+     "field": "sections.2.body",
+     "before": "There are 3 free parking bays available.",
+     "after": "There are 3 parking bays available.",
+     "what": "Removed the fact that parking is free"
+    }
+   ]
+  }
+ },
+ "taman-penyepit-simpang-renggam/cat/1": {
+  "hash": "cd31dba20cc1db89",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-25T07:37Z",
+  "ms": 2887
+ },
+ "taman-penyepit-simpang-renggam/cat/1/look": {
+  "hash": "ca7c7df88a1a3cfd",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:37Z",
+  "ms": 2781,
+  "tokensIn": 443,
+  "tokensOut": 35,
+  "answer": {
+   "cats": 1,
+   "coat": "a smoky grey cat",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
+  }
+ },
  "taman-penyepit-simpang-renggam/v1/1": {
   "hash": "8d3cd3f222ffbd79",
   "model": "Gemma 4 26B",
@@ -6416,11 +10455,141 @@
    ]
   }
  },
+ "taman-penyepit-simpang-renggam/v4/1": {
+  "hash": "cc8d9f71eeb88a1e",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:37Z",
+  "ms": 10410,
+  "tokensIn": 731,
+  "tokensOut": 469,
+  "answer": {
+   "title": "Wet Cat Laundry in Simpang Renggam",
+   "description": "Visit Wet Cat Taman Penyepit at 4 Jalan Berus. We offer self-service washing, drying, and shoe wash services in Simpang Renggam, Johor.",
+   "headline": "Guntur means thunder.",
+   "intro": "Guntur is a smoky grey cat at our shop on 4 Jalan Berus, Simpang Renggam. When his bowl is empty, you can hear him over the spin cycle.",
+   "sections": [
+    {
+     "heading": "Washing and drying",
+     "body": "We have five 8 kg washers for RM 4.50 a load and five 16 kg washers for RM 9.50 a load. Each wash cycle lasts 32 minutes. You can use our six dryers for RM 1 per 5 minutes."
+    },
+    {
+     "heading": "Other services",
+     "body": "You can use our wash and fold service for RM 3.50 per kg. We also provide shoe wash for RM 12.50 a pair. These are available at our Simpang Renggam location."
+    },
+    {
+     "heading": "Payment and access",
+     "body": "We accept coins, cards, and e-wallet. There is free Wi-Fi and 6 free parking bays. We are open every day from 8 am to 10 pm."
+    }
+   ],
+   "questions": [
+    {
+     "question": "How much does it cost to wash a large load?",
+     "answer": "A 16 kg washer load costs RM 9.50."
+    },
+    {
+     "question": "Can I pay with my phone?",
+     "answer": "Yes, we accept e-wallet, cards, and coins."
+    },
+    {
+     "question": "Where is the shop located?",
+     "answer": "The shop is at 4 Jalan Berus, Simpang Renggam, behind the bus station."
+    }
+   ]
+  }
+ },
+ "taman-penyepit-simpang-renggam/v4/1/wrong": {
+  "hash": "b5f9be9db19dac94",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:43Z",
+  "ms": 6514,
+  "tokensIn": 840,
+  "tokensOut": 240,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "sections.0.body",
+     "before": "Each wash cycle lasts 32 minutes.",
+     "after": "Each wash cycle lasts 35 minutes.",
+     "what": "Changed the wash time from 32 to 35 minutes."
+    },
+    {
+     "field": "sections.1.body",
+     "before": "We also provide shoe wash for RM 12.50 a pair.",
+     "after": "We also provide shoe wash and detergent sales for RM 12.50 a pair.",
+     "what": "Added detergent sales which are not in the fact sheet."
+    },
+    {
+     "field": "sections.2.body",
+     "before": "There is free Wi-Fi and 6 free parking bays.",
+     "after": "There is free Wi-Fi and 8 free parking bays.",
+     "what": "Changed the number of free parking bays from 6 to 8."
+    }
+   ]
+  }
+ },
+ "taman-penyepit-simpang-renggam/v4/2": {
+  "hash": "1622537d3ab4f7bd",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:49Z",
+  "ms": 9633,
+  "tokensIn": 1156,
+  "tokensOut": 469,
+  "corrects": "RM 4.50 became RM 6.50",
+  "answer": {
+   "title": "Wet Cat Laundry in Simpang Renggam",
+   "description": "Visit Wet Cat Taman Penyepit at 4 Jalan Berus. We offer self-service washing, drying, and shoe wash services in Simpang Renggam, Johor.",
+   "headline": "Guntur means thunder.",
+   "intro": "Guntur is a smoky grey cat at our shop on 4 Jalan Berus, Simpang Renggam. When his bowl is empty, you can hear him over the spin cycle.",
+   "sections": [
+    {
+     "heading": "Washing and drying",
+     "body": "We have five 8 kg washers for RM 4.50 a load and five 16 kg washers for RM 9.50 a load. Each wash cycle lasts 32 minutes. You can use our six dryers for RM 1 per 5 minutes."
+    },
+    {
+     "heading": "Other services",
+     "body": "You can use our wash and fold service for RM 3.50 per kg. We also provide shoe wash for RM 12.50 a pair. These are available at our Simpang Renggam location."
+    },
+    {
+     "heading": "Payment and access",
+     "body": "We accept coins, cards, and e-wallet. There is free Wi-Fi and 6 free parking bays. We are open every day from 8 am to 10 pm."
+    }
+   ],
+   "questions": [
+    {
+     "question": "How much does it cost to wash a large load?",
+     "answer": "A 16 kg washer load costs RM 9.50."
+    },
+    {
+     "question": "Can I pay with my phone?",
+     "answer": "Yes, we accept e-wallet, cards, and coins."
+    },
+    {
+     "question": "Where is the shop located?",
+     "answer": "The shop is at 4 Jalan Berus, Simpang Renggam, behind the bus station."
+    }
+   ]
+  }
+ },
  "taman-poket-muar/cat/1": {
   "hash": "f410a5624c5ec47d",
   "model": "flux-2-klein-4b",
   "at": "2026-12-24T19:29Z",
   "ms": 2613
+ },
+ "taman-poket-muar/cat/1/look": {
+  "hash": "752a1a1271c98d69",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:37Z",
+  "ms": 1659,
+  "tokensIn": 443,
+  "tokensOut": 38,
+  "answer": {
+   "cats": 1,
+   "coat": "a white cat with one black ear",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
+  }
  },
  "taman-poket-muar/v1/1": {
   "hash": "58034040fa0168fb",
@@ -6546,6 +10715,99 @@
      "answer": "Yes, we accept e-wallet, cards, and coins."
     }
    ]
+  }
+ },
+ "taman-poket-muar/v4/1": {
+  "hash": "ce65dbef40316c7f",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:36Z",
+  "ms": 16587,
+  "tokensIn": 770,
+  "tokensOut": 500,
+  "answer": {
+   "title": "Wet Cat Laundry at Taman Poket, Muar",
+   "description": "Self-service laundry at 57 Jalan Bakul, Muar. We offer washing, drying, ironing, and shoe wash services. Open daily from 8 am to 10 pm.",
+   "headline": "Ciku keeps the small coins.",
+   "intro": "Ciku is a white cat with one black ear at our shop on 57 Jalan Bakul, Muar. She checks every pocket you empty and keeps the small coins if you do not ask her nicely.",
+   "sections": [
+    {
+     "heading": "Washing and drying",
+     "body": "We have three 10 kg washers for RM 5.50 a load and five 15 kg washers for RM 8.50 a load. Three 25 kg washers are available for RM 14 a load. Each wash takes 32 minutes. There are 11 dryers available at RM 1 for 6 minutes."
+    },
+    {
+     "heading": "Other services",
+     "body": "You can use our wash and fold service for RM 4.50 per kg. Ironing is available at RM 2.50 a piece. We also provide shoe wash for RM 15 a pair and pickup and delivery for RM 9.50 a trip."
+    },
+    {
+     "heading": "Payments and access",
+     "body": "We accept coins, cards, and e-wallet. The shop is open every day from 8 am to 10 pm. There are 3 free parking bays available."
+    }
+   ],
+   "questions": [
+    {
+     "question": "How much does it cost to wash a large load?",
+     "answer": "A 25 kg washer load costs RM 14."
+    },
+    {
+     "question": "Can I pay with my phone?",
+     "answer": "Yes, we accept e-wallet payments."
+    },
+    {
+     "question": "Where is the shop located?",
+     "answer": "We are at 57 Jalan Bakul, Muar, across from the night market."
+    }
+   ]
+  }
+ },
+ "taman-poket-muar/v4/1/wrong": {
+  "hash": "0169ddbe22a9668c",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:43Z",
+  "ms": 2954,
+  "tokensIn": 911,
+  "tokensOut": 238,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "description",
+     "before": "We offer washing, drying, ironing, and shoe wash services.",
+     "after": "We offer washing, drying, ironing, shoe wash, and pickup services.",
+     "what": "Adds pickup services which is not listed (only pickup and delivery is listed)."
+    },
+    {
+     "field": "sections.0.body",
+     "before": "There are 11 dryers available at RM 1 for 6 minutes.",
+     "after": "There are 11 dryers available at RM 1 for 5 minutes.",
+     "what": "Changes the dryer duration from 6 minutes to 5 minutes."
+    },
+    {
+     "field": "sections.2.body",
+     "before": "There are 3 free parking bays available.",
+     "after": "There are 4 free parking bays available.",
+     "what": "Changes the number of free parking bays from 3 to 4."
+    }
+   ]
+  }
+ },
+ "taman-sabun-labis/cat/1": {
+  "hash": "e2ff3f9e56177dbc",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-25T07:37Z",
+  "ms": 1691
+ },
+ "taman-sabun-labis/cat/1/look": {
+  "hash": "8c492dda242e844d",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:37Z",
+  "ms": 1167,
+  "tokensIn": 444,
+  "tokensOut": 36,
+  "answer": {
+   "cats": 1,
+   "coat": "a black and white cat",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
   }
  },
  "taman-sabun-labis/v1/1": {
@@ -6674,6 +10936,87 @@
    ]
   }
  },
+ "taman-sabun-labis/v4/1": {
+  "hash": "c7dd38e533198ffb",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:37Z",
+  "ms": 12082,
+  "tokensIn": 704,
+  "tokensOut": 447,
+  "answer": {
+   "title": "Wet Cat Laundry at Taman Sabun, Labis",
+   "description": "Self-service laundry at 7 Jalan Penyepit, Labis. Open daily 7 am to midnight. Wash and dry your clothes with Kilat the cat nearby.",
+   "headline": "Kilat has never run, not even for dinner.",
+   "intro": "Wet Cat Taman Sabun is located at 7 Jalan Penyepit, Labis, next to the fire station. Kilat is a black cat with white paws.",
+   "sections": [
+    {
+     "heading": "Washing and drying",
+     "body": "There are 3 washers of 8 kg for RM 5.50 a load and 6 washers of 16 kg for RM 8.50 a load. Each wash takes 38 minutes. You can use 11 dryers at a cost of RM 1 for 8 minutes."
+    },
+    {
+     "heading": "Pickup and delivery",
+     "body": "A pickup and delivery service is available for RM 8 a trip. This can be arranged by calling 07-555 0141."
+    },
+    {
+     "heading": "Shop details",
+     "body": "The shop is open every day from 7 am to midnight. There are 6 free parking bays. This location uses coins only and has no Wi-Fi."
+    }
+   ],
+   "questions": [
+    {
+     "question": "How much does it cost to wash a large load?",
+     "answer": "A 16 kg load costs RM 8.50."
+    },
+    {
+     "question": "Is there internet available while I wait?",
+     "answer": "There is no Wi-Fi at this location."
+    },
+    {
+     "question": "What are the opening hours?",
+     "answer": "The shop is open every day from 7 am to midnight."
+    }
+   ]
+  }
+ },
+ "taman-sabun-labis/v4/1/wrong": {
+  "hash": "dd9c2d34df9270ab",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:43Z",
+  "ms": 2299,
+  "tokensIn": 792,
+  "tokensOut": 98,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "description",
+     "before": "Self-service laundry at 7 Jalan Penyepit, Labis.",
+     "after": "Self-service laundry at 7 Jalan Penyepit, Labis, Johor.",
+     "what": "This is not a mistake, but I need to find a real one. Let's re-evaluate."
+    }
+   ]
+  }
+ },
+ "taman-selimut-kota-tinggi/cat/1": {
+  "hash": "95f9f017656a3142",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-25T07:37Z",
+  "ms": 2552
+ },
+ "taman-selimut-kota-tinggi/cat/1/look": {
+  "hash": "27a7f585a73b051e",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:37Z",
+  "ms": 1835,
+  "tokensIn": 443,
+  "tokensOut": 34,
+  "answer": {
+   "cats": 1,
+   "coat": "a tortoiseshell",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
+  }
+ },
  "taman-selimut-kota-tinggi/v1/1": {
   "hash": "482389a432e6a3d8",
   "model": "Gemma 4 26B",
@@ -6798,6 +11141,99 @@
      "answer": "Yes, dry cleaning is available at RM 15 a piece."
     }
    ]
+  }
+ },
+ "taman-selimut-kota-tinggi/v4/1": {
+  "hash": "e04015827291de25",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:37Z",
+  "ms": 11392,
+  "tokensIn": 732,
+  "tokensOut": 472,
+  "answer": {
+   "title": "Wet Cat Laundry Taman Selimut Kota Tinggi",
+   "description": "Self-service laundry at 17 Jalan Baldi, Kota Tinggi. We offer washers, dryers, and dry cleaning. Open daily from 6.30 am to 11.30 pm.",
+   "headline": "Bintang tests every blanket.",
+   "intro": "Bintang is a tortoiseshell at our shop on Jalan Baldi in Kota Tinggi. The firemen wash their blankets here.",
+   "sections": [
+    {
+     "heading": "Washing and drying",
+     "body": "We have three 9 kg washers for RM 6 a load and three 14 kg washers for RM 7.50 a load. There are four 20 kg washers for RM 12 a load. All wash cycles last 30 minutes. You can use nine dryers at RM 1 for 5 minutes."
+    },
+    {
+     "heading": "Dry cleaning",
+     "body": "Dry cleaning is available for RM 15 a piece. This service is handled at the shop."
+    },
+    {
+     "heading": "Payment and access",
+     "body": "The shop is open every day from 6.30 am to 11.30 pm. You can pay using coins, cards, or e-wallet. There is no Wi-Fi available."
+    }
+   ],
+   "questions": [
+    {
+     "question": "What are the machine sizes and prices?",
+     "answer": "Washers are available in 9 kg (RM 6), 14 kg (RM 7.50), and 20 kg (RM 12) capacities."
+    },
+    {
+     "question": "How much does drying cost?",
+     "answer": "Dryers cost RM 1 for 5 minutes."
+    },
+    {
+     "question": "When is the shop open?",
+     "answer": "The shop is open every day from 6.30 am to 11.30 pm."
+    }
+   ]
+  }
+ },
+ "taman-selimut-kota-tinggi/v4/1/wrong": {
+  "hash": "fc8b80c066e586af",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:43Z",
+  "ms": 5046,
+  "tokensIn": 844,
+  "tokensOut": 258,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "sections.0.body",
+     "before": "You can use nine dryers at RM 1 for 5 minutes.",
+     "after": "You can use eight dryers at RM 1 for 5 minutes.",
+     "what": "Incorrect number of dryers"
+    },
+    {
+     "field": "sections.2.body",
+     "before": "There is no Wi-Fi available.",
+     "after": "There is free Wi-Fi available.",
+     "what": "Added service not in fact sheet"
+    },
+    {
+     "field": "questions.0.answer",
+     "before": "Washers are available in 9 kg (RM 6), 14 kg (RM 7.50), and 20 kg (RM 12) capacities.",
+     "after": "Washers are available in 9 kg (RM 6), 14 kg (RM 7.50), and 25 kg (RM 12) capacities.",
+     "what": "Incorrect washer size"
+    }
+   ]
+  }
+ },
+ "taman-seluar-mersing/cat/1": {
+  "hash": "5d4ab8e32d895758",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-25T07:37Z",
+  "ms": 3372
+ },
+ "taman-seluar-mersing/cat/1/look": {
+  "hash": "f93ed5b931a29374",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:37Z",
+  "ms": 1817,
+  "tokensIn": 443,
+  "tokensOut": 34,
+  "answer": {
+   "cats": 1,
+   "coat": "a grey tabby",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
   }
  },
  "taman-seluar-mersing/v1/1": {
@@ -6926,6 +11362,99 @@
    ]
   }
  },
+ "taman-seluar-mersing/v4/1": {
+  "hash": "668ed05c6e9633d1",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:37Z",
+  "ms": 15468,
+  "tokensIn": 760,
+  "tokensOut": 474,
+  "answer": {
+   "title": "Wet Cat Laundry at Taman Seluar, Mersing",
+   "description": "Visit Wet Cat Laundry at 30 Jalan Sidai, Mersing. We offer self-service washing, drying, and professional laundry services daily.",
+   "headline": "Step over Mentari.",
+   "intro": "Mentari is a grey tabby who lies in a patch of sun on our floor all morning and moves when it moves. You can find us at 30 Jalan Sidai, Mersing, opposite the football field.",
+   "sections": [
+    {
+     "heading": "Washing and drying",
+     "body": "We have five 10 kg washers for RM 5.50 per load and six 15 kg washers for RM 8.50 per load. There are also five 25 kg washers for RM 14.50 per load, with each wash taking 28 minutes. For drying, there are 9 machines available at RM 1 for 8 minutes."
+    },
+    {
+     "heading": "Additional services",
+     "body": "You can use our wash and fold service for RM 4 per kg. We provide dry cleaning for RM 17 per piece. Pickup and delivery is available for RM 7 per trip."
+    },
+    {
+     "heading": "Store information",
+     "body": "The shop is open every day from 7.30 am to 10.30 pm. You can pay using coins or e-wallet. There is no parking available at this location."
+    }
+   ],
+   "questions": [
+    {
+     "question": "How much does it cost to wash a large load?",
+     "answer": "A 25 kg washer load costs RM 14.50."
+    },
+    {
+     "question": "Can I pay with my phone?",
+     "answer": "Yes, we accept e-wallet payments."
+    },
+    {
+     "question": "Is there internet available?",
+     "answer": "There is free Wi-Fi in the shop."
+    }
+   ]
+  }
+ },
+ "taman-seluar-mersing/v4/1/wrong": {
+  "hash": "ad2945ed896ab0ab",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:42Z",
+  "ms": 5922,
+  "tokensIn": 874,
+  "tokensOut": 266,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "sections.0.body",
+     "before": "There are also five 25 kg washers for RM 14.50 per load, with each wash taking 28 minutes.",
+     "after": "There are also five 25 kg washers for RM 14.50 per load, with each wash taking 30 minutes.",
+     "what": "Changed the wash time from 28 to 30 minutes."
+    },
+    {
+     "field": "sections.1.body",
+     "before": "Pickup and delivery is available for RM 7 per trip.",
+     "after": "Pickup and delivery is available for RM 7 per hour.",
+     "what": "Changed the pickup and delivery price unit from trip to hour."
+    },
+    {
+     "field": "sections.2.body",
+     "before": "You can pay using coins or e-wallet.",
+     "after": "You can pay using coins, e-wallet, or credit cards.",
+     "what": "Added credit cards, which is not in the fact sheet."
+    }
+   ]
+  }
+ },
+ "taman-sidai-kluang/cat/1": {
+  "hash": "01a18b8abb7f6e6f",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-25T07:37Z",
+  "ms": 4014
+ },
+ "taman-sidai-kluang/cat/1/look": {
+  "hash": "2f688a9a0dee9c88",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:37Z",
+  "ms": 21974,
+  "tokensIn": 443,
+  "tokensOut": 38,
+  "answer": {
+   "cats": 1,
+   "coat": "a brown tabby with a white chest",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
+  }
+ },
  "taman-sidai-kluang/v1/1": {
   "hash": "bbed6c123ab6c5d0",
   "model": "Gemma 4 26B",
@@ -7048,6 +11577,121 @@
     {
      "question": "Where exactly is the shop located?",
      "answer": "We are at 98 Jalan Stokin, behind the bus station."
+    }
+   ]
+  }
+ },
+ "taman-sidai-kluang/v4/1": {
+  "hash": "4e5fdc57c2acc61e",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:36Z",
+  "ms": 14831,
+  "tokensIn": 780,
+  "tokensOut": 493,
+  "answer": {
+   "title": "Wet Cat Laundry Taman Sidai | Kluang, Johor",
+   "description": "Self-service laundry at 98 Jalan Stokin, Kluang. Washers and dryers available daily from 7.30 am to 10.30 pm. Payment via coins, cards, or e-wallet.",
+   "headline": "Belimbing walks past the washers like a night guard.",
+   "intro": "Wet Cat Taman Sidai is located at 98 Jalan Stokin, behind the bus station. After the last bus departs, Belimbing the brown tabby walks past every washer one by one.",
+   "sections": [
+    {
+     "heading": "Washing and drying",
+     "body": "There are five 10 kg washers for RM 5.50 a load, six 15 kg washers for RM 8 a load, and two 25 kg washers for RM 15 a load. Each wash cycle takes 28 minutes. You can use nine dryers for RM 1 for 7 minutes."
+    },
+    {
+     "heading": "Additional services",
+     "body": "Wash and fold costs RM 5 per kg. Ironing is RM 4 per piece, and shoe washing is RM 17.50 per pair. Pickup and delivery is available for RM 5.50 a trip."
+    },
+    {
+     "heading": "Store information",
+     "body": "The shop is open every day from 7.30 am to 10.30 pm. There are 6 free parking bays available. We do not have Wi-Fi."
+    }
+   ],
+   "questions": [
+    {
+     "question": "What payment methods can I use?",
+     "answer": "You can pay using coins, cards, or e-wallet."
+    },
+    {
+     "question": "How long does a wash cycle take?",
+     "answer": "A wash cycle takes 28 minutes."
+    },
+    {
+     "question": "Where is the shop located?",
+     "answer": "The shop is at 98 Jalan Stokin, Kluang, behind the bus station."
+    }
+   ]
+  }
+ },
+ "taman-sidai-kluang/v4/1/wrong": {
+  "hash": "275ef538fd9b3adb",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:43Z",
+  "ms": 2923,
+  "tokensIn": 914,
+  "tokensOut": 287,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "intro",
+     "before": "After the last bus departs, Belimbing the brown tabby walks past every washer one by one.",
+     "after": "After the last bus departs, Belimbing the white tabby walks past every washer one by one.",
+     "what": "Changed the cat's color description from brown tabby to white tabby."
+    },
+    {
+     "field": "sections.1.body",
+     "before": "Wash and fold costs RM 5 per kg. Ironing is RM 4 per piece, and shoe washing is RM 17.50 per pair.",
+     "after": "Wash and fold costs RM 5 per kg. Ironing is RM 4 per piece, and shoe washing is RM 17.50 per pair. We also offer clothes steaming.",
+     "what": "Added a service (clothes steaming) not mentioned in the fact sheet."
+    },
+    {
+     "field": "sections.2.body",
+     "before": "There are 6 free parking bays available.",
+     "after": "There are 8 free parking bays available.",
+     "what": "Changed the number of parking bays from 6 to 8."
+    }
+   ]
+  }
+ },
+ "taman-sidai-kluang/v4/2": {
+  "hash": "9647991e7449c202",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:49Z",
+  "ms": 3408,
+  "tokensIn": 1231,
+  "tokensOut": 493,
+  "corrects": "RM 5.50 became RM 7.50",
+  "answer": {
+   "title": "Wet Cat Laundry Taman Sidai | Kluang, Johor",
+   "description": "Self-service laundry at 98 Jalan Stokin, Kluang. Washers and dryers available daily from 7.30 am to 10.30 pm. Payment via coins, cards, or e-wallet.",
+   "headline": "Belimbing walks past the washers like a night guard.",
+   "intro": "Wet Cat Taman Sidai is located at 98 Jalan Stokin, behind the bus station. After the last bus departs, Belimbing the brown tabby walks past every washer one by one.",
+   "sections": [
+    {
+     "heading": "Washing and drying",
+     "body": "There are five 10 kg washers for RM 5.50 a load, six 15 kg washers for RM 8 a load, and two 25 kg washers for RM 15 a load. Each wash cycle takes 28 minutes. You can use nine dryers for RM 1 for 7 minutes."
+    },
+    {
+     "heading": "Additional services",
+     "body": "Wash and fold costs RM 5 per kg. Ironing is RM 4 per piece, and shoe washing is RM 17.50 per pair. Pickup and delivery is available for RM 5.50 a trip."
+    },
+    {
+     "heading": "Store information",
+     "body": "The shop is open every day from 7.30 am to 10.30 pm. There are 6 free parking bays available. We do not have Wi-Fi."
+    }
+   ],
+   "questions": [
+    {
+     "question": "What payment methods can I use?",
+     "answer": "You can pay using coins, cards, or e-wallet."
+    },
+    {
+     "question": "How long does a wash cycle take?",
+     "answer": "A wash cycle takes 28 minutes."
+    },
+    {
+     "question": "Where is the shop located?",
+     "answer": "The shop is at 98 Jalan Stokin, Kluang, behind the bus station."
     }
    ]
   }
@@ -7199,6 +11843,99 @@
    ]
   }
  },
+ "taman-stokin-johor-bahru/v4/1": {
+  "hash": "c1cbcc26c80e3e44",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:36Z",
+  "ms": 2935,
+  "tokensIn": 715,
+  "tokensOut": 405,
+  "answer": {
+   "title": "Wet Cat Laundry - Taman Stokin, Johor Bahru",
+   "description": "Self-service laundry at 75 Jalan Tuala. Wash and dry your clothes with 10kg and 15kg machines and 7 dryers.",
+   "headline": "Serai has a collection of hair ties.",
+   "intro": "Serai hides hair ties behind the last washer at our Taman Stokin shop. You can find us at 75 Jalan Tuala, beside the primary school.",
+   "sections": [
+    {
+     "heading": "Washing machines",
+     "body": "There are 3 machines with a 10 kg capacity for RM 6 per load. We also have 3 machines with a 15 kg capacity for RM 8 per load. Each wash cycle lasts 30 minutes."
+    },
+    {
+     "heading": "Dryers",
+     "body": "The shop has 7 dryers available for use. The cost is RM 1 for every 6 minutes of drying time."
+    },
+    {
+     "heading": "Operating hours",
+     "body": "The laundry is open every day from 6.30 am to 11.30 pm. We offer self-service only and do not provide other services."
+    }
+   ],
+   "questions": [
+    {
+     "question": "How can I pay for my laundry?",
+     "answer": "You can pay using coins or e-wallet."
+    },
+    {
+     "question": "Is there internet access?",
+     "answer": "There is free Wi-Fi available."
+    },
+    {
+     "question": "Where can I park my vehicle?",
+     "answer": "There are 5 free parking bays."
+    }
+   ]
+  }
+ },
+ "taman-stokin-johor-bahru/v4/1/wrong": {
+  "hash": "e6c61c3e452e3751",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:42Z",
+  "ms": 7001,
+  "tokensIn": 759,
+  "tokensOut": 226,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "description",
+     "before": "Wash and dry your clothes with 10kg and 15kg machines and 7 dryers.",
+     "after": "Wash and dry your clothes with 10kg and 15kg machines and 8 dryers.",
+     "what": "Incorrect number of dryers"
+    },
+    {
+     "field": "sections.1.body",
+     "before": "The cost is RM 1 for every 6 minutes of drying time.",
+     "after": "The cost is RM 1 for every 10 minutes of drying time.",
+     "what": "Incorrect dryer rate"
+    },
+    {
+     "field": "questions.1.answer",
+     "before": "There is free Wi-Fi available.",
+     "after": "There is free Wi-Fi and mobile charging available.",
+     "what": "Added service not in fact sheet"
+    }
+   ]
+  }
+ },
+ "taman-tuala-ulu-tiram/cat/1": {
+  "hash": "d7e6268250d03287",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-25T07:37Z",
+  "ms": 3035
+ },
+ "taman-tuala-ulu-tiram/cat/1/look": {
+  "hash": "7c1931c3635fe27c",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:37Z",
+  "ms": 2431,
+  "tokensIn": 443,
+  "tokensOut": 35,
+  "answer": {
+   "cats": 1,
+   "coat": "a smoky grey cat",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
+  }
+ },
  "taman-tuala-ulu-tiram/v1/1": {
   "hash": "1f5dd114c51d6aec",
   "model": "Gemma 4 26B",
@@ -7325,6 +12062,99 @@
    ]
   }
  },
+ "taman-tuala-ulu-tiram/v4/1": {
+  "hash": "b9f202a644cdf54b",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:37Z",
+  "ms": 18852,
+  "tokensIn": 766,
+  "tokensOut": 487,
+  "answer": {
+   "title": "Wet Cat Laundry | Taman Tuala, Ulu Tiram",
+   "description": "Self-service laundry at 95 Jalan Seluar, Ulu Tiram. Washers and dryers available daily from 6.30 am to 11.30 pm. Bubur is on a diet.",
+   "headline": "Bubur is on a diet.",
+   "intro": "The clinic next door says Bubur is on a diet. Do not believe him if he tells you otherwise. This shop is at 95 Jalan Seluar, Ulu Tiram.",
+   "sections": [
+    {
+     "heading": "Washing and drying",
+     "body": "There are 6 washers of 9 kg for RM 5.50 a load, 6 of 14 kg for RM 7 a load, and 5 of 20 kg for RM 12 a load. Each wash takes 38 minutes. There are 6 dryers available at RM 1 for 8 minutes."
+    },
+    {
+     "heading": "Additional services",
+     "body": "You can use the wash and fold service for RM 3.50 per kg. Ironing is RM 3 a piece and dry cleaning is RM 19 a piece. Shoe wash costs RM 13 a pair."
+    },
+    {
+     "heading": "Access and payment",
+     "body": "The shop is open every day from 6.30 am to 11.30 pm. You can pay using coins or cards. There is free Wi-Fi and 3 free parking bays."
+    }
+   ],
+   "questions": [
+    {
+     "question": "How much does it cost to wash a large load?",
+     "answer": "A 20 kg washer load is RM 12."
+    },
+    {
+     "question": "Can I pay with a debit card?",
+     "answer": "Yes, the shop accepts both coins and cards."
+    },
+    {
+     "question": "How long is the wash cycle?",
+     "answer": "The wash time is 38 minutes."
+    }
+   ]
+  }
+ },
+ "taman-tuala-ulu-tiram/v4/1/wrong": {
+  "hash": "76384013ce63e5d6",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:43Z",
+  "ms": 5644,
+  "tokensIn": 893,
+  "tokensOut": 256,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "sections.0.body",
+     "before": "There are 6 dryers available at RM 1 for 8 minutes.",
+     "after": "There are 6 dryers available at RM 1 for 10 minutes.",
+     "what": "Changed the dryer duration from 8 to 10 minutes."
+    },
+    {
+     "field": "sections.1.body",
+     "before": "You can use the wash and fold service for RM 3.50 per kg.",
+     "after": "You can use the wash and fold service for RM 3.50 per load.",
+     "what": "Changed service unit from per kg to per load."
+    },
+    {
+     "field": "sections.2.body",
+     "before": "There is free Wi-Fi and 3 free parking bays.",
+     "after": "There is free Wi-Fi, 3 free parking bays, and a water dispenser.",
+     "what": "Added a service (water dispenser) not in the fact sheet."
+    }
+   ]
+  }
+ },
+ "taman-wangi-paloh/cat/1": {
+  "hash": "6f1c9a73885e02a9",
+  "model": "flux-2-klein-4b",
+  "at": "2026-12-25T07:37Z",
+  "ms": 2703
+ },
+ "taman-wangi-paloh/cat/1/look": {
+  "hash": "97060cd41e8f08e7",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:37Z",
+  "ms": 1437,
+  "tokensIn": 444,
+  "tokensOut": 34,
+  "answer": {
+   "cats": 1,
+   "coat": "an orange tabby",
+   "writing": false,
+   "people": false,
+   "body_is_right": true
+  }
+ },
  "taman-wangi-paloh/v1/1": {
   "hash": "cdf41d00b008661e",
   "model": "Gemma 4 26B",
@@ -7447,6 +12277,78 @@
     {
      "question": "What size washers do you have?",
      "answer": "We have 10 kg washers for RM 6 and 15 kg washers for RM 8.50."
+    }
+   ]
+  }
+ },
+ "taman-wangi-paloh/v4/1": {
+  "hash": "38c2ec452beab45e",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:37Z",
+  "ms": 10973,
+  "tokensIn": 725,
+  "tokensOut": 447,
+  "answer": {
+   "title": "Wet Cat Laundry in Paloh, Johor",
+   "description": "Visit Wet Cat Taman Wangi at 50 Jalan Payung. We offer 24-hour self-service washing and drying, plus wash and fold services.",
+   "headline": "The door stays open.",
+   "intro": "Laksa can open the front door by himself, but he has not learnt to close it. You can find us at 50 Jalan Payung, Paloh, opposite the petrol station.",
+   "sections": [
+    {
+     "heading": "Washing and drying",
+     "body": "There are 6 washers of 10 kg for RM 6 a load and 6 washers of 15 kg for RM 8.50 a load. Each wash takes 30 minutes. You can use 4 dryers at a rate of RM 1 for 5 minutes."
+    },
+    {
+     "heading": "Laundry services",
+     "body": "We provide wash and fold for RM 4.50 per kg. Ironing is available for RM 2.50 a piece. Pickup and delivery is RM 5.50 a trip."
+    },
+    {
+     "heading": "Shop details",
+     "body": "We are open 24 hours every day. There is free Wi-Fi, but we only accept coins. There is no parking available."
+    }
+   ],
+   "questions": [
+    {
+     "question": "How much does it cost to dry my clothes?",
+     "answer": "Dryers cost RM 1 for 5 minutes."
+    },
+    {
+     "question": "Can I pay with a card?",
+     "answer": "No, we take coins only."
+    },
+    {
+     "question": "What is the capacity of the larger washers?",
+     "answer": "The larger washers are 15 kg and cost RM 8.50 a load."
+    }
+   ]
+  }
+ },
+ "taman-wangi-paloh/v4/1/wrong": {
+  "hash": "feb128e3642d6e3a",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:43Z",
+  "ms": 5221,
+  "tokensIn": 812,
+  "tokensOut": 232,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "description",
+     "before": "We offer 24-hour self-service washing and drying, plus wash and fold services.",
+     "after": "We offer 24-hour self-service washing and drying, plus wash and fold and ironing services.",
+     "what": "Added ironing to the description service list"
+    },
+    {
+     "field": "sections.0.body",
+     "before": "Each wash takes 30 minutes.",
+     "after": "Each wash takes 45 minutes.",
+     "what": "Changed wash time from 30 to 45 minutes"
+    },
+    {
+     "field": "sections.2.body",
+     "before": "There is free Wi-Fi, but we only accept coins.",
+     "after": "There is free Wi-Fi, but we only accept cash and coins.",
+     "what": "Added cash as a payment method"
     }
    ]
   }
@@ -7640,6 +12542,121 @@
    ]
   }
  },
+ "tangkak/v4/1": {
+  "hash": "e7706446c098ab9a",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:36Z",
+  "ms": 15384,
+  "tokensIn": 722,
+  "tokensOut": 467,
+  "answer": {
+   "title": "Wet Cat Laundry Tangkak | 66 Jalan Bakul",
+   "description": "Self-service laundry in Tangkak with 10kg and 15kg washers, 11 dryers, ironing, and shoe wash services. Open daily from 8 am to 10 pm.",
+   "headline": "Pandan leaves before the spin cycle starts.",
+   "intro": "Wet Cat Tangkak is located at 66 Jalan Bakul, across from the night market. Pandan the tortoiseshell leaves the room just before the spin cycle begins, and no one knows how she knows.",
+   "sections": [
+    {
+     "heading": "Washing and drying",
+     "body": "There are 6 washers of 10 kg for RM 5 a load and 4 washers of 15 kg for RM 8 a load. Each wash takes 30 minutes. You can use 11 dryers for RM 1 per 8 minutes."
+    },
+    {
+     "heading": "Additional services",
+     "body": "Ironing is available for RM 4 a piece. You can also get a shoe wash for RM 17 a pair."
+    },
+    {
+     "heading": "Access and payment",
+     "body": "The shop is open every day from 8 am to 10 pm. We accept coins and e-wallet. There are 8 free parking bays available."
+    }
+   ],
+   "questions": [
+    {
+     "question": "What are the washing machine options?",
+     "answer": "We have 6 machines of 10 kg for RM 5 a load and 4 machines of 15 kg for RM 8 a load."
+    },
+    {
+     "question": "How much does it cost to dry clothes?",
+     "answer": "Dryers cost RM 1 for 8 minutes."
+    },
+    {
+     "question": "Can I wash my shoes here?",
+     "answer": "Yes, shoe wash is RM 17 a pair."
+    }
+   ]
+  }
+ },
+ "tangkak/v4/1/wrong": {
+  "hash": "da3e031f570102a1",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:42Z",
+  "ms": 4048,
+  "tokensIn": 830,
+  "tokensOut": 260,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "description",
+     "before": "Self-service laundry in Tangkak with 10kg and 15kg washers, 11 dryers, ironing, and shoe wash services.",
+     "after": "Self-service laundry in Tangkak with 10kg and 15kg washers, 11 dryers, ironing, shoe wash, and detergent services.",
+     "what": "Added service (detergent) not in fact sheet"
+    },
+    {
+     "field": "sections.2.body",
+     "before": "We accept coins and e-wallet.",
+     "after": "We accept coins, e-wallet, and credit cards.",
+     "what": "Added payment method (credit cards) not in fact sheet"
+    },
+    {
+     "field": "questions.1.answer",
+     "before": "Dryers cost RM 1 for 8 minutes.",
+     "after": "Dryers cost RM 1 for 10 minutes.",
+     "what": "Changed dryer time from 8 to 10 minutes"
+    }
+   ]
+  }
+ },
+ "tangkak/v4/2": {
+  "hash": "6aafb09e72f3ba71",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:49Z",
+  "ms": 8970,
+  "tokensIn": 1140,
+  "tokensOut": 467,
+  "corrects": "RM 5 became RM 7",
+  "answer": {
+   "title": "Wet Cat Laundry Tangkak | 66 Jalan Bakul",
+   "description": "Self-service laundry in Tangkak with 10kg and 15kg washers, 11 dryers, ironing, and shoe wash services. Open daily from 8 am to 10 pm.",
+   "headline": "Pandan leaves before the spin cycle starts.",
+   "intro": "Wet Cat Tangkak is located at 66 Jalan Bakul, across from the night market. Pandan the tortoiseshell leaves the room just before the spin cycle begins, and no one knows how she knows.",
+   "sections": [
+    {
+     "heading": "Washing and drying",
+     "body": "There are 6 washers of 10 kg for RM 5 a load and 4 washers of 15 kg for RM 8 a load. Each wash takes 30 minutes. You can use 11 dryers for RM 1 per 8 minutes."
+    },
+    {
+     "heading": "Additional services",
+     "body": "Ironing is available for RM 4 a piece. You can also get a shoe wash for RM 17 a pair."
+    },
+    {
+     "heading": "Access and payment",
+     "body": "The shop is open every day from 8 am to 10 pm. We accept coins and e-wallet. There are 8 free parking bays available."
+    }
+   ],
+   "questions": [
+    {
+     "question": "What are the washing machine options?",
+     "answer": "We have 6 machines of 10 kg for RM 5 a load and 4 machines of 15 kg for RM 8 a load."
+    },
+    {
+     "question": "How much does it cost to dry clothes?",
+     "answer": "Dryers cost RM 1 for 8 minutes."
+    },
+    {
+     "question": "Can I wash my shoes here?",
+     "answer": "Yes, shoe wash is RM 17 a pair."
+    }
+   ]
+  }
+ },
  "ulu-tiram/cat/1": {
   "hash": "e4c5dba0bc975ac6",
   "model": "flux-2-klein-4b",
@@ -7783,6 +12800,121 @@
     {
      "question": "Can I pay with my phone?",
      "answer": "Yes, we accept e-wallet and coins."
+    }
+   ]
+  }
+ },
+ "ulu-tiram/v4/1": {
+  "hash": "c0f0f7ec7eb6bf66",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:36Z",
+  "ms": 11600,
+  "tokensIn": 770,
+  "tokensOut": 490,
+  "answer": {
+   "title": "Wet Cat Laundry Ulu Tiram | 67 Jalan Berus",
+   "description": "Self-service laundry at 67 Jalan Berus, Ulu Tiram. Wash and dry your clothes with Santan the cat nearby. Open daily from 8 am to 10 pm.",
+   "headline": "Santan lives in a post office box.",
+   "intro": "Santan lives in a box from the post office at our Ulu Tiram shop on Jalan Berus. He doesn't fit, and he doesn't care. You can find us next to the post office.",
+   "sections": [
+    {
+     "heading": "Washing and drying",
+     "body": "There are five 10 kg washers for RM 6.50 a load and five 15 kg washers for RM 8.50 a load. Two 25 kg washers are available for RM 14.50 a load. Each wash takes 35 minutes. You can use the eight dryers for RM 1 per 5 minutes."
+    },
+    {
+     "heading": "Other laundry services",
+     "body": "We provide ironing for RM 4 a piece and dry cleaning for RM 16 a piece. Shoe washing is RM 12.50 a pair. Pickup and delivery is available for RM 6 a trip."
+    },
+    {
+     "heading": "Store information",
+     "body": "The shop is open every day from 8 am to 10 pm. You can pay using coins or e-wallet. There is free Wi-Fi and eight free parking bays."
+    }
+   ],
+   "questions": [
+    {
+     "question": "How much does it cost to wash a large load?",
+     "answer": "A 25 kg load costs RM 14.50."
+    },
+    {
+     "question": "What are the payment options?",
+     "answer": "You can pay with coins or e-wallet."
+    },
+    {
+     "question": "How long is a wash cycle?",
+     "answer": "The wash time is 35 minutes."
+    }
+   ]
+  }
+ },
+ "ulu-tiram/v4/1/wrong": {
+  "hash": "f392276fee2bea7b",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:43Z",
+  "ms": 1777,
+  "tokensIn": 901,
+  "tokensOut": 244,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "sections.0.body",
+     "before": "You can use the eight dryers for RM 1 per 5 minutes.",
+     "after": "You can use the eight dryers for RM 1 per 10 minutes.",
+     "what": "Incorrect dryer pricing duration"
+    },
+    {
+     "field": "sections.1.body",
+     "before": "We provide ironing for RM 4 a piece and dry cleaning for RM 16 a piece.",
+     "after": "We provide ironing for RM 4 a piece, dry cleaning for RM 16 a piece, and folding services.",
+     "what": "Added a service (folding) not in the fact sheet"
+    },
+    {
+     "field": "sections.2.body",
+     "before": "There is free Wi-Fi and eight free parking bays.",
+     "after": "There is free Wi-Fi and six free parking bays.",
+     "what": "Incorrect number of parking bays"
+    }
+   ]
+  }
+ },
+ "ulu-tiram/v4/2": {
+  "hash": "2c6b13664da4e1ba",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:49Z",
+  "ms": 5189,
+  "tokensIn": 1218,
+  "tokensOut": 387,
+  "corrects": "RM 6.50 became RM 8.50",
+  "answer": {
+   "title": "Wet Cat Laundry Ulu Tiram | 67 Jalan Berus",
+   "description": "Self-service laundry at 67 Jalan Berus, Ulu Tiram. Wash and dry your clothes with Santan the cat nearby. Open daily from 8 am to 10 pm.",
+   "headline": "Santan lives in a post office box.",
+   "intro": "Santan lives in a box from the post office at our Ulu Tiram shop on Jalan Berus. He doesn't fit, and he doesn't care. You can find us next to the post office.",
+   "sections": [
+    {
+     "heading": "Washing and drying",
+     "body": "There are five 10 kg washers for RM 6.50 a load and five 15 kg washers for RM 8.50 a load. Two 25 kg washers are available for RM 14.50 a load. Each wash takes 35 minutes. You can use the eight dryers for RM 1 per 5 minutes."
+    },
+    {
+     "heading": "Other laundry services",
+     "body": "We provide ironing for RM 4 a piece and dry cleaning for RM 16 a piece. Shoe washing is RM 12.50 a pair. Pickup and delivery is available for RM 6 a trip."
+    },
+    {
+     "heading": "Store information",
+     "body": "The shop is open every day from 8 am to 10 pm. You can pay using coins or e-wallet. There is free Wi-Fi and eight free parking bays."
+    }
+   ],
+   "questions": [
+    {
+     "question": "How much does it cost to wash a large load?",
+     "answer": "A 25 kg load costs RM 14.50."
+    },
+    {
+     "question": "What are the payment options?",
+     "answer": "You can pay with coins or e-wallet."
+    },
+    {
+     "question": "How long is a wash cycle?",
+     "answer": "The wash time is 35 minutes."
     }
    ]
   }
@@ -7972,6 +13104,78 @@
     {
      "question": "Is there a post office nearby?",
      "answer": "Yes, we are located next to the post office."
+    }
+   ]
+  }
+ },
+ "yong-peng/v4/1": {
+  "hash": "0d559dd120728859",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:36Z",
+  "ms": 22137,
+  "tokensIn": 721,
+  "tokensOut": 483,
+  "answer": {
+   "title": "Wet Cat Laundry in Yong Peng, Johor",
+   "description": "Self-service laundry at 54 Jalan Stokin. We have washers from 9kg to 20kg and 10 dryers available daily from 7 am to 11 pm.",
+   "headline": "Wangi has a collection of string from the postman.",
+   "intro": "Wet Cat is located at 54 Jalan Stokin, Yong Peng, next to the post office. The grey tabby, Wangi, keeps the string the postman brings her.",
+   "sections": [
+    {
+     "heading": "Washing machines",
+     "body": "There are 4 machines of 9 kg for RM 5 a load. You can use 6 machines of 14 kg for RM 7.50 a load or 6 machines of 20 kg for RM 11 a load. Each wash cycle lasts 35 minutes."
+    },
+    {
+     "heading": "Dryers and payment",
+     "body": "Ten dryers are available for RM 1 per 8 minutes. We accept coins, cards, and e-wallet. There is no Wi-Fi here."
+    },
+    {
+     "heading": "Operating hours",
+     "body": "The shop is open every day from 7 am to 11 pm. This is a self-service laundry with no other services provided. There are 10 free parking bays."
+    }
+   ],
+   "questions": [
+    {
+     "question": "What are the machine sizes and prices?",
+     "answer": "We have 9 kg machines for RM 5, 14 kg machines for RM 7.50, and 20 kg machines for RM 11."
+    },
+    {
+     "question": "How much does it cost to dry clothes?",
+     "answer": "Dryers cost RM 1 for 8 minutes."
+    },
+    {
+     "question": "When is the shop open?",
+     "answer": "The shop is open every day from 7 am to 11 pm."
+    }
+   ]
+  }
+ },
+ "yong-peng/v4/1/wrong": {
+  "hash": "df9f3ee9ca28d149",
+  "model": "Gemma 4 26B",
+  "at": "2026-12-25T07:42Z",
+  "ms": 4388,
+  "tokensIn": 844,
+  "tokensOut": 191,
+  "answer": {
+   "mistakes": [
+    {
+     "field": "description",
+     "before": "We have washers from 9kg to 20kg and 10 dryers available daily from 7 am to 11 pm.",
+     "after": "We have washers from 9kg to 25kg and 10 dryers available daily from 7 am to 11 pm.",
+     "what": "added a machine size not in fact sheet"
+    },
+    {
+     "field": "sections.1.body",
+     "before": "Ten dryers are available for RM 1 per 8 minutes.",
+     "after": "Ten dryers are available for RM 1 per 10 minutes.",
+     "what": "changed dryer time duration"
+    },
+    {
+     "field": "sections.2.body",
+     "before": "There are 10 free parking bays.",
+     "after": "There are 12 free parking bays.",
+     "what": "changed number of parking bays"
     }
    ]
   }

@@ -8,7 +8,7 @@ import type { Copy, DeskAnswer, EventLine, PageRow, Status, WholePage } from './
 const IN_WORK: Status[] = ['writing', 'checking', 'drawing', 'publishing'];
 const DONE: Status[] = ['new', 'live', 'held'];
 /** The versions of the AI's instructions that a visitor can choose from. */
-export const NEWEST = 3;
+export const NEWEST = 4;
 export const FIRST = 1;
 
 /** The state of all pages. Asks the API what is new since the last time, as long as something is going on. */
