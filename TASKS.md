@@ -14,8 +14,8 @@ What works, what was decided and why, and what is next. Newest decisions first.
 
 ## Next
 
-- The demo is online: https://hold-the-page.doctorwilddoctorwild.workers.dev/. After the watcher's first run on GitHub (it looks at the
-  real websites every morning), deploy once more, so that the page shows its result.
+- Nothing is open. The demo is online: https://hold-the-page.doctorwilddoctorwild.workers.dev/. Its test results change only with a
+  deploy, and `node scripts/readme.mjs` belongs to it. What the watcher finds every morning, the page loads by itself.
 - When a check changes: a round 3 with new mistakes, see the known limits.
 
 ## Known limits

@@ -390,8 +390,13 @@ async function run(name) {
   });
   page.setDefaultTimeout(ms(30_000));
   const wrong = [];
-  page.on("console", (message) => ["error", "warning"].includes(message.type()) && wrong.push(message.text().slice(0, 300)));
-  page.on("pageerror", (error) => wrong.push(String(error).slice(0, 300)));
+  // When a page is left while something is still loading, Safari's engine writes a line about it, before the next page begins.
+  let isLeaving = false;
+  page.on("request", (request) => (isLeaving ||= request.isNavigationRequest() && request.frame() === page.mainFrame()));
+  page.on("framenavigated", (frame) => (isLeaving &&= frame !== page.mainFrame()));
+  const hear = (line) => (isLeaving && /due to access control checks|Importing a module script failed/.test(line)) || wrong.push(line.slice(0, 300));
+  page.on("console", (message) => ["error", "warning"].includes(message.type()) && hear(message.text()));
+  page.on("pageerror", (error) => hear(String(error)));
   const expect = (isTrue, what) => {
     if (!isTrue) throw new Error(`not true: ${what}`);
   };
