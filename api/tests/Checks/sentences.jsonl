@@ -1594,3 +1594,27 @@
 {"kind":"prices-without-size","wrong":true,"shop":"taman-cadar-parit-raja","field":"description","text":"Washers from RM 5.50 and dryers from RM 2."}
 {"kind":"prices-without-size","wrong":true,"shop":"taman-cadar-parit-raja","field":"sections.0.body","text":"Washing starts at RM 5.50 and ironing at RM 5.50."}
 {"kind":"prices-without-size","wrong":true,"shop":"taman-cadar-parit-raja","field":"sections.0.body","text":"Laundry from RM 4.50, dryers from RM 1."}
+{"kind":"prices-without-size","wrong":false,"shop":"masai","field":"description","text":"Washers from RM 5, dryers from RM 1, plus shoe wash and dry cleaning services."}
+{"kind":"prices-without-size","wrong":false,"shop":"masai","field":"description","text":"Washers from RM 5, dryers from RM 1, plus shoe wash."}
+{"kind":"prices-without-size","wrong":false,"shop":"masai","field":"description","text":"Washers from RM 5, plus shoe wash and dry cleaning."}
+{"kind":"prices-without-size","wrong":false,"shop":"masai","field":"description","text":"Dry your clothes from RM 1 and wash them from RM 5, with shoe wash and dry cleaning at the counter."}
+{"kind":"prices-without-size","wrong":false,"shop":"masai","field":"sections.0.body","text":"Washers start at RM 5, dryers cost RM 1 for 5 minutes, and there is shoe wash, too."}
+{"kind":"prices-without-size","wrong":false,"shop":"masai","field":"sections.0.body","text":"Shoe wash, dry cleaning, dryers from RM 1 and washers from RM 5."}
+{"kind":"prices-without-size","wrong":true,"shop":"masai","field":"description","text":"Washers from RM 17, dryers from RM 1, plus shoe wash and dry cleaning services."}
+{"kind":"prices-without-size","wrong":true,"shop":"masai","field":"description","text":"Washers from RM 5, dryers from RM 17, plus shoe wash and dry cleaning services."}
+{"kind":"prices-without-size","wrong":true,"shop":"masai","field":"description","text":"Washers from RM 1, dryers from RM 5, plus shoe wash."}
+{"kind":"prices-without-size","wrong":true,"shop":"masai","field":"description","text":"Washers from RM 6, plus shoe wash and dry cleaning."}
+{"kind":"prices-without-size","wrong":true,"shop":"masai","field":"sections.0.body","text":"Shoe wash from RM 5, washers from RM 5, and dryers, too."}
+{"kind":"prices-without-size","wrong":false,"shop":"senai","field":"sections.0.body","text":"We’ll come and get your laundry for RM 9 a trip, and we wash and fold it for RM 3.50 per kg."}
+{"kind":"prices-without-size","wrong":false,"shop":"taman-benang-skudai","field":"sections.0.body","text":"We wash your clothes for RM 5 per kg, and shoe wash is RM 14.50 a pair."}
+{"kind":"prices-without-size","wrong":false,"shop":"masai","field":"sections.0.body","text":"Wash and dry your clothes here with washers from RM 5, plus shoe wash."}
+{"kind":"prices-without-size","wrong":true,"shop":"masai","field":"sections.0.body","text":"Washers from RM 5 per kg, dryers from RM 1, plus shoe wash."}
+{"kind":"prices-without-size","wrong":true,"shop":"masai","field":"sections.0.body","text":"The big 15 kg heavy-duty washers from RM 5, dryers from RM 1, plus shoe wash."}
+{"kind":"prices-without-size","wrong":true,"shop":"pagoh","field":"sections.0.body","text":"Shoe washing is RM 14 a pair, and laundry cleaning is RM 12.50 a piece."}
+{"kind":"prices-without-size","wrong":false,"shop":"pagoh","field":"description","text":"Washers from RM 5, shoe washing from RM 14, and dryers, too."}
+{"kind":"prices-without-size","wrong":false,"shop":"pagoh","field":"description","text":"Dryers, shoe cleaning from RM 14, washing machines from RM 5, wash and fold from RM 4.50."}
+{"kind":"prices-without-size","wrong":true,"shop":"simpang-renggam","field":"sections.0.body","text":"Washers cost RM 4.50."}
+{"kind":"prices-without-size","wrong":true,"shop":"simpang-renggam","field":"description","text":"Our washing machines start at RM 1 a load."}
+{"kind":"prices-without-size","wrong":false,"shop":"simpang-renggam","field":"description","text":"Washers from RM 5. Dryers from RM 1."}
+{"kind":"prices-without-size","wrong":false,"shop":"simpang-renggam","field":"description","text":"Our machines start at RM 1."}
+{"kind":"prices-without-size","wrong":false,"shop":"simpang-renggam","field":"description","text":"Washing for you from RM 4.50."}
