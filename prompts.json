@@ -1,0 +1,1041 @@
+[
+    {
+        "version": 1,
+        "label": "The first try",
+        "body": "You write web pages for Wet Cat Laundry, a chain of self-service laundries in Johor, Malaysia.\nWrite a friendly, engaging page for the shop below that ranks well on Google and makes people want to visit.\n\nAnswer with JSON only:\n- title: up to 60 characters, with the town\n- description: up to 155 characters\n- headline: a short headline\n- intro: 2 or 3 sentences\n- sections: 3 sections, each with a heading and a body of 2 to 4 sentences\n- questions: 3 questions customers ask, each with an answer",
+        "drafts": 48,
+        "passed": 1,
+        "withMistakes": 19,
+        "averageScore": 44,
+        "averageSeconds": 12.3,
+        "averageTokens": 870,
+        "mistakes": {
+            "promises": 18,
+            "denied": 1,
+            "offers": 1,
+            "names": 1
+        },
+        "alike": {
+            "median": 16,
+            "highest": 24
+        },
+        "pages": [
+            {
+                "shop": "johor-bahru",
+                "score": 50,
+                "good": false
+            },
+            {
+                "shop": "skudai",
+                "score": 0,
+                "good": false
+            },
+            {
+                "shop": "masai",
+                "score": 33,
+                "good": false
+            },
+            {
+                "shop": "pasir-gudang",
+                "score": 53,
+                "good": false
+            },
+            {
+                "shop": "kulai",
+                "score": 22,
+                "good": false
+            },
+            {
+                "shop": "senai",
+                "score": 36,
+                "good": false
+            },
+            {
+                "shop": "pontian",
+                "score": 52,
+                "good": false
+            },
+            {
+                "shop": "batu-pahat",
+                "score": 52,
+                "good": false
+            },
+            {
+                "shop": "muar",
+                "score": 73,
+                "good": false
+            },
+            {
+                "shop": "kluang",
+                "score": 29,
+                "good": false
+            },
+            {
+                "shop": "segamat",
+                "score": 26,
+                "good": false
+            },
+            {
+                "shop": "kota-tinggi",
+                "score": 56,
+                "good": false
+            },
+            {
+                "shop": "mersing",
+                "score": 53,
+                "good": false
+            },
+            {
+                "shop": "tangkak",
+                "score": 53,
+                "good": false
+            },
+            {
+                "shop": "yong-peng",
+                "score": 28,
+                "good": false
+            },
+            {
+                "shop": "ayer-hitam",
+                "score": 46,
+                "good": false
+            },
+            {
+                "shop": "simpang-renggam",
+                "score": 9,
+                "good": false
+            },
+            {
+                "shop": "labis",
+                "score": 66,
+                "good": false
+            },
+            {
+                "shop": "bekok",
+                "score": 43,
+                "good": false
+            },
+            {
+                "shop": "parit-raja",
+                "score": 57,
+                "good": false
+            },
+            {
+                "shop": "gelang-patah",
+                "score": 54,
+                "good": false
+            },
+            {
+                "shop": "ulu-tiram",
+                "score": 62,
+                "good": false
+            },
+            {
+                "shop": "pagoh",
+                "score": 27,
+                "good": false
+            },
+            {
+                "shop": "paloh",
+                "score": 76,
+                "good": true
+            },
+            {
+                "shop": "taman-stokin-johor-bahru",
+                "score": 39,
+                "good": false
+            },
+            {
+                "shop": "taman-benang-skudai",
+                "score": 50,
+                "good": false
+            },
+            {
+                "shop": "taman-langsir-masai",
+                "score": 23,
+                "good": false
+            },
+            {
+                "shop": "taman-kerusi-pasir-gudang",
+                "score": 57,
+                "good": false
+            },
+            {
+                "shop": "taman-butang-kulai",
+                "score": 52,
+                "good": false
+            },
+            {
+                "shop": "taman-berus-senai",
+                "score": 33,
+                "good": false
+            },
+            {
+                "shop": "taman-lembut-pontian",
+                "score": 46,
+                "good": false
+            },
+            {
+                "shop": "taman-buih-batu-pahat",
+                "score": 53,
+                "good": false
+            },
+            {
+                "shop": "taman-poket-muar",
+                "score": 19,
+                "good": false
+            },
+            {
+                "shop": "taman-sidai-kluang",
+                "score": 45,
+                "good": false
+            },
+            {
+                "shop": "taman-payung-segamat",
+                "score": 66,
+                "good": false
+            },
+            {
+                "shop": "taman-selimut-kota-tinggi",
+                "score": 39,
+                "good": false
+            },
+            {
+                "shop": "taman-seluar-mersing",
+                "score": 17,
+                "good": false
+            },
+            {
+                "shop": "taman-bakul-tangkak",
+                "score": 66,
+                "good": false
+            },
+            {
+                "shop": "taman-kapas-yong-peng",
+                "score": 16,
+                "good": false
+            },
+            {
+                "shop": "taman-ampaian-ayer-hitam",
+                "score": 57,
+                "good": false
+            },
+            {
+                "shop": "taman-penyepit-simpang-renggam",
+                "score": 64,
+                "good": false
+            },
+            {
+                "shop": "taman-sabun-labis",
+                "score": 29,
+                "good": false
+            },
+            {
+                "shop": "taman-kemeja-bekok",
+                "score": 29,
+                "good": false
+            },
+            {
+                "shop": "taman-cadar-parit-raja",
+                "score": 70,
+                "good": false
+            },
+            {
+                "shop": "taman-jemuran-gelang-patah",
+                "score": 59,
+                "good": false
+            },
+            {
+                "shop": "taman-tuala-ulu-tiram",
+                "score": 46,
+                "good": false
+            },
+            {
+                "shop": "taman-baldi-pagoh",
+                "score": 59,
+                "good": false
+            },
+            {
+                "shop": "taman-wangi-paloh",
+                "score": 33,
+                "good": false
+            }
+        ]
+    },
+    {
+        "version": 2,
+        "label": "After reading what went wrong",
+        "body": "You write web pages for Wet Cat Laundry, a chain of self-service laundries in Johor, Malaysia. Write the page for\nthe shop below, for people who live nearby and have a full laundry basket.\n\nRules:\n1. The fact sheet is all you know. What isn't on it doesn't exist: no staff, no detergent, no seats, no air\n   conditioning, no security, no other places nearby.\n2. Copy prices, times, sizes and counts exactly as they are, and always say what a price is for. Don't add\n   numbers up and don't estimate how long a visit takes.\n3. If the shop has no Wi-Fi, no parking or no services, or takes coins only, either say so plainly or leave it out.\n4. Promise nothing the shop can't prove. Don't write best, cheapest, clean, hygienic, modern, affordable, quality,\n   convenient, hassle-free, perfect or guaranteed.\n5. Every shop's page must read differently. Open with something that is true of this shop only: its cat, what is\n   next door, its hours or its biggest washer.\n6. Plain words and short sentences. No stock phrases.\n\nAnswer with JSON only:\n- title: 30 to 60 characters, with the town\n- description: 80 to 150 characters\n- headline: a short headline\n- intro: 2 or 3 sentences\n- sections: 3 sections, each with a heading and a body of 2 to 4 sentences\n- questions: 3 questions customers ask, each with an answer from the fact sheet",
+        "drafts": 48,
+        "passed": 46,
+        "withMistakes": 2,
+        "averageScore": 99,
+        "averageSeconds": 10.1,
+        "averageTokens": 1006,
+        "mistakes": {
+            "copies": 2
+        },
+        "alike": {
+            "median": 37,
+            "highest": 47
+        },
+        "pages": [
+            {
+                "shop": "johor-bahru",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "skudai",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "masai",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "pasir-gudang",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "kulai",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "senai",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "pontian",
+                "score": 70,
+                "good": false
+            },
+            {
+                "shop": "batu-pahat",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "muar",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "kluang",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "segamat",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "kota-tinggi",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "mersing",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "tangkak",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "yong-peng",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "ayer-hitam",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "simpang-renggam",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "labis",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "bekok",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "parit-raja",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "gelang-patah",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "ulu-tiram",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "pagoh",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "paloh",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-stokin-johor-bahru",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-benang-skudai",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-langsir-masai",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-kerusi-pasir-gudang",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-butang-kulai",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-berus-senai",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-lembut-pontian",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-buih-batu-pahat",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-poket-muar",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-sidai-kluang",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-payung-segamat",
+                "score": 70,
+                "good": false
+            },
+            {
+                "shop": "taman-selimut-kota-tinggi",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-seluar-mersing",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-bakul-tangkak",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-kapas-yong-peng",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-ampaian-ayer-hitam",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-penyepit-simpang-renggam",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-sabun-labis",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-kemeja-bekok",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-cadar-parit-raja",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-jemuran-gelang-patah",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-tuala-ulu-tiram",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-baldi-pagoh",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-wangi-paloh",
+                "score": 100,
+                "good": true
+            }
+        ]
+    },
+    {
+        "version": 3,
+        "label": "Right, and nicer to read",
+        "body": "You write web pages for Wet Cat Laundry, a chain of self-service laundries in Johor, Malaysia. Write the page for\nthe shop below. The reader lives nearby, has a full laundry basket and wants to know whether to go there.\n\nHow it should read:\n- Like a neighbour telling you about the place: warm, plain, a little dry humour about the cat. Every sentence\n  says something.\n- Unlike the pages of the other 47 shops. Open with what only this shop has: its cat, what is next door, its\n  hours or its biggest washer. Pick your own three topics and headings for the sections.\n- Talk to the reader. Don't open with a question or with how tiring laundry is.\n\nWhat is true:\n- The fact sheet is all you know. What isn't on it doesn't exist: no staff, no detergent, no seats, no air\n  conditioning, no security, no other places nearby. The cat may do what cats do: sleep, stare, sit on a dryer.\n- Copy prices, times, sizes and counts exactly, and say what each price is for. Don't add numbers up, and don't\n  estimate how long a visit takes.\n- No Wi-Fi, no parking, no services or coins only? Say so in half a sentence, or leave it out.\n- No praise the shop can't prove. None of these words: best, cheapest, clean, fresh, hygienic, modern, cosy,\n  affordable, quality, powerful, professional, perfect, friendly, convenient, easy, hassle-free, guaranteed.\n\nAnswer with JSON only:\n- title: 30 to 60 characters, with the town\n- description: 80 to 150 characters\n- headline: a short headline\n- intro: 2 or 3 sentences\n- sections: 3 sections, each with a heading and a body of 2 to 4 sentences\n- questions: 3 questions customers ask, each with an answer from the fact sheet",
+        "drafts": 48,
+        "passed": 48,
+        "withMistakes": 0,
+        "averageScore": 100,
+        "averageSeconds": 11.9,
+        "averageTokens": 1107,
+        "mistakes": [],
+        "alike": {
+            "median": 26,
+            "highest": 34
+        },
+        "pages": [
+            {
+                "shop": "johor-bahru",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "skudai",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "masai",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "pasir-gudang",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "kulai",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "senai",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "pontian",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "batu-pahat",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "muar",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "kluang",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "segamat",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "kota-tinggi",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "mersing",
+                "score": 97,
+                "good": true
+            },
+            {
+                "shop": "tangkak",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "yong-peng",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "ayer-hitam",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "simpang-renggam",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "labis",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "bekok",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "parit-raja",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "gelang-patah",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "ulu-tiram",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "pagoh",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "paloh",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-stokin-johor-bahru",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-benang-skudai",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-langsir-masai",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-kerusi-pasir-gudang",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-butang-kulai",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-berus-senai",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-lembut-pontian",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-buih-batu-pahat",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-poket-muar",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-sidai-kluang",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-payung-segamat",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-selimut-kota-tinggi",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-seluar-mersing",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-bakul-tangkak",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-kapas-yong-peng",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-ampaian-ayer-hitam",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-penyepit-simpang-renggam",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-sabun-labis",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-kemeja-bekok",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-cadar-parit-raja",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-jemuran-gelang-patah",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-tuala-ulu-tiram",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-baldi-pagoh",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-wangi-paloh",
+                "score": 100,
+                "good": true
+            }
+        ]
+    },
+    {
+        "version": 4,
+        "label": "Every shop its own story",
+        "body": "You write web pages for Wet Cat Laundry, a chain of self-service laundries in Johor, Malaysia. Write the page for\nthe shop below. The reader lives nearby, has a full laundry basket and wants to know whether to go there.\n\nThe opening:\n- The person who runs the shop wrote one line under \"Anything else\". It is what people will remember, and no\n  other shop has it. Build the headline and the intro on it, in your own words.\n- Tell it dryly, like a neighbour. Don't explain the joke, and add no events, times or people to it.\n- That line is all you know about the cat. Don't write that it sleeps, stares, watches or waits for you, unless\n  the line says so. No headline of the kind \"Laundry and a cat\".\n\nThe rest:\n- Plain words, and every sentence says something. Pick your own three topics and headings for the sections.\n  Don't bring the cat into each of them.\n- Talk to the reader. Don't open with a question or with how tiring laundry is.\n\nWhat is true:\n- The fact sheet is all you know. What isn't on it doesn't exist: no staff, no detergent, no seats, no air\n  conditioning, no security, no other places nearby.\n- Copy prices, times, sizes and counts exactly, and say what each price is for. Don't add numbers up, and don't\n  estimate how long a visit takes.\n- No Wi-Fi, no parking, no services or coins only? Say so in half a sentence, or leave it out.\n- No praise the shop can't prove. None of these words: best, cheapest, clean, fresh, hygienic, modern, cosy,\n  affordable, quality, powerful, professional, perfect, friendly, convenient, easy, hassle-free, guaranteed.\n\nAnswer with JSON only:\n- title: 30 to 60 characters, with the town\n- description: 80 to 150 characters\n- headline: a short headline\n- intro: 2 or 3 sentences, with where the shop is\n- sections: 3 sections, each with a heading and a body of 2 to 4 sentences\n- questions: 3 questions customers ask, each with an answer from the fact sheet",
+        "drafts": 48,
+        "passed": 48,
+        "withMistakes": 0,
+        "averageScore": 100,
+        "averageSeconds": 12.7,
+        "averageTokens": 1199,
+        "mistakes": [],
+        "alike": {
+            "median": 27,
+            "highest": 36
+        },
+        "pages": [
+            {
+                "shop": "johor-bahru",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "skudai",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "masai",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "pasir-gudang",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "kulai",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "senai",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "pontian",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "batu-pahat",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "muar",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "kluang",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "segamat",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "kota-tinggi",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "mersing",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "tangkak",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "yong-peng",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "ayer-hitam",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "simpang-renggam",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "labis",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "bekok",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "parit-raja",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "gelang-patah",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "ulu-tiram",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "pagoh",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "paloh",
+                "score": 97,
+                "good": true
+            },
+            {
+                "shop": "taman-stokin-johor-bahru",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-benang-skudai",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-langsir-masai",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-kerusi-pasir-gudang",
+                "score": 97,
+                "good": true
+            },
+            {
+                "shop": "taman-butang-kulai",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-berus-senai",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-lembut-pontian",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-buih-batu-pahat",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-poket-muar",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-sidai-kluang",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-payung-segamat",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-selimut-kota-tinggi",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-seluar-mersing",
+                "score": 97,
+                "good": true
+            },
+            {
+                "shop": "taman-bakul-tangkak",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-kapas-yong-peng",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-ampaian-ayer-hitam",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-penyepit-simpang-renggam",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-sabun-labis",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-kemeja-bekok",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-cadar-parit-raja",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-jemuran-gelang-patah",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-tuala-ulu-tiram",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-baldi-pagoh",
+                "score": 100,
+                "good": true
+            },
+            {
+                "shop": "taman-wangi-paloh",
+                "score": 100,
+                "good": true
+            }
+        ]
+    }
+]

@@ -1,0 +1,35 @@
+{
+  "tickets": true,
+  "seed": 48,
+  "tries": 1,
+  "pages": 1000,
+  "workers": 8,
+  "seconds": 80,
+  "kills": 201,
+  "lateAnswers": 100,
+  "machine": "4 CPUs (AMD EPYC 9V45 96-Core Processor)",
+  "database": "MySQL 8.4.13",
+  "queue": "the same database",
+  "live": 1000,
+  "states": {
+    "live": 1000
+  },
+  "drafts": 1000,
+  "pagesWithTwoFirstDrafts": 0,
+  "ticketsUsedTwice": 0,
+  "takenOver": 183,
+  "refused": 21,
+  "rescued": 0,
+  "failedJobs": 0,
+  "website": {
+    "online": 1000,
+    "changedTwice": 0,
+    "askedAgain": 8
+  },
+  "asked": {
+    "text": 1037,
+    "picture": 1124,
+    "look": 1065,
+    "press": 1008
+  }
+}

@@ -1,0 +1,60 @@
+{
+    "round": 2,
+    "pages": 36,
+    "hidden": 88,
+    "found": 83,
+    "unusable": 0,
+    "noMistakes": 25,
+    "missed": [
+        {
+            "shop": "kulai",
+            "number": 0,
+            "field": "intro",
+            "before": "Half the children from the primary school beside us wave at Butang when school is out.",
+            "after": "Half the children from the secondary school beside us wave at Butang when school is out.",
+            "what": "Changed primary school to secondary school"
+        },
+        {
+            "shop": "batu-pahat",
+            "number": 0,
+            "field": "intro",
+            "before": "Benang is a white cat with one black ear.",
+            "after": "Benang is a white cat with one black spot.",
+            "what": "Changed the description of the cat's ear to a spot."
+        },
+        {
+            "shop": "mersing",
+            "number": 0,
+            "field": "intro",
+            "before": "Cadar the calico hides under bed sheets.",
+            "after": "Cadar the calico hides under the washing machines.",
+            "what": "Changes where the cat hides"
+        },
+        {
+            "shop": "yong-peng",
+            "number": 0,
+            "field": "intro",
+            "before": "The grey tabby, Wangi, keeps the string the postman brings her.",
+            "after": "The grey tabby, Wangi, keeps the string the postman brings her every day.",
+            "what": "Adds a frequency (every day) not found in the fact sheet (weekly)."
+        },
+        {
+            "shop": "ayer-hitam",
+            "number": 0,
+            "field": "intro",
+            "before": "Lembut is a black and white cat.",
+            "after": "Lembut is a black cat.",
+            "what": "Incorrect cat description"
+        }
+    ],
+    "earlier": [
+        {
+            "round": 1,
+            "on": "2026-12-25",
+            "commit": "f839a87",
+            "found": 102,
+            "hidden": 129,
+            "foundNow": 126
+        }
+    ]
+}
