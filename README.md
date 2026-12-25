@@ -36,6 +36,14 @@ results on the [`proof` branch](https://github.com/CheePheng/HoldThePage/tree/pr
 | 1. The first try | 1 of 48 | 16% |
 | 2. After reading what went wrong | 46 of 48 | 37% |
 | 3. Right, and nicer to read | 48 of 48 | 26% |
+| 4. Every shop its own story | 48 of 48 | 27% |
+
+**The checks.** An AI was asked to hide three mistakes in each of 36 finished pages. The checks found 83 of 88.
+25 more turned out to be no mistakes at all and don’t count.
+
+That was round 2. In round 1 they found 102 of 129 (commit f839a87). Most of the misses were things that the shop
+doesn’t have, slipped into a list: fabric repair, coffee, paying by app. There is a check for that now, and it finds 126 of the same 129.
+But that only shows that it has learned them, so the AI had to hide new ones.
 
 **Workers killed at random.** 1,000 pages, 8 workers, one of them killed every 400 ms. MySQL 8.4.11, queue in the same database.
 Whoever takes a page gets a ticket with the next number, and only work with the newest ticket is accepted. Both runs also look for
@@ -43,10 +51,10 @@ pages that lost their job, so the tickets are the only difference.
 
 | | With tickets | Without |
 |---|---|---|
-| Workers killed | 493 | 423 |
-| Late workers turned away | 15 | 0 |
-| Pages with two first drafts | 0 | 8 |
-| Pages that went online twice | 0 | 7 |
+| Workers killed | 196 | 183 |
+| Late workers turned away | 16 | 0 |
+| Pages with two first drafts | 0 | 3 |
+| Pages that went online twice | 0 | 1 |
 | Pages lost | 0 | 0 |
 
 **200,000 pages in the database.** What MySQL 8.4.11 reads for each question, and how long it takes. The dashboard asks the first four.
@@ -54,17 +62,17 @@ The others are about a list for clients with more pages than fit on a wall. The 
 
 | | Rows read | Time |
 |---|---|---|
-| The wall opens: the first 500 pages with their shops and pictures | 1,971 | 2.86 ms |
-| The wall opens: the newest lines of the history | 101 | 0.12 ms |
-| While it is open: what is new | 138 | 0.23 ms |
-| Every time: how many pages are in each state | 200,002 | 58 ms |
-| A list of the pages online, newest first, 50 a screen | 204 | 0.5 ms |
-| The same without its index | 200,156 | 195 ms |
-| Screen 3,600 of that list, with a cursor | 205 | 0.58 ms |
-| The same with an offset | 180,204 | 631 ms |
+| The wall opens: the first 500 pages with their shops and pictures | 1,971 | 1.25 ms |
+| The wall opens: the newest lines of the history | 101 | 0.04 ms |
+| While it is open: what is new | 138 | 0.12 ms |
+| Every time: how many pages are in each state | 200,002 | 25 ms |
+| A list of the pages online, newest first, 50 a screen | 204 | 0.25 ms |
+| The same without its index | 200,156 | 79 ms |
+| Screen 3,600 of that list, with a cursor | 205 | 0.26 ms |
+| The same with an offset | 180,204 | 229 ms |
 
-MySQL can add an index while people save: the longest save took 24.4 ms. If it has to copy the table, as some other
-changes do, nobody can save for 2.2 seconds.
+MySQL can add an index while people save: the longest save took 10.5 ms. If it has to copy the table, as some other
+changes do, nobody can save for 1.3 seconds.
 
 <!-- /results -->
 

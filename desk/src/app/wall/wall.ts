@@ -437,7 +437,7 @@ export class Wall {
   /** For a screen reader: that a wall of small sheets stands still says nothing to it. */
   protected readonly over = computed(() => {
     const { live, held } = this.desk.count();
-    return this.desk.finishedAt() === null ? '' : `The AI is finished: ${live} pages are online, ${held} are held.`;
+    return this.desk.finishedAt() === null ? '' : `The AI is finished: ${live} pages online, ${held} held.`;
   });
   /** Few again as soon as there are few, for example after a new start. Without the "computed", every piece of news would close the list. */
   protected readonly showsAll = linkedSignal({ source: computed(() => this.desk.held().length > FEW), computation: () => false });

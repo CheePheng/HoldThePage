@@ -47,7 +47,7 @@ describe('Wall', () => {
     engine.pages = pages(['held', 2]);
     await desk.refresh();
     await fixture.whenStable();
-    expect(status()).toBe('The AI is finished: 46 pages are online, 2 are held.');
+    expect(status()).toBe('The AI is finished: 46 pages online, 2 held.');
   });
 
   it('says what is left to do when the AI is finished', async () => {

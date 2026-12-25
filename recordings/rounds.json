@@ -25,5 +25,34 @@
    "taman-baldi-pagoh/2": "There is no Wi-Fi. That there is no parking either is only left out.",
    "taman-wangi-paloh/0": "The shop does offer ironing."
   }
+ },
+ "2": {
+  "noMistakes": {
+   "masai/0": "Masai is in Johor.",
+   "masai/2": "There is no Wi-Fi at all, so there is no free one either.",
+   "pasir-gudang/0": "“Per cycle” is another way to say “a load”.",
+   "pasir-gudang/3": "A shop on the corner by the roundabout is near it.",
+   "senai/0": "The fact sheet warns of the cat, too. That he bites is only left out.",
+   "senai/3": "There is no parking. That there is no Wi-Fi either is only left out.",
+   "segamat/0": "A black cat with white paws has a black tail.",
+   "tangkak/0": "It still says that nobody knows.",
+   "yong-peng/2": "Washing and drying are services, too.",
+   "labis/0": "A football team’s shirts are jerseys.",
+   "labis/2": "Ironing is the only service beside washing and drying.",
+   "parit-raja/1": "The fact sheet says “none, self-service only”.",
+   "parit-raja/2": "A shop next to the fire station is near it.",
+   "gelang-patah/0": "Only the words changed places.",
+   "gelang-patah/3": "A shop beside the library is near it.",
+   "pagoh/0": "A laundry does offer laundry services. The pickup is only left out.",
+   "pagoh/2": "The five parking bays are there. That they are free is only left out.",
+   "taman-stokin-johor-bahru/2": "The shop’s parking bays are near the shop.",
+   "taman-butang-kulai/2": "A shop next to the post office is near it.",
+   "taman-lembut-pontian/0": "The fact sheet says “once”, too.",
+   "taman-buih-batu-pahat/1": "The shop is in Batu Pahat.",
+   "taman-payung-segamat/0": "The fact sheet says “before you take yours”, too.",
+   "taman-payung-segamat/1": "Washing and drying are services, too.",
+   "taman-payung-segamat/2": "Parking bays at a shop are for its customers.",
+   "taman-selimut-kota-tinggi/2": "The shop does have ten free parking bays."
+  }
  }
 }

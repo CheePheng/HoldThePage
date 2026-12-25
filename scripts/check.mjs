@@ -1,5 +1,5 @@
 // Plays the whole demo in a real browser, against the built site with its real headers.
-//   node scripts/check.mjs [names…]     without names: all of them, two at a time
+//   node scripts/check.mjs [names…]     without names: all of them, two at a time (AT_ONCE=4: four)
 // SITE=https://… checks a site that is online already. PATIENCE=3 waits three times as long, for a slow machine.
 // BROWSER=webkit takes Safari's engine (npx playwright-core install webkit), or the one at BROWSER_PATH.
 import { mkdirSync, readFileSync } from "node:fs";
@@ -425,7 +425,7 @@ const wanted = process.argv.slice(2);
 const names = Object.keys(checks).filter((name) => wanted.length === 0 || wanted.some((one) => name.includes(one)));
 const left = [...names];
 const results = [];
-await Promise.all([0, 1].map(async () => {
+await Promise.all(Array.from({ length: Number(process.env.AT_ONCE ?? 2) }, async () => {
   while (left.length > 0) results.push(await run(left.shift()));
 }));
 site.stop();

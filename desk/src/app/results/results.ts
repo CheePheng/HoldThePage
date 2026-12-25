@@ -21,6 +21,7 @@ const STATES: Record<string, string> = { fine: 'Fine', look: 'Look at it', broke
 const NEWEST = 'https://raw.githubusercontent.com/CheePheng/HoldThePage/proof/watch.json';
 
 interface Checks {
+  pages: number;
   hidden: number;
   found: number;
   noMistakes: number;
@@ -84,8 +85,9 @@ interface Checks {
         <div>
           <h2>The check found {{ checks.found }} of {{ checks.hidden }} hidden mistakes</h2>
           <p>
-            Good pages say nothing about a check. So we asked an AI to hide three mistakes in every finished page, as small and believable as it could,
-            and tried them one at a time. All of them were read first: {{ checks.noMistakes }} turned out to be no mistake at all and don’t count.
+            Good pages say nothing about a check. So we asked an AI to hide three mistakes in each of {{ checks.pages }} finished pages, as small and
+            believable as it could, and tried them one at a time. All of them were read first: {{ checks.noMistakes }} turned out to be no mistake at all
+            and don’t count.
           </p>
           @for (one of checks.earlier; track one.round) {
             <h3>The first time, it was {{ one.found }} of {{ one.hidden }}</h3>

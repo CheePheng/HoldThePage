@@ -19,7 +19,7 @@ results on the [\`proof\` branch](https://github.com/CheePheng/HoldThePage/tree/
 |---|---|---|
 ${measured.map((one) => `| ${one.version}. ${one.label} | ${one.passed} of ${one.drafts} | ${one.alike.median}% |`).join("\n")}
 ${checks.hidden === 0 ? "" : `
-**The checks.** An AI was asked to hide three mistakes in every finished page. The checks found ${checks.found} of ${checks.hidden}.
+**The checks.** An AI was asked to hide three mistakes in each of ${checks.pages} finished pages. The checks found ${checks.found} of ${checks.hidden}.
 ${checks.noMistakes} more turned out to be no mistakes at all and don’t count.
 ${checks.earlier.map((one) => `
 That was round ${checks.round}. In round ${one.round} they found ${one.found} of ${one.hidden} (commit ${one.commit}). Most of the misses were things that the shop

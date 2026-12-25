@@ -5,21 +5,23 @@ What works, what was decided and why, and what is next. Newest decisions first.
 ## Works
 
 - The pipeline in Laravel: write, check, correct, draw, publish; tickets; held pages; a missing fact that a person fills in.
-- Four versions of the AI's instructions. Three are measured on 48 shops, the fourth is written but not recorded yet.
+- Four versions of the AI's instructions, each measured on 48 shops.
+- Seventeen checks, measured with two rounds of mistakes that an AI hid in right pages. The second round was new to them: what
+  the first one had taught them says nothing about how good they are.
 - PHP and four queue workers in the browser, with recorded answers, and four things that can go wrong on request.
 - The dashboard: wall, page, website, test results, how it works.
 - Kill test, storm test, database test with 200,000 pages, watcher for real websites.
 
 ## Next
 
-- Record version 4 of the instructions, the missing pictures and the hidden mistakes (needs the AI allowance).
 - First push, first run of the tests and of the watcher on GitHub, first deploy.
 
 ## Known limits
 
 - A page that was interrupted, and then finds no worker for more than twelve hours, is held with "The AI never answered", or "The
   website never answered". The same happens when the AI asks for a pause that is longer than that. One click sends it on.
-- No check understands a story. Somebody should still read each page.
+- No check understands a story. Somebody should still read each page. All five mistakes that round 2 got past the checks are of this
+  kind: a cat that hides somewhere else, a postman who comes every day, a black cat that is really black and white.
 
 ## Decisions
 
