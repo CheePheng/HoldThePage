@@ -69,8 +69,9 @@ What works, what was decided and why, and what is next. Newest decisions first.
 - **The wall loads 500 pages at most** (`desk.wall`). For more there is the list, 50 at a time. With 200,000 pages in the database,
   asking for all of them ran out of memory. The database test had missed that, because it measured the list and not what the wall
   asks for when it opens. Now it measures both.
-- **Tickets instead of a lock per page.** A lock that a dead worker holds has to time out, and then the late worker still
-  hands in. A number that only goes up has neither problem, and it shows in the history who had the page when.
+- **Tickets, and not only a page that is reserved.** A worker has its page to itself for a while, but that time has to run out, or a
+  dead worker would keep the page for ever. Then a late one could still hand in. A number that only goes up stops that, and it shows
+  in the history who had the page when.
 - **A late worker keeps its job in the queue** (`KeepTheJob`). In a database queue it is the same row that its successor works
   on. Deleting it lost 2 of 1,000 pages in the first kill test.
 - **An interrupted page goes to the front.** With Redis, a job that ran out of time goes to the end of the list, behind all new
