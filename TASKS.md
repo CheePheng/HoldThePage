@@ -14,7 +14,9 @@ What works, what was decided and why, and what is next. Newest decisions first.
 
 ## Next
 
-- First run of the tests and of the watcher on GitHub, first deploy.
+- The demo is online: https://hold-the-page.doctorwilddoctorwild.workers.dev/. After the watcher's first run on GitHub (it looks at the
+  real websites every morning), deploy once more, so that the page shows its result.
+- When a check changes: a round 3 with new mistakes, see the known limits.
 
 ## Known limits
 
