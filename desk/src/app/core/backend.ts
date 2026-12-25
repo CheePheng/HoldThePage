@@ -1,6 +1,6 @@
 import { HttpBackend, HttpErrorResponse, HttpHeaders, type HttpEvent, type HttpRequest, HttpResponse, type HttpInterceptorFn } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { from, map, type Observable } from 'rxjs';
+import { catchError, from, map, type Observable, switchMap } from 'rxjs';
 import { Engine } from './engine';
 import { Session } from './session';
 
@@ -39,8 +39,16 @@ export class EngineBackend implements HttpBackend {
   }
 }
 
+/** Signs every request. When the login has run out, for example in a tab that stayed open overnight, it signs in again. */
 export const signRequests: HttpInterceptorFn = (request, next) => {
-  const token = inject(Session).person()?.token;
-  // A request that says itself who is asking keeps its own token.
-  return next(token === undefined || request.headers.has('authorization') ? request : request.clone({ setHeaders: { authorization: `Bearer ${token}` } }));
+  const session = inject(Session);
+  // A request that says itself who is asking keeps its own token, and nobody needs one to sign in.
+  if (session.person() === null || request.headers.has('authorization') || request.url === '/api/login') return next(request);
+  const signed = () => next(request.clone({ setHeaders: { authorization: `Bearer ${session.person()?.token}` } }));
+  return signed().pipe(
+    catchError((error: unknown) => {
+      if (!(error instanceof HttpErrorResponse) || error.status !== 401) throw error;
+      return from(session.renew()).pipe(switchMap(signed));
+    }),
+  );
 };

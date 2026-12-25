@@ -30,6 +30,13 @@ export class Session {
     if (person !== undefined && choice === this.choice) this.person.set(person);
   }
 
+  /** The same person with a new token. */
+  async renew(): Promise<void> {
+    const role = this.person()?.role;
+    this.known.clear();
+    if (role !== undefined) await this.signIn(role);
+  }
+
   /** Signs somebody in on the server, without making them the person at the screen. */
   async meet(role: Person['role']): Promise<Person> {
     let person = this.known.get(role);
