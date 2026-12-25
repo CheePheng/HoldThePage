@@ -19,7 +19,8 @@ export default defineConfig({
       // PHP's own loader has an eval for a feature that isn't used here.
       checks: { eval: false },
       input: join(import.meta.dirname, "src/engine.ts"),
-      preserveEntrySignatures: false,
+      // Nothing may import engine.js itself: Safari would then run it a second time, beside the worker that is running it already.
+      preserveEntrySignatures: "strict",
       output: { entryFileNames: "engine.js", chunkFileNames: "assets/[name]-[hash].js", assetFileNames: "assets/[name]-[hash][extname]" },
     },
   },

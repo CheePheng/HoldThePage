@@ -1,8 +1,9 @@
 // Plays the whole demo in a real browser, against the built site with its real headers.
 //   node scripts/check.mjs [names…]     without names: all of them, two at a time
 // SITE=https://… checks a site that is online already. PATIENCE=3 waits three times as long, for a slow machine.
+// BROWSER=webkit takes Safari's engine (npx playwright-core install webkit), or the one at BROWSER_PATH.
 import { mkdirSync, readFileSync } from "node:fs";
-import { chromium } from "playwright-core";
+import { chromium, webkit } from "playwright-core";
 import { serve } from "./serve.mjs";
 
 const shots = new URL("../.cache/shots/", import.meta.url);
@@ -10,7 +11,8 @@ mkdirSync(shots, { recursive: true });
 const picture = (name) => new URL(`${name}.png`, shots).pathname.slice(process.platform === "win32" ? 1 : 0);
 const site = process.env.SITE === undefined ? await serve() : { url: process.env.SITE.replace(/\/$/, ""), stop() {} };
 const ms = (time) => time * Number(process.env.PATIENCE ?? 1);
-const channel = process.env.BROWSER ?? "msedge";
+const { BROWSER = "msedge", BROWSER_PATH: executablePath } = process.env;
+const launch = () => (BROWSER === "webkit" ? webkit.launch({ executablePath }) : chromium.launch({ channel: BROWSER }));
 
 /** Runs in the page before anything else: keeps hold of the engine, so that a check can ask the API what the screen doesn't show. */
 function eavesdrop() {
@@ -328,7 +330,7 @@ const checks = {
 };
 
 async function run(name) {
-  const browser = await chromium.launch({ channel, headless: true });
+  const browser = await launch();
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
   await page.addInitScript(eavesdrop);
   // What the watcher found this morning comes from GitHub. Here it is a made-up answer, newer than the built-in one.
