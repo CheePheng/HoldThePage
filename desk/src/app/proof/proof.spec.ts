@@ -1,3 +1,5 @@
+import { TestBed } from '@angular/core/testing';
+import { Session } from '../core/session';
 import type { EventLine, Finding, Version, WholePage } from '../core/types';
 import { row, said, setUp, show } from '../testing';
 import { Proof, whyHeld } from './proof';
@@ -33,8 +35,9 @@ describe('whyHeld', () => {
 
 /** The screen of page 1, with these answers of the server. */
 async function open(page: WholePage, id = 1) {
-  const { engine } = await setUp([page]);
+  const { engine, desk } = await setUp([page]);
   engine.whole.set(1, page);
+  const call = vi.spyOn(engine, 'call');
   const { element, fixture } = await show(Proof, { id });
   const button = (text: string) => [...element.querySelectorAll('button')].find((one) => said(one) === text)!;
   const press = async (text: string) => {
@@ -42,7 +45,20 @@ async function open(page: WholePage, id = 1) {
     button(text).click();
     await fixture.whenStable();
   };
-  return { engine, element, fixture, button, press, text: () => said(element) };
+  /** The board hears that the page has moved on. */
+  const moveOn = async (ticket: number) => {
+    engine.pages = [row(1, 'held', { ticket })];
+    await desk.refresh();
+    await fixture.whenStable();
+  };
+  const type = (selector: string, words: string) => {
+    const field = element.querySelector<HTMLInputElement>(selector)!;
+    field.value = words;
+    field.dispatchEvent(new Event('input'));
+  };
+  /** The ticket that the last decision named. */
+  const sent = () => call.mock.calls.flatMap(([, options]) => ('body' in options && typeof options.body === 'string' ? [(JSON.parse(options.body) as { ticket: number }).ticket] : [])).at(-1);
+  return { engine, element, fixture, button, press, moveOn, type, sent, text: () => said(element) };
 }
 
 describe('Proof', () => {
@@ -125,6 +141,67 @@ describe('Proof', () => {
     await press('Ask the AI for another draft');
     expect(text()).not.toContain('Ask the AI for another draft');
     expect(document.activeElement).toBe(element.querySelector('h1'));
+  });
+
+  const wrong: Finding = { ...praise, check: 'prices', level: 'mistake', shouldBe: 'RM 8' };
+  it.each([
+    ['Put the right value in', whole({ versions: [draft(1, { findings: [wrong] })] })],
+    ['Ask the AI for another draft', whole({})],
+    ['Let it through', whole({})],
+    ['Ask the AI for another draft', whole({ versions: [], why: 'The AI never answered', events: [event('held', { why: 'The AI never answered' })] })],
+    ['Save it, and let the AI write', whole({ versions: [], gaps: [{ fact: 'phone', line: 'Phone', question: 'What is the number?', why: 'It is missing.' }] })],
+  ])('“%s” is about the page on the screen, not about a newer one that is still on its way', async (what, page) => {
+    const { fixture, press, moveOn, type, sent, element } = await open(page);
+    TestBed.inject(Session).person.set({ token: '', name: 'Tan', role: 'editor' });
+    await fixture.whenStable();
+    await moveOn(3);
+    if (element.querySelector('#reason, #fact') !== null) type('#reason, #fact', '07-555 0101');
+    await press(what);
+    expect(sent()).toBe(1);
+  });
+
+  it('shows the newest state after a refusal, also when it couldn’t be loaded before', async () => {
+    const { engine, press, moveOn, text } = await open(whole({}));
+    engine.whole.set(1, whole({ ticket: 3, versions: [draft(1), draft(2)] }));
+    engine.refuses = '/api/pages/1';
+    await moveOn(3);
+    expect(text()).not.toContain('Draft 2');
+    engine.refuses = 'another-draft';
+    await press('Ask the AI for another draft');
+    expect(text()).toContain('Draft 2');
+  });
+
+  describe('while somebody edits', () => {
+    const title = 'app-edit input';
+
+    it('leaves the typed text alone when the page changes, and saves it for the page that was opened', async () => {
+      const { engine, element, press, moveOn, type, sent, button } = await open(whole({}));
+      await press('Edit the text');
+      type(title, 'Wet Cat Muar, by the river');
+      engine.whole.set(1, whole({ ticket: 3, versions: [draft(1), draft(2)] }));
+      await moveOn(3);
+      expect(element.querySelector<HTMLInputElement>(title)?.value).toBe('Wet Cat Muar, by the river');
+      expect(button('Draft 1 100 of 100 points').disabled).toBe(true);
+      await press('Save and check it again');
+      expect(sent()).toBe(1);
+    });
+
+    it('doesn’t throw the typed text away when the server turns it down', async () => {
+      const { engine, element, press, type, button } = await open(whole({}));
+      await press('Edit the text');
+      type(title, 'Wet Cat Muar, by the river');
+      engine.refuses = '/copy';
+      await press('Save and check it again');
+      expect(element.querySelector<HTMLInputElement>(title)?.value).toBe('Wet Cat Muar, by the river');
+      expect([...element.querySelectorAll('[role=alert]')].map(said)).toEqual(['A price looks like 8 or 8.50.']);
+      expect(element.querySelector('app-edit [role=alert]')).not.toBeNull();
+      expect(document.activeElement).toBe(button('Save and check it again'));
+      engine.refuses = 'nothing';
+      engine.pages = [row(1, 'written', { ticket: 2 })];
+      await press('Save and check it again');
+      expect(element.querySelector('app-edit')).toBeNull();
+      expect(document.activeElement).toBe(element.querySelector('h1'));
+    });
   });
 
   it('stays quiet when a refusal comes after the visitor has left', async () => {

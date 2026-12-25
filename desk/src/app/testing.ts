@@ -14,6 +14,8 @@ export class QuietEngine extends Engine {
   readonly whole = new Map<number, WholePage>();
   /** Requests that the server turns down, by what is in their address. */
   refuses = 'nothing';
+  private told: PageRow[] = [];
+  private cursor = 0;
 
   override start(): Promise<boolean> {
     return Promise.resolve(false);
@@ -26,7 +28,13 @@ export class QuietEngine extends Engine {
   private answer(url: string) {
     const json = (status: number, body: unknown) => ({ status, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), ms: 1 });
     if (url.includes(this.refuses)) return json(422, { message: 'A price looks like 8 or 8.50.' });
-    if (url.startsWith('/api/desk?')) return json(200, { counts: {}, startsOver: true, pages: this.pages, events: [], cursor: 0, aiPausedUntil: null });
+    if (url.startsWith('/api/desk?')) {
+      // Like the server: all pages at first, and then only those that changed.
+      const startsOver = url.endsWith('since=0');
+      const pages = this.pages.filter((page) => startsOver || !this.told.includes(page));
+      this.told = this.pages;
+      return json(200, { counts: {}, startsOver, pages, events: [], cursor: ++this.cursor, aiPausedUntil: null });
+    }
     return json(200, this.whole.get(Number(/\d+/.exec(url)?.[0])) ?? {});
   }
 }

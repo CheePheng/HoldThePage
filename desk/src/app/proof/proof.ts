@@ -88,7 +88,7 @@ export function whyHeld(page: WholePage): string {
                 <figcaption>What Wet Cat Laundry answered when we asked</figcaption>
               </figure>
             }
-            <form (submit)="$event.preventDefault(); decide(desk.fillIn(row()!, gap.fact, value.value))">
+            <form (submit)="$event.preventDefault(); decide(desk.fillIn(page, gap.fact, value.value))">
               <label for="fact">{{ gap.fact === 'phone' ? 'Phone number' : 'Price in RM' }}</label>
               <input #value id="fact" required maxlength="20" autocomplete="off" [placeholder]="gap.fact === 'phone' ? '07-555 …' : ''" />
               <button type="submit" class="button main" [disabled]="isBusy()">Save it, and let the AI write</button>
@@ -101,7 +101,7 @@ export function whyHeld(page: WholePage): string {
           <article>
             <div class="tabs" role="group" aria-label="Drafts">
               @for (one of page.versions; track one.number) {
-                <button type="button" [attr.aria-pressed]="one.number === version.number" (click)="chosen.set(one.number)">
+                <button type="button" [disabled]="editing() !== null" [attr.aria-pressed]="one.number === version.number" (click)="chosen.set(one.number)">
                   Draft {{ one.number }}
                   @if (one.score !== null) {
                     <span>{{ one.score }} of 100<span class="sr-only"> points</span></span>
@@ -113,8 +113,11 @@ export function whyHeld(page: WholePage): string {
               }
             </div>
 
-            @if (isEditing()) {
-              <app-edit [copy]="version.copy" (saved)="rewrite($event)" (closed)="stopEditing()" />
+            @if (editing(); as editing) {
+              <app-edit
+                [copy]="editing.copy" [isBusy]="isBusy()" [problem]="problem()"
+                (saved)="decide(desk.rewrite(editing.page, $event))" (closed)="stopEditing()"
+              />
             } @else {
               <div class="draft typed">
                 @if (isReplay()) {
@@ -156,18 +159,18 @@ export function whyHeld(page: WholePage): string {
               }
             </ol>
 
-            @if (canDecide() && !isEditing()) {
+            @if (canDecide() && !editing()) {
               <h2>Your decision</h2>
               @if (fixes() > 0) {
-                <button type="button" class="button main" [disabled]="isBusy()" (click)="decide(desk.correct(row()!))">
+                <button type="button" class="button main" [disabled]="isBusy()" (click)="decide(desk.correct(page))">
                   {{ fixes() === 1 ? 'Put the right value in' : 'Put the right values in' }}
                 </button>
               }
-              <button #edit type="button" class="button" [disabled]="isBusy()" (click)="isEditing.set(true)">Edit the text</button>
-              <button type="button" class="button" [disabled]="isBusy()" (click)="decide(desk.writeAgain(row()!))">Ask the AI for another draft</button>
+              <button #edit type="button" class="button" [disabled]="isBusy()" (click)="startEditing(page, version.copy)">Edit the text</button>
+              <button type="button" class="button" [disabled]="isBusy()" (click)="decide(desk.writeAgain(page))">Ask the AI for another draft</button>
               @if (status() === 'held') {
                 @if (session.person()?.role === 'editor') {
-                  <form (submit)="$event.preventDefault(); decide(desk.approve(row()!, reason.value))">
+                  <form (submit)="$event.preventDefault(); decide(desk.approve(page, reason.value))">
                     <label for="reason">Or let it through as it is, because…</label>
                     <input #reason id="reason" required minlength="3" maxlength="200" autocomplete="off" />
                     <button type="submit" class="button" [disabled]="isBusy()">Let it through</button>
@@ -177,7 +180,7 @@ export function whyHeld(page: WholePage): string {
                 }
               }
             }
-            @if (problem()) {
+            @if (problem() && !editing()) {
               <p class="problem" role="alert">{{ problem() }}</p>
             }
           </aside>
@@ -185,7 +188,7 @@ export function whyHeld(page: WholePage): string {
           <section class="ask">
             <h2>There is no draft yet</h2>
             <p>{{ why }}</p>
-            <button type="button" class="button main" [disabled]="isBusy()" (click)="decide(desk.writeAgain(row()!))">Ask the AI for another draft</button>
+            <button type="button" class="button main" [disabled]="isBusy()" (click)="decide(desk.writeAgain(page))">Ask the AI for another draft</button>
             @if (problem()) {
               <p class="problem" role="alert">{{ problem() }}</p>
             }
@@ -206,8 +209,8 @@ export function whyHeld(page: WholePage): string {
             }
           </ol>
           <p class="soft">
-            Every time a worker takes the page, its ticket number goes up by one. Work is only accepted with the newest ticket, so a worker that wakes up late
-            can’t overwrite anything.
+            The ticket number goes up by one whenever a worker takes the page, whenever it’s held, and whenever a person decides about it. Only the newest
+            ticket counts, so a worker that wakes up late can’t overwrite anything.
           </p>
         </section>
       }
@@ -564,7 +567,8 @@ export class Proof {
       return text === null ? [] : [{ id: event.id, ticket: event.ticket, text, time: new Date(event.at).toLocaleTimeString('en-GB') }];
     }));
 
-  protected readonly isEditing = signal(false);
+  /** What somebody is editing, as it was when they opened it. The page may change meanwhile, but not under their hands. */
+  protected readonly editing = signal<{ page: WholePage; copy: Copy } | null>(null);
   protected readonly isBusy = signal(false);
   protected readonly problem = signal('');
 
@@ -573,7 +577,7 @@ export class Proof {
     effect(() => title.setTitle(`${this.name()} | Hold the Page`));
     effect(() => {
       this.id();
-      this.isEditing.set(false);
+      this.editing.set(null);
       this.problem.set('');
     });
   }
@@ -586,15 +590,15 @@ export class Proof {
     return this.photos.address(file)();
   }
 
-  protected stopEditing(): void {
-    this.isEditing.set(false);
-    afterNextRender(() => this.editButton()?.nativeElement.focus(), { injector: this.injector });
+  protected startEditing(page: WholePage, copy: Copy): void {
+    this.problem.set('');
+    this.editing.set({ page, copy });
   }
 
-  protected rewrite(copy: Copy): void {
-    this.isEditing.set(false);
-    const row = this.row();
-    if (row !== undefined) void this.decide(this.desk.rewrite(row, copy));
+  protected stopEditing(): void {
+    this.problem.set('');
+    this.editing.set(null);
+    afterNextRender(() => this.editButton()?.nativeElement.focus(), { injector: this.injector });
   }
 
   /** The buttons are switched off meanwhile and gone afterwards, so the focus has to be put somewhere: at the top, or back where it was. */
@@ -604,9 +608,12 @@ export class Proof {
     this.problem.set('');
     try {
       await decision;
+      this.editing.set(null);
       this.heading()?.nativeElement.focus();
     } catch (error) {
       this.problem.set(error instanceof Error ? error.message : String(error));
+      // It may be about an older page than the board's: then the newest one couldn't be loaded.
+      this.loaded.reload();
       afterNextRender(() => (pressed instanceof HTMLElement && pressed.isConnected ? pressed : this.heading()?.nativeElement)?.focus(), { injector: this.injector });
     } finally {
       this.isBusy.set(false);

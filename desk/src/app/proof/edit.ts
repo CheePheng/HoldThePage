@@ -30,8 +30,11 @@ import type { Copy } from '../core/types';
           </div>
         }
       </fieldset>
+      @if (problem()) {
+        <p class="problem" role="alert">{{ problem() }}</p>
+      }
       <p class="buttons">
-        <button type="submit" class="button main" [disabled]="form().invalid">Save and check it again</button>
+        <button type="submit" class="button main" [disabled]="form().invalid || isBusy()">Save and check it again</button>
         <button type="button" class="button" (click)="closed.emit()">Cancel</button>
       </p>
     </form>
@@ -75,6 +78,10 @@ import type { Copy } from '../core/types';
     textarea.ng-invalid {
       border-color: var(--red);
     }
+    .problem {
+      padding: 10px 12px;
+      background: var(--red-wash);
+    }
     .buttons {
       display: flex;
       flex-wrap: wrap;
@@ -84,6 +91,9 @@ import type { Copy } from '../core/types';
 })
 export class Edit {
   readonly copy = input.required<Copy>();
+  readonly isBusy = input(false);
+  /** Why it couldn't be saved. The form stays open then, with everything that was typed. */
+  readonly problem = input('');
   readonly saved = output<Copy>();
   readonly closed = output();
 
