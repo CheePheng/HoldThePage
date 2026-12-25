@@ -116,8 +116,8 @@ $newest = (int) DB::table('page_events')->max('id');
 
 $say('Asking what the wall asks: everything when it opens, and later only what is new');
 $wall = [
-    'shows' => $repository->changedSince(0)->count(),
-    'pages' => $ask(fn () => $repository->changedSince(0)),
+    'shows' => $repository->onTheWall()->count(),
+    'pages' => $ask(fn () => $repository->onTheWall()),
     'events' => $ask(fn () => $repository->eventsSince(0)),
     'counts' => $ask(fn () => $repository->counts()),
 ];

@@ -13,27 +13,43 @@ use Illuminate\Database\Eloquent\Collection;
 /** The questions the dashboard and the commands ask about pages. Every list loads its relations in one go. */
 final class PageRepository
 {
-    /** The board shows the last few events. More than this at once only come after a long break. */
+    /** The board shows the last few events. More than this at once come after a long break, or when many workers are busy. */
     private const int EVENTS = 100;
 
     /** Seconds after which an event number that is still missing won't come any more. */
     private const int TOO_LATE = 10;
 
-    /** @return Collection<int, Page> the pages with something new since that event, or all that fit on the wall */
-    public function changedSince(int $eventId): Collection
+    /** What a row on the board shows of the shop and its picture. */
+    private const array ROW = ['shop:id,name,town,slug', 'photo:id,page_id,file'];
+
+    /** @return Collection<int, Page> what a new board shows: all that fit on the wall */
+    public function onTheWall(): Collection
     {
-        return Page::query()
-            ->with(['shop:id,name,town,slug', 'photo:id,page_id,file'])
-            ->when($eventId > 0, fn (Builder $query) => $query->whereIn('id', PageEvent::query()->select('page_id')->where('id', '>', $eventId)))
+        return Page::query()->with(self::ROW)->orderBy('id')->limit(config()->integer('desk.wall'))->get();
+    }
+
+    /** @return Collection<int, Page>|null the pages with something new since that event, null when they are more than fit on the wall */
+    public function changedSince(int $eventId): ?Collection
+    {
+        $room = config()->integer('desk.wall');
+        $pages = Page::query()
+            ->whereIn('id', PageEvent::query()->select('page_id')->where('id', '>', $eventId))
             ->orderBy('id')
-            ->limit(config('desk.wall'))
+            ->limit($room + 1)
             ->get();
+
+        return $pages->count() > $room ? null : $pages->load(self::ROW);
     }
 
     /** @return Collection<int, PageEvent> oldest first */
     public function eventsSince(int $eventId): Collection
     {
         return PageEvent::query()->where('id', '>', $eventId)->orderByDesc('id')->limit(self::EVENTS)->get()->reverse()->values();
+    }
+
+    public function hasEvent(int $eventId): bool
+    {
+        return PageEvent::query()->whereKey($eventId)->exists();
     }
 
     /**
@@ -46,10 +62,19 @@ final class PageRepository
      */
     public function goOnFrom(int $eventId, Collection $events): int
     {
-        // The first list, and one after a long break, don't begin where the last one ended.
-        $last = $eventId > 0 && $events->count() < self::EVENTS ? $eventId : ($events->first()->id ?? 1) - 1;
+        $longAgo = now()->subSeconds(self::TOO_LATE);
+        $first = $events->first();
+        if ($first !== null && $events->count() === self::EVENTS && $first->created_at->isAfter($longAgo)) {
+            // There were more in the last seconds, and the gap may be among those.
+            $eventId = max($eventId, PageEvent::query()->where('created_at', '<=', $longAgo)->orderByDesc('id')->first(['id'])->id ?? 0);
+            $more = PageEvent::query()->where('id', '>', $eventId)->where('id', '<', $first->id)->orderBy('id')->get(['id', 'created_at']);
+            $events = $more->concat($events);
+        }
+
+        // The first list doesn't begin where another one ended.
+        $last = $eventId > 0 ? $eventId : ($events->first()->id ?? 1) - 1;
         foreach ($events as $event) {
-            if ($event->id !== $last + 1 && $event->created_at->isAfter(now()->subSeconds(self::TOO_LATE))) {
+            if ($event->id !== $last + 1 && $event->created_at->isAfter($longAgo)) {
                 return $last;
             }
             $last = $event->id;
@@ -75,7 +100,7 @@ final class PageRepository
     public function inStatus(PageStatus $status, int $perPage = 50): CursorPaginator
     {
         return Page::query()
-            ->with(['shop:id,name,town,slug', 'photo:id,page_id,file'])
+            ->with(self::ROW)
             ->where('status', $status)
             ->orderByDesc('status_at')->orderByDesc('id')
             ->cursorPaginate($perPage)->withQueryString();

@@ -26,7 +26,7 @@ export class QuietEngine extends Engine {
   private answer(url: string) {
     const json = (status: number, body: unknown) => ({ status, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), ms: 1 });
     if (url.includes(this.refuses)) return json(422, { message: 'A price looks like 8 or 8.50.' });
-    if (url.startsWith('/api/desk?')) return json(200, { counts: {}, pages: this.pages, events: [], cursor: 0, aiPausedUntil: null });
+    if (url.startsWith('/api/desk?')) return json(200, { counts: {}, startsOver: true, pages: this.pages, events: [], cursor: 0, aiPausedUntil: null });
     return json(200, this.whole.get(Number(/\d+/.exec(url)?.[0])) ?? {});
   }
 }

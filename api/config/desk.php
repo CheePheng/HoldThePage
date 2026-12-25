@@ -45,7 +45,8 @@ return [
     // Whether two of the demo's fact sheets have a hole that a person has to fill.
     'with_gaps' => (bool) env('DESK_WITH_GAPS', true),
 
-    // The board loads this many pages at first. For more there is the list (/api/pages), a screen at a time.
+    // The board loads this many pages at first, and starts over when more than that have changed. For more there is the list
+    // (/api/pages), a screen at a time.
     'wall' => 500,
 
     // Seconds after which a page without a job gets a new one.

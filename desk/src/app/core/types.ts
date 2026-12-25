@@ -49,6 +49,8 @@ export interface EventLine {
 
 export interface DeskAnswer {
   counts: Partial<Record<Status, number>>;
+  /** These are all pages to show from now on. Otherwise they are the ones that changed. */
+  startsOver: boolean;
   pages: PageRow[];
   events: EventLine[];
   cursor: number;

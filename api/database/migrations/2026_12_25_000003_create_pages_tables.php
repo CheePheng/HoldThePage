@@ -22,7 +22,8 @@ return new class extends Migration
             $table->foreignId('prompt_id')->constrained();
             $table->string('status', 16);
             $table->timestamp('status_at', 3);
-            // Goes up by one each time a worker takes the page. Only the newest ticket may hand work in.
+            // Goes up by one each time a worker takes the page, a check or a failure holds it, or a person decides about it. Only
+            // the newest ticket counts.
             $table->unsignedInteger('ticket')->default(0);
             $table->string('worker', 40)->nullable();
             $table->unsignedTinyInteger('deaths')->default(0)->comment('workers in a row that never finished this step');

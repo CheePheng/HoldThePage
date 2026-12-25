@@ -94,8 +94,9 @@ Each step is a queued job (`app/Jobs`), and any worker may take the next one. Th
   no people. Three tries, then the page goes online without a picture.
 - **Publishing twice changes nothing** (`app/Publishing`). Every request carries the page's revision, and the website ignores one that
   it has.
-- **People have roles** (`app/Policies`). A writer corrects pages, only an editor lets one through, and both name the ticket they saw,
-  so nobody overwrites another person's work without noticing.
+- **People have roles** (`app/Policies`). A writer corrects pages, only an editor lets one through, and both name the ticket they saw.
+  It also goes up with every decision and when a check holds the page. So nobody overwrites another person's work without noticing,
+  or lets a page through that they opened before its marks were there.
 
 ### Laravel in a browser tab
 

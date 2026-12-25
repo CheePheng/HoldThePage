@@ -32,11 +32,26 @@ readonly class Desk
     /** Puts pages in the queue to be written, from the start or once more. */
     public function start(int ...$pageIds): int
     {
+        return $this->startFrom([PageStatus::New, PageStatus::Held, PageStatus::Live], $pageIds);
+    }
+
+    /** Only those that are still new when their turn comes. Somebody else may have started them a moment ago. */
+    public function startNew(int ...$pageIds): int
+    {
+        return $this->startFrom([PageStatus::New], $pageIds);
+    }
+
+    /**
+     * @param  list<PageStatus>  $from  pages in any other state are left alone
+     * @param  array<int>  $pageIds
+     */
+    private function startFrom(array $from, array $pageIds): int
+    {
         $started = 0;
         foreach ($pageIds as $pageId) {
-            $page = $this->db->transaction(function () use ($pageId): ?Page {
+            $page = $this->db->transaction(function () use ($from, $pageId): ?Page {
                 $page = Page::query()->lockForUpdate()->findOrFail($pageId);
-                if ($page->status->needsWorker() || $page->status->isBeingWorkedOn()) {
+                if (! in_array($page->status, $from, true)) {
                     return null;
                 }
                 $page->moveTo(PageStatus::Waiting)->fill(['held_because' => null])->save();

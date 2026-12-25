@@ -15,7 +15,11 @@ final class SessionController extends Controller
     public function store(Request $request): JsonResponse
     {
         /** @var array{email: string, password: string} $input */
-        $input = $request->validate(['email' => ['required', 'email'], 'password' => ['required', 'string', 'max:200']]);
+        $input = $request->validate([
+            'email' => ['required', 'email'],
+            // PHP can't hash a zero byte. Without this rule only an unknown address would end in an error.
+            'password' => ['required', 'string', 'max:200', 'not_regex:/\x00/'],
+        ]);
         $user = User::query()->where('email', $input['email'])->first();
 
         // The same answer for a wrong address and a wrong password, so nobody can find out who has an account. It takes the

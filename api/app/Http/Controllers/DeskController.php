@@ -16,18 +16,31 @@ use Illuminate\Validation\Rule;
 
 final class DeskController extends Controller
 {
-    /** Everything the board needs. With `since`, only what changed after that event. */
+    /**
+     * Everything the board needs. With `since`, only what changed after that event.
+     *
+     * A board starts over when it missed too much, and when it has seen an event that isn't there.
+     */
     public function show(Request $request, PageRepository $pages, AiBreaker $breaker): JsonResponse
     {
         $since = max(0, $request->integer('since'));
-        // Events first: a change that lands between the two reads then shows up again next time, instead of never.
+        // The pages last: what is saved while all this is read then shows up again next time, instead of never.
         $events = $pages->eventsSince($since);
+        if ($since > 0 && $events->isEmpty() && ! $pages->hasEvent($since)) {
+            // Somebody put an older copy of the database back. Its next events get lower numbers, and the board would miss them.
+            $since = 0;
+            $events = $pages->eventsSince($since);
+        }
+        $cursor = $pages->goOnFrom($since, $events);
+        $changed = $since > 0 ? $pages->changedSince($since) : null;
 
         return response()->json([
             'counts' => $pages->counts(),
-            'pages' => PageRow::collection($pages->changedSince($since)),
+            // Whether these are all pages to show from now on. Otherwise they are the ones that changed.
+            'startsOver' => $changed === null,
+            'pages' => PageRow::collection($changed ?? $pages->onTheWall()),
             'events' => EventLine::collection($events),
-            'cursor' => $pages->goOnFrom($since, $events),
+            'cursor' => $cursor,
             'aiPausedUntil' => $breaker->pausedUntil(),
         ]);
     }
@@ -41,7 +54,7 @@ final class DeskController extends Controller
         if ($request->filled('prompt')) {
             $new->clone()->update(['prompt_id' => Prompt::query()->where('version', $request->integer('prompt'))->firstOrFail()->id]);
         }
-        $started = $desk->start(...$new->orderBy('id')->pluck('id')->all());
+        $started = $desk->startNew(...$new->orderBy('id')->pluck('id')->all());
 
         return response()->json(['started' => $started], 202);
     }

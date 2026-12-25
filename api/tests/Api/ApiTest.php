@@ -8,7 +8,10 @@ use App\Models\PageEvent;
 use App\Models\Shop;
 use App\Writing\FactSheet;
 use Database\Seeders\DatabaseSeeder;
+use Illuminate\Pagination\Cursor;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Desk\DeskTestCase;
 use Tests\Support\World;
 
@@ -42,6 +45,17 @@ final class ApiTest extends DeskTestCase
         $this->postJson('/api/login', ['email' => 'nobody@wetcat.test', 'password' => 'wrong'])->assertUnprocessable();
     }
 
+    /** PHP can compare a password with a zero byte, but not hash it. Only an unknown address would get to the hashing. */
+    public function test_a_password_nobody_could_have_gets_the_same_answer_for_every_address(): void
+    {
+        $answer = fn (string $email) => $this->postJson('/api/login', ['email' => $email, 'password' => "wrong\0word"]);
+        $known = $answer('editor@wetcat.test');
+        $unknown = $answer('nobody@wetcat.test');
+
+        $this->assertSame([422, 422], [$known->status(), $unknown->status()]);
+        $this->assertSame($known->json(), $unknown->json());
+    }
+
     public function test_a_page_number_nobody_could_have_is_not_found(): void
     {
         $this->as($this->signIn('writer'))->getJson('/api/pages/99999999999999999999')->assertNotFound();
@@ -68,6 +82,55 @@ final class ApiTest extends DeskTestCase
         $ask($second->json('cursor'))->assertJsonCount(0, 'pages')->assertJsonCount(0, 'events');
     }
 
+    /** With many workers, the number that is missing may lie far behind the last hundred. */
+    public function test_a_late_change_isnt_missed_when_hundreds_of_others_come_first(): void
+    {
+        $token = $this->signIn('writer');
+        $this->desk('boss')->start(1, 2);
+        $ask = fn (int $since) => $this->as($token)->getJson("/api/desk?since={$since}")->assertOk();
+        $start = $ask(0)->json('cursor');
+        for ($i = 2; $i <= 151; $i++) {
+            PageEvent::query()->create(['id' => $start + $i, 'page_id' => 2, 'what' => 'taken', 'who' => 'quick']);
+        }
+        $cursors = ['an open board' => $ask($start)->json('cursor'), 'a new board' => $ask(0)->json('cursor')];
+
+        PageEvent::query()->create(['id' => $start + 1, 'page_id' => 1, 'what' => 'taken', 'who' => 'slow']);
+        foreach ($cursors as $board => $cursor) {
+            $this->assertContains(1, $ask($cursor)->json('pages.*.id'), $board);
+        }
+        $ask($start)->assertJsonPath('cursor', $start + 151);
+    }
+
+    /** The workers don't wait until the board has read everything it needs for an answer. */
+    #[DataProvider('meanwhile')]
+    public function test_what_is_saved_while_the_board_reads_is_in_its_next_answer(string $query, int $number): void
+    {
+        $token = $this->signIn('writer');
+        $this->desk('boss')->start(1, 2);
+        $ask = fn (int $since) => $this->as($token)->getJson("/api/desk?since={$since}")->assertOk();
+        $start = $ask(0)->json('cursor');
+        for ($i = 2; $i <= 151; $i++) {
+            PageEvent::query()->create(['id' => $start + $i, 'page_id' => 2, 'what' => 'taken']);
+        }
+        if ($number > 1) {
+            PageEvent::query()->create(['id' => $start + 1, 'page_id' => 2, 'what' => 'taken']);
+        }
+        $this->rightAfter($query, fn () => PageEvent::query()->create(['id' => $start + $number, 'page_id' => 1, 'what' => 'published']));
+
+        $cursor = $ask($start)->json('cursor');
+        $next = $ask($cursor);
+        $this->assertContains(1, $next->json('pages.*.id'));
+        $this->assertLessThan($start + $number, $cursor);
+    }
+
+    /** @return iterable<string, array{string, int}> after which query somebody saves, and an event with which number */
+    public static function meanwhile(): iterable
+    {
+        yield 'a new event, when the pages are read' => ['/photos/', 152];
+        yield 'a late event, when the pages are read' => ['/photos/', 1];
+        yield 'a new event, when only the events are read' => ['/limit 100/', 152];
+    }
+
     /** A worker's changes were taken back, and its number is gone for good. */
     public function test_a_number_that_never_comes_doesnt_stop_the_board(): void
     {
@@ -81,6 +144,11 @@ final class ApiTest extends DeskTestCase
         $cursor = $ask($start)->json('cursor');
         $this->assertSame($start + 2, $cursor);
         $ask($cursor)->assertJsonCount(0, 'events');
+
+        for ($i = 0; $i < 100; $i++) {
+            PageEvent::query()->create(['page_id' => 1, 'what' => 'taken']);
+        }
+        $ask($start)->assertJsonPath('cursor', $start + 102);
     }
 
     public function test_a_board_that_was_away_for_long_gets_the_newest_events(): void
@@ -90,6 +158,7 @@ final class ApiTest extends DeskTestCase
         for ($i = 0; $i < 100; $i++) {
             PageEvent::query()->create(['page_id' => 1 + $i % 48, 'what' => 'taken']);
         }
+        $this->travel(1)->hours();
 
         [$first, $last] = [PageEvent::query()->min('id'), PageEvent::query()->max('id')];
         $news = $this->as($token)->getJson("/api/desk?since={$first}")->assertOk()->assertJsonCount(48, 'pages')->assertJsonCount(100, 'events');
@@ -109,6 +178,72 @@ final class ApiTest extends DeskTestCase
         config(['desk.wall' => 10]);
 
         $this->as($this->signIn('writer'))->getJson('/api/desk')->assertOk()->assertJsonCount(10, 'pages')->assertJsonPath('counts.new', 48);
+    }
+
+    /** The board here does the same as the one in desk.ts. */
+    public function test_no_page_on_the_board_keeps_an_old_state_when_many_change_at_once(): void
+    {
+        config(['desk.wall' => 10]); // instead of making 500 pages
+        $token = $this->signIn('writer');
+        [$board, $cursor] = [[], 0];
+        $look = function () use ($token, &$board, &$cursor): void {
+            $news = $this->as($token)->getJson("/api/desk?since={$cursor}")->assertOk();
+            $cursor = $news->json('cursor');
+            $board = array_column($news->json('pages'), 'status', 'id') + ($news->json('startsOver') ? [] : $board);
+        };
+        $this->desk('boss')->start(1);
+        $look();
+        $this->desk('boss')->start(40);
+        $look();
+        $this->assertSame('waiting', $board[40]);
+
+        foreach ([...range(1, 19), 40] as $id) {
+            $this->desk('boss')->hold($id, 'Later');
+        }
+        $look();
+        $this->assertNotContains('waiting', $board);
+    }
+
+    public function test_a_board_that_missed_more_pages_than_it_has_room_for_starts_over(): void
+    {
+        config(['desk.wall' => 10]);
+        $token = $this->signIn('writer');
+        $ask = function (int $since) use ($token): TestResponse {
+            $this->travel(1)->seconds(); // so that each call writes down when the token was last used
+
+            return $this->as($token)->getJson("/api/desk?since={$since}")->assertOk();
+        };
+        $this->desk('boss')->start(...range(1, 12));
+        $first = PageEvent::query()->min('id');
+        // With 500 pages on the wall, too many changed pages always come with more events than a board gets.
+        for ($i = 0; $i < 100; $i++) {
+            PageEvent::query()->create(['page_id' => 12, 'what' => 'taken']);
+        }
+        [$new, $tooMany, $fits] = [$ask(0), $ask($first), $ask($first + 1)];
+
+        $fits->assertJsonPath('startsOver', false)->assertJsonPath('pages.*.id', range(3, 12));
+        $new->assertJsonPath('startsOver', true)->assertJsonPath('pages.*.id', range(1, 10));
+        $this->assertSame($new->json(), $tooMany->json());
+        $this->assertSame((int) $fits->headers->get('X-Queries') + 1, (int) $tooMany->headers->get('X-Queries'));
+    }
+
+    /** While a board is open, somebody puts an older copy of the database back, or begins with an empty one. */
+    public function test_a_board_that_is_ahead_of_the_database_starts_over(): void
+    {
+        $token = $this->signIn('writer');
+        $ask = fn (int $since) => $this->as($token)->getJson("/api/desk?since={$since}")->assertOk();
+        $this->desk('boss')->start(1);
+        [$copy, $last] = [$this->page()->getAttributes(), PageEvent::query()->max('id')];
+        $this->work();
+        $cursor = $ask(0)->assertJsonPath('pages.0.status', 'live')->json('cursor');
+        $ask($cursor)->assertJsonPath('startsOver', false);
+
+        PageEvent::query()->where('id', '>', $last)->delete();
+        Page::query()->whereKey(1)->toBase()->update($copy);
+        $ask($cursor)->assertJsonPath('startsOver', true)->assertJsonPath('pages.0.status', 'waiting')->assertJsonPath('cursor', $last);
+
+        PageEvent::query()->delete();
+        $ask($last)->assertJsonPath('startsOver', true)->assertJsonCount(48, 'pages')->assertJsonPath('cursor', 0);
     }
 
     public function test_signing_out_ends_the_token(): void
@@ -187,6 +322,24 @@ final class ApiTest extends DeskTestCase
         $this->assertSame(PageStatus::Live, $page->refresh()->status);
         $this->as($token)->postJson("/api/pages/{$page->id}/another-draft", ['ticket' => 1])
             ->assertConflict()->assertJsonPath('message', 'This page changed since you opened it.');
+    }
+
+    /** A check saves its marks when it is done. Whoever opens the page a moment earlier sees a draft without any. */
+    public function test_a_page_that_was_opened_before_its_check_cant_be_approved_after_it(): void
+    {
+        config(['desk.max_drafts' => 1]);
+        $opened = null;
+        $this->rightAfter('/fingerprints/', function () use (&$opened): void {
+            $opened = $this->page()->load('latestDraft.findings');
+        });
+        $held = $this->heldPage()->load('latestDraft.findings');
+        $this->assertSame([PageStatus::Checking, 0], [$opened?->status, $opened?->latestDraft?->findings->count()]);
+        $this->assertNotCount(0, $held->latestDraft->findings ?? []);
+
+        $editor = $this->signIn('editor');
+        $approve = fn (Page $seen) => $this->as($editor)->postJson('/api/pages/1/approval', ['ticket' => $seen->ticket, 'reason' => 'It looks fine']);
+        $approve($opened)->assertConflict()->assertJsonPath('message', 'This page changed since you opened it.');
+        $approve($held)->assertOk()->assertJsonPath('status', 'approved');
     }
 
     public function test_another_draft_of_a_good_page_asks_for_new_words_and_not_for_fixes(): void
@@ -284,6 +437,20 @@ final class ApiTest extends DeskTestCase
         $this->assertStringContainsString('ranks well on Google', (string) data_get($this->world->asked, '0.messages.0.content'));
     }
 
+    /** Two people press the button. One request has read which pages are new and waits, the other one is quicker. */
+    public function test_the_button_leaves_a_page_alone_that_went_online_in_the_meantime(): void
+    {
+        $token = $this->signIn('writer');
+        $this->rightAfter('/^select .id. from .pages. where .status. = \?/', function (): void {
+            $this->desk('boss')->start(1);
+            $this->work();
+        });
+        $answer = $this->as($token)->postJson('/api/desk/start')->assertAccepted();
+
+        $this->assertSame(PageStatus::Live, $this->page()->status);
+        $answer->assertJson(['started' => 47]);
+    }
+
     public function test_one_click_puts_the_right_prices_in(): void
     {
         $wrong = fn (array $page) => ['intro' => $page['intro'].' A 12 kg load costs RM 99 and an 18 kg load RM 1.20. We close at 9 pm.'] + $page;
@@ -315,7 +482,26 @@ final class ApiTest extends DeskTestCase
         } while ($url !== null);
 
         $this->assertCount(48, array_unique($seen));
+        $this->as($token)->getJson((string) $answer->json('links.prev'))->assertOk()->assertJsonPath('data.*.id', array_slice($seen, 20, 20));
         $this->as($token)->getJson('/api/pages?status=lost')->assertUnprocessable();
+    }
+
+    public function test_a_made_up_cursor_is_refused(): void
+    {
+        $token = $this->signIn('writer');
+        $madeUp = [
+            'unreadable' => 'cursor=abc',
+            'more than one' => 'cursor[]=abc',
+            'with nothing in it' => $this->cursor([]),
+            'from another list' => $this->cursor(['name' => 'Muar', 'id' => 4]),
+            'without a time' => $this->cursor(['status_at' => null, 'id' => 4]),
+            'with a word for the time' => $this->cursor(['status_at' => 'yesterday', 'id' => 4]),
+            'with a word for the number' => $this->cursor(['status_at' => '2026-12-25 08:00:00.000', 'id' => 'four']),
+        ];
+
+        $answers = array_map(fn (string $cursor) => $this->as($token)->getJson("/api/pages?status=new&{$cursor}")->status(), $madeUp);
+        $this->assertSame(array_fill_keys(array_keys($madeUp), 422), $answers);
+        $this->as($token)->getJson('/api/pages?status=new&cursor=')->assertOk();
     }
 
     public function test_the_preview_is_a_whole_page_and_safe(): void
@@ -339,6 +525,12 @@ final class ApiTest extends DeskTestCase
         $this->assertSame(PageStatus::Held, $this->page()->status);
 
         return $this->page();
+    }
+
+    /** @param array<string, mixed> $place */
+    private function cursor(array $place): string
+    {
+        return 'cursor='.(new Cursor($place))->encode();
     }
 
     private function signIn(string $who): string

@@ -4,12 +4,15 @@ namespace Tests\Desk;
 
 use App\Desk\Desk;
 use App\Models\Page;
+use Closure;
 use Database\Seeders\PromptSeeder;
 use Database\Seeders\ShopSeeder;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Contracts\Queue\Queue;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Tests\Support\World;
 use Tests\TestCase;
 
@@ -49,6 +52,22 @@ abstract class DeskTestCase extends TestCase
     protected function work(int $jobs = 0, array $queues = self::QUEUES): void
     {
         Artisan::call('queue:work', ['--stop-when-empty' => true, '--queue' => implode(',', $queues), '--max-jobs' => $jobs, '--sleep' => 0]);
+    }
+
+    /**
+     * Lets something else happen in the middle of what the test does next, as when another worker or request is quicker.
+     *
+     * @param  string  $query  a pattern: right after the first query like this
+     */
+    protected function rightAfter(string $query, Closure $do): void
+    {
+        $isDone = false;
+        DB::listen(function (QueryExecuted $asked) use ($query, $do, &$isDone): void {
+            if (! $isDone && preg_match($query, $asked->sql) === 1) {
+                $isDone = true;
+                $do();
+            }
+        });
     }
 
     /** Jobs in the queue, whether it is in the database or in Redis: waiting, delayed or taken by a worker. */

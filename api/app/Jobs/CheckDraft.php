@@ -72,6 +72,10 @@ final class CheckDraft implements ShouldQueue
             $next = $missing === null ? $this->decide($page, $draft, $verdict) : PageStatus::Held;
             $why = $next === PageStatus::Approved ? null : $missing ?? $verdict->summary();
             $page->moveTo($next)->fill(['score' => $verdict->score, 'held_because' => $next === PageStatus::Held ? $why : null]);
+            // Whoever opened the page during the check hasn't seen these marks and can't decide about it yet.
+            if ($next === PageStatus::Held) {
+                $page->ticket++;
+            }
             $page->note(match ($next) {
                 PageStatus::Approved => 'passed',
                 PageStatus::Waiting => 'sent-back',

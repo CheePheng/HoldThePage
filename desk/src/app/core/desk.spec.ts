@@ -19,7 +19,7 @@ async function setUp(...news: Partial<DeskAnswer>[]) {
     log: () => undefined,
     call: vi.fn((_: string, { method, url }: Parameters<Calls['request']>[0]) => {
       asked.push(`${method} ${url}`);
-      const body = url === '/api/login' ? { token: 'abc', name: 'Tan', role: 'editor' } : !url.startsWith('/api/desk?') ? {} : { pages: [], events: [], cursor: 0, aiPausedUntil: null, ...(news.length > 1 ? news.shift() : news[0]) };
+      const body = url === '/api/login' ? { token: 'abc', name: 'Tan', role: 'editor' } : !url.startsWith('/api/desk?') ? {} : { startsOver: false, pages: [], events: [], cursor: 0, aiPausedUntil: null, ...(news.length > 1 ? news.shift() : news[0]) };
       return Promise.resolve({ status: 200, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), ms: 1 });
     }),
   };
@@ -57,6 +57,29 @@ describe('Desk', () => {
     const { desk, ids } = await setUp({ events: events(1), cursor: 1 }, { events: events(2, 3), cursor: 3 });
     await Promise.all([desk.refresh(), desk.refresh()]);
     expect(ids()).toEqual([3, 2, 1]);
+  });
+
+  it('adds the pages that changed, and shows only those of an answer that starts over', async () => {
+    const { desk } = await setUp(
+      { startsOver: true, pages: [row(1, 'waiting'), row(2, 'waiting')] },
+      { pages: [row(2, 'writing'), row(501, 'writing')] },
+      { startsOver: true, pages: [row(1, 'live'), row(2, 'held')] },
+    );
+    const board = () => desk.pages().map(({ id, status }) => `${id} ${status}`);
+    await desk.refresh();
+    expect(board()).toEqual(['1 waiting', '2 writing', '501 writing']);
+    // So much changed that page 501 isn't in the answer, and nobody knows how it is by now.
+    await desk.refresh();
+    expect(board()).toEqual(['1 live', '2 held']);
+  });
+
+  it('forgets the events it knows when the server goes back to an older copy of its database', async () => {
+    const { desk, heard, ids } = await setUp({ events: events(1, 2, 3), cursor: 3 }, { startsOver: true, events: events(1), cursor: 1 }, { events: events(2), cursor: 2 });
+    await desk.refresh();
+    expect(ids()).toEqual([1]);
+    await desk.refresh();
+    expect(ids()).toEqual([2, 1]);
+    expect(heard).toEqual([1, 2, 3, 1, 2]);
   });
 
   it('begins from the first event again after a restart', async () => {

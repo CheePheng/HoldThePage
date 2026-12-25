@@ -130,15 +130,21 @@ export class Desk {
 
   async refresh(): Promise<void> {
     const seen = this.engine.pulse();
-    const news = await firstValueFrom(this.http.get<DeskAnswer>('/api/desk', { params: { since: this.cursor } })).catch(ignoreCutOff);
+    const since = this.cursor;
+    const news = await firstValueFrom(this.http.get<DeskAnswer>('/api/desk', { params: { since } })).catch(ignoreCutOff);
     if (news === undefined) return;
     this.seen = seen;
     this.cursor = news.cursor;
     this.aiPausedUntil.set(news.aiPausedUntil);
-    if (news.pages.length > 0) {
-      const rows = new Map(this.rows());
+    if (news.startsOver || news.pages.length > 0) {
+      const rows = new Map<number, PageRow>(news.startsOver ? [] : this.rows());
       for (const page of news.pages) rows.set(page.id, page);
       this.rows.set(rows);
+    }
+    if (news.cursor < since) {
+      // The server went back to an older copy of its database: from there on it gives the numbers that we know to other events.
+      this.known.clear();
+      this.events.set([]);
     }
     const fresh = news.events.filter((event) => !this.known.has(event.id));
     if (fresh.length > 0) {

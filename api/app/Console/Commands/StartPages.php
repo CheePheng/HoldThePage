@@ -33,7 +33,8 @@ final class StartPages extends Command
 
         $started = 0;
         $pages->select('id')->chunkById(500, function ($chunk) use ($desk, &$started): void {
-            $started += $desk->start(...$chunk->pluck('id')->all());
+            $ids = $chunk->pluck('id')->all();
+            $started += $this->option('again') ? $desk->start(...$ids) : $desk->startNew(...$ids);
         });
         $this->info("{$started} pages are on their way.");
 

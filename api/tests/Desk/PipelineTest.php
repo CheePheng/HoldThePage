@@ -18,6 +18,7 @@ use App\Repositories\PageRepository;
 use Closure;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -339,6 +340,25 @@ final class PipelineTest extends DeskTestCase
         $this->travel(2)->minutes();
         $this->work();
         $this->assertSame(PageStatus::Live, $this->page()->status);
+    }
+
+    public function test_the_command_starts_a_page_again_only_when_it_is_told_to(): void
+    {
+        $this->shops(4);
+        $states = fn () => array_map(fn (int $id) => $this->page($id)->status->value, [1, 2, 3, 4]);
+        $this->desk('boss')->hold(2, 'Later');
+        $this->desk('boss')->start(3);
+        // Page 1 is new when the command looks, and online a moment later.
+        $this->rightAfter('/^select .id. from .pages./', function (): void {
+            $this->desk('boss')->start(1);
+            $this->work();
+        });
+
+        Artisan::call('pages:start');
+        $this->assertSame(['live', 'held', 'live', 'waiting'], $states());
+
+        Artisan::call('pages:start', ['--again' => true]);
+        $this->assertSame(['waiting', 'waiting', 'waiting', 'waiting'], $states());
     }
 
     public function test_a_missing_fact_is_asked_for_and_not_made_up(): void

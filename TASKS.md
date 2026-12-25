@@ -17,6 +17,16 @@ What works, what was decided and why, and what is next. Newest decisions first.
 
 ## Decisions
 
+- **A board that missed too much starts over** (`startsOver`). When more pages changed than fit on the wall, the answer is the same
+  as for a new board: after a night all of them would be too many, and a part of them would leave old states on the wall. The same
+  goes for a board that has seen an event which isn't there, because somebody put an older copy of the database back. The server
+  notices that until its new events have reached the board's number. A tab that slept through all of it needs a reload.
+- **The board waits for late events.** An event shows up when its transaction ends, so a lower number may come after a higher one. The
+  board stops at a gap for up to ten seconds, however many events came since, and it knows where to stop before it reads the pages.
+- **The ticket also goes up when a check holds a page.** It says what a person has seen. An editor who had opened the page a moment
+  earlier could otherwise let it through without having seen one of the marks.
+- **The start button is for new pages only.** Two people may press it at the same time, so each page is looked at again under its lock
+  when its turn comes. `pages:start --again` writes held and finished pages once more.
 - **The kill test and its control differ in one thing, the tickets.** Both look for pages that lost their job. Both use the
   database queue: with Redis nothing happened twice in the control either, because a job that ran out of time goes to the end of
   the list, and by the time somebody takes it again the late worker is long back.
