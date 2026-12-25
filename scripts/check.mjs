@@ -296,12 +296,20 @@ const checks = {
     await page.screenshot({ path: picture("portfolio") });
   },
 
-  /** The address that the picture on the portfolio's card is taken from: it starts by itself. */
+  /** What other sites show of the demo: my portfolio takes a picture of ?thumb, which starts by itself, and a chat shows the one in the page's tags. */
   async "card"({ page, expect }) {
     await page.goto(`${site.url}/?thumb`);
     await page.getByRole("button", { name: "The pages are being written" }).waitFor({ timeout: ms(20_000) });
     const top = await page.locator(".mat").evaluate((one) => one.getBoundingClientRect().top);
     expect(top < 200, `the wall is in the picture (${Math.round(top)}px from the top)`);
+
+    const shared = await page.evaluate(async () => {
+      const tag = (name) => document.querySelector(`meta[property="og:${name}"]`)?.content ?? "";
+      const file = await fetch(new URL(tag("image"), "https://not-there.example").pathname);
+      const image = await createImageBitmap(await file.blob()).catch(() => ({}));
+      return { address: tag("image"), promised: `${tag("image:width")} x ${tag("image:height")}`, real: `${image.width} x ${image.height}` };
+    });
+    expect(shared.real === shared.promised && shared.address.startsWith("https://"), `a shared link has its picture: ${JSON.stringify(shared)}`);
   },
 
   /** A download that doesn't arrive: every screen says so, and one click tries it again. */
