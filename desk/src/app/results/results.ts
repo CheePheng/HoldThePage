@@ -108,6 +108,12 @@ interface Checks {
               <li><s>{{ one.before }}</s> {{ one.after }}</li>
             }
           </ul>
+          <h3>What no check can see</h3>
+          <p>
+            We also read all 48 first drafts beside their fact sheets. The facts about the shops were right. But in four of them the AI had misunderstood the
+            story about the cat. One manager wrote that Santan lives in a box from the post office, and the page says “Santan lives in a post office box”.
+            Only a person notices that.
+          </p>
         </div>
       </section>
     }
