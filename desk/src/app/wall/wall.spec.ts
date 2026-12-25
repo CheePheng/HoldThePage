@@ -27,9 +27,7 @@ describe('Wall', () => {
     const started = () => call.mock.calls.filter(([, options]) => (options as { url?: string }).url === '/api/desk/start').length;
     await show(Wall);
     expect(started()).toBe(0);
-    history.replaceState(null, '', '?thumb');
-    await show(Wall);
-    history.replaceState(null, '', location.pathname);
+    await show(Wall, { thumb: '' });
     expect(started()).toBe(1);
   });
 

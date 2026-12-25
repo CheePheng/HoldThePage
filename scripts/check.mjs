@@ -296,6 +296,14 @@ const checks = {
     await page.screenshot({ path: picture("portfolio") });
   },
 
+  /** The address that the picture on the portfolio's card is taken from: it starts by itself. */
+  async "card"({ page, expect }) {
+    await page.goto(`${site.url}/?thumb`);
+    await page.getByRole("button", { name: "The pages are being written" }).waitFor({ timeout: ms(20_000) });
+    const top = await page.locator(".mat").evaluate((one) => one.getBoundingClientRect().top);
+    expect(top < 200, `the wall is in the picture (${Math.round(top)}px from the top)`);
+  },
+
   /** A download that doesn't arrive: every screen says so, and one click tries it again. */
   async "no connection"({ page, expect }) {
     await page.route("**/app.json*.gz", (route) => route.abort());

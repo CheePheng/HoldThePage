@@ -1,5 +1,5 @@
 import { DecimalPipe } from '@angular/common';
-import { afterNextRender, Component, computed, DestroyRef, type ElementRef, inject, Injector, linkedSignal, signal, viewChild } from '@angular/core';
+import { afterNextRender, Component, computed, DestroyRef, type ElementRef, inject, Injector, input, linkedSignal, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Desk, FIRST, NEWEST } from '../core/desk';
 import { Engine, SPEED } from '../core/engine';
@@ -399,6 +399,8 @@ const FEW = 4;
   `,
 })
 export class Wall {
+  /** From "?thumb" in the address: a wall at work says more on the portfolio's card than an empty one. */
+  readonly thumb = input<string>();
   protected readonly desk = inject(Desk);
   protected readonly engine = inject(Engine);
   protected readonly steps = STEPS;
@@ -444,8 +446,12 @@ export class Wall {
   private readonly gonePages = computed(() => new Set(this.engine.workers().filter((one) => one.state === 'dead' || one.state === 'frozen').map((one) => `w${one.number}`)));
 
   constructor() {
-    // A wall at work says more on the portfolio's card than an empty one.
-    if (new URLSearchParams(location.search).has('thumb')) afterNextRender(() => void this.start());
+    afterNextRender(async () => {
+      if (this.thumb() === undefined) return;
+      // Not at once: the router scrolls to the top after the first look, and the wall has to be in the picture.
+      await this.ready();
+      await this.start();
+    });
     const clock = setInterval(() => this.now.set(Date.now()), 500);
     inject(DestroyRef).onDestroy(() => clearInterval(clock));
   }
@@ -461,7 +467,7 @@ export class Wall {
     if (again) void this.desk.restart();
     this.mat().nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
     this.keepFocus();
-    while (!this.desk.isOpen() && this.engine.state() !== 'failed') await new Promise((resolve) => setTimeout(resolve, 80));
+    await this.ready();
     try {
       if (this.desk.isOpen()) await this.desk.startAll();
     } catch (error) {
@@ -469,6 +475,11 @@ export class Wall {
     } finally {
       this.wantsToStart.set(false);
     }
+  }
+
+  /** Until PHP is up, or can't be started. */
+  private async ready(): Promise<void> {
+    while (!this.desk.isOpen() && this.engine.state() !== 'failed') await new Promise((resolve) => setTimeout(resolve, 80));
   }
 
   protected startOver(): void {
