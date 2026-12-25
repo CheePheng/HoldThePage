@@ -392,7 +392,10 @@ async function run(name) {
   const wrong = [];
   // When a page is left while something is still loading, Safari's engine writes a line about it, before the next page begins.
   let isLeaving = false;
-  page.on("request", (request) => (isLeaving ||= request.isNavigationRequest() && request.frame() === page.mainFrame()));
+  for (const way of ["goto", "reload"]) {
+    const leave = page[way].bind(page);
+    page[way] = (...options) => ((isLeaving = true), leave(...options));
+  }
   page.on("framenavigated", (frame) => (isLeaving &&= frame !== page.mainFrame()));
   const hear = (line) => (isLeaving && /due to access control checks|Importing a module script failed/.test(line)) || wrong.push(line.slice(0, 300));
   page.on("console", (message) => ["error", "warning"].includes(message.type()) && hear(message.text()));
@@ -419,7 +422,11 @@ async function run(name) {
     return true;
   } catch (error) {
     await page.screenshot({ path: picture(`failed-${name.replaceAll(" ", "-")}`) }).catch(() => undefined);
-    console.log(`WRONG ${name} (${((Date.now() - began) / 1000).toFixed(0)} s): ${String(error.message ?? error).split("\n").slice(0, 3).join(" ")}${wrong.length ? `\n      console: ${wrong.slice(0, 3).join(" | ")}` : ""}`);
+    const why = String(error.message ?? error).split("\n").slice(0, 3).join(" ");
+    const lines = wrong.length ? `console: ${wrong.slice(0, 3).join(" | ")}` : "";
+    console.log(`WRONG ${name} (${((Date.now() - began) / 1000).toFixed(0)} s): ${why}${lines && `\n      ${lines}`}`);
+    // GitHub shows a log only to people who are signed in, but a note like this one to everybody.
+    if (process.env.GITHUB_ACTIONS) console.log(`::error title=${name} in ${BROWSER}::${`${why} ${lines}`.replaceAll("%", "%25").replaceAll("\n", " ")}`);
     return false;
   } finally {
     await browser.close();
