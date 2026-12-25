@@ -49,13 +49,14 @@ enum PageStatus: string
     }
 
     /**
-     * Where the job for a waiting page can be. The first step has two queues: Desk::nextJob() picks one.
+     * The queues that may hold the job of a page that waits for a step or was interrupted in it. The first step has two:
+     * Desk::nextJob() picks one.
      *
      * @return list<string>
      */
     public function queues(): array
     {
-        return match ($this) {
+        return match ($this->before()) {
             self::Waiting => ['rewriting', 'writing'],
             self::Written => ['checking'],
             self::Approved => ['drawing'],

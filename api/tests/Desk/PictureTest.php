@@ -3,14 +3,19 @@
 namespace Tests\Desk;
 
 use App\Ai\AiBreaker;
+use App\Desk\Desk;
 use App\Enums\PageStatus;
+use App\Jobs\DrawPicture;
 use App\Pictures\Coat;
 use App\Pictures\Picture;
 use App\Pictures\Seen;
 use App\Pictures\Wish;
+use Illuminate\Contracts\Queue\Queue;
+use Illuminate\Queue\TimeoutExceededException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\World;
 
 final class PictureTest extends DeskTestCase
 {
@@ -61,6 +66,37 @@ final class PictureTest extends DeskTestCase
         $this->assertSame([], $this->world->uploads);
         $this->assertSame(PageStatus::Live, $this->page()->status);
         $this->assertContains('no-picture', $this->history());
+    }
+
+    /** Laravel stops a worker whose job takes too long. When that was the last try, the same worker gives the picture up first. */
+    public function test_a_picture_that_always_takes_too_long_is_given_up(): void
+    {
+        $this->desk('boss')->start(1);
+        $this->work(jobs: 2);
+        $this->app->make(Queue::class)->pop('drawing')?->delete();
+        $this->assertNotNull($this->app->make(Desk::class)->take(1, PageStatus::Drawing));
+
+        (new DrawPicture(1))->failed(new TimeoutExceededException);
+        $this->work();
+
+        $this->assertSame([PageStatus::Live, null], [$this->page()->status, $this->page()->photo]);
+        $this->assertContains('no-picture', $this->history());
+    }
+
+    public function test_a_page_goes_online_without_a_picture_when_the_ai_never_comes_back(): void
+    {
+        $this->freezeTime();
+        $this->world->seen = array_fill(0, 100, World::down());
+        $this->desk('boss')->start(1);
+        for ($hour = 0; $hour < 13; $hour++) {
+            $this->work();
+            $this->assertSame(PageStatus::Approved, $this->page()->status, "after {$hour} hours");
+            $this->travel(1)->hours();
+        }
+        $this->work();
+
+        $this->assertSame(PageStatus::Live, $this->page()->status);
+        $this->assertSame('The AI never answered', $this->page()->events()->firstWhere('what', 'no-picture')?->detail['why']);
     }
 
     public function test_a_page_with_a_mistake_costs_no_picture(): void
@@ -120,14 +156,15 @@ final class PictureTest extends DeskTestCase
         $this->assertSame(PageStatus::Drawn, $this->page()->status);
         $this->page()->moveTo(PageStatus::Approved)->save();
         $this->desk('boss')->sendOn($this->page());
-        $this->app->make(AiBreaker::class)->failed(300);
-        $this->app->make(AiBreaker::class)->failed(300);
-        $this->app->make(AiBreaker::class)->failed(300);
+        $breaker = $this->app->make(AiBreaker::class)->of('pictures');
+        foreach (range(1, 3) as $_) {
+            $breaker->failed(300);
+        }
 
         $this->work();
 
         $this->assertSame(PageStatus::Live, $this->page()->status);
-        $this->assertNotNull($this->app->make(AiBreaker::class)->pausedUntil(), 'Nobody has heard from the AI yet.');
+        $this->assertNotNull($breaker->pausedUntil(), 'Nobody has heard from the AI yet.');
     }
 
     #[DataProvider('pictures')]

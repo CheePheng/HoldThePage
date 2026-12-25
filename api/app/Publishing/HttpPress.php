@@ -36,7 +36,7 @@ final readonly class HttpPress implements Press
         } catch (ConnectionException) {
             throw new PressUnavailable('The website didn’t answer.');
         }
-        if ($response->status() === 429 || $response->serverError()) {
+        if (in_array($response->status(), [408, 429], true) || $response->serverError()) {
             throw new PressUnavailable("The website is busy (error {$response->status()}).");
         }
 

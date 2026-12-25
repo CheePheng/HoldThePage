@@ -9,7 +9,7 @@ const STEPS = [
     title: 'An AI writes it',
     text: 'It gets the shop’s fact sheet and our instructions, nothing else.',
     but: 'No answer?',
-    then: 'It asks again. After three failures in a row all workers pause, so nobody hammers a service that is down.',
+    then: 'It asks again. After three failures in a row no worker asks that AI for a while, so nobody hammers a service that is down.',
   },
   {
     title: 'The page is checked',
@@ -42,11 +42,12 @@ const REAL = [
 
 const REPO = 'https://github.com/CheePheng/HoldThePage/blob/main/';
 const CODE = [
-  { file: 'api/app/Desk/Desk.php', why: 'The tickets: a row lock, a counter, and who may hand in what.' },
+  { file: 'api/app/Desk/Desk.php', why: 'The tickets: a row lock, a counter, and who may take and hand in what.' },
   { file: 'api/app/Jobs/Middleware/KeepTheJob.php', why: 'Ten lines that keep a page alive when a late worker and its successor both fail.' },
   { file: 'api/app/Checking/Checker.php', why: 'How a draft becomes a list of findings and a score. Each check beside it is one small class.' },
   { file: 'api/app/Repositories/PageRepository.php', why: 'Every question the dashboard asks, without one query per row.' },
   { file: 'api/tests/Desk/TicketTest.php', why: 'Workers that die, freeze, come back late or do everything twice.' },
+  { file: 'api/tests/Desk/StormTest.php', why: 'Four workers, the scheduler and a person at once. A dice decides who goes on, who dies and what breaks.' },
   { file: 'scripts/kill-test.mjs', why: 'Kills workers for two minutes and counts what is left.' },
   { file: 'engine/src/crew.ts', why: 'Starts, freezes and kills PHP processes in the browser.' },
 ];

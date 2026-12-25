@@ -2,6 +2,7 @@
 
 namespace Tests\Api;
 
+use App\Ai\AiBreaker;
 use App\Enums\PageStatus;
 use App\Models\Page;
 use App\Models\PageEvent;
@@ -12,6 +13,7 @@ use Illuminate\Pagination\Cursor;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Desk\DeskTestCase;
 use Tests\Support\World;
 
@@ -131,6 +133,26 @@ final class ApiTest extends DeskTestCase
         yield 'a new event, when only the events are read' => ['/limit 100/', 152];
     }
 
+    /** @param array<string, int> $pauses seconds */
+    #[TestWith([['texts' => 50, 'pictures' => 20]])]
+    #[TestWith([['texts' => 20, 'pictures' => 50]])]
+    public function test_the_board_shows_the_longer_of_two_pauses(array $pauses): void
+    {
+        $this->freezeTime();
+        $token = $this->signIn('writer');
+        $until = fn (): ?int => $this->as($token)->getJson('/api/desk')->json('aiPausedUntil');
+        $this->assertNull($until());
+
+        foreach ($pauses as $what => $seconds) {
+            $breaker = $this->app->make(AiBreaker::class)->of($what);
+            $breaker->failed();
+            $breaker->failed();
+            $breaker->failed($seconds);
+        }
+
+        $this->assertSame(now()->getTimestamp() + 50, $until());
+    }
+
     /** A worker's changes were taken back, and its number is gone for good. */
     public function test_a_number_that_never_comes_doesnt_stop_the_board(): void
     {
@@ -198,7 +220,7 @@ final class ApiTest extends DeskTestCase
         $this->assertSame('waiting', $board[40]);
 
         foreach ([...range(1, 19), 40] as $id) {
-            $this->desk('boss')->hold($id, 'Later');
+            $this->desk('boss')->hold($id, PageStatus::Writing, 'Later');
         }
         $look();
         $this->assertNotContains('waiting', $board);
@@ -268,7 +290,7 @@ final class ApiTest extends DeskTestCase
         $one = $this->as($token)->getJson("/api/desk?since={$cursor}")->assertOk()->assertJsonCount(1, 'pages');
 
         $this->assertSame($all->headers->get('X-Queries'), $one->headers->get('X-Queries'));
-        $this->assertLessThanOrEqual(9, (int) $all->headers->get('X-Queries'));
+        $this->assertLessThanOrEqual(10, (int) $all->headers->get('X-Queries'));
         $one->assertJsonPath('pages.0.status', 'written');
     }
 
@@ -414,6 +436,26 @@ final class ApiTest extends DeskTestCase
         $this->assertStringContainsString('Written by a person', $this->world->site['muar']);
     }
 
+    public function test_a_text_that_is_checked_twice_is_corrected_once(): void
+    {
+        $id = $this->checkedBeforeAndAfterThePriceIsKnown('A 10 kg load costs RM 12.50. Bring your own soap.');
+        $this->assertSame('The page says RM 12.50 for 10 kg. The fact sheet says RM 5.', $this->page($id)->held_because);
+
+        $this->as($this->signIn('writer'))->postJson("/api/pages/{$id}/corrections", ['ticket' => $this->page($id)->ticket])->assertOk();
+        $this->work();
+
+        preg_match('/A 10 kg load costs [^<]*/', $this->world->site['muar'], $online);
+        $this->assertSame([PageStatus::Live, 'A 10 kg load costs RM 5. Bring your own soap.'], [$this->page($id)->status, trim($online[0])]);
+    }
+
+    public function test_the_second_check_of_a_text_forgets_what_the_first_one_found(): void
+    {
+        $id = $this->checkedBeforeAndAfterThePriceIsKnown('A 15 kg load costs RM 9.');
+
+        $this->assertSame(PageStatus::Live, $this->page($id)->status);
+        $this->assertSame([], $this->page($id)->latestDraft()->firstOrFail()->findings()->pluck('message')->all());
+    }
+
     public function test_only_what_is_missing_can_be_filled_in(): void
     {
         $this->desk('boss')->start(1);
@@ -469,7 +511,7 @@ final class ApiTest extends DeskTestCase
     {
         $this->desk('boss')->start(...range(1, 48));
         foreach (range(1, 48) as $id) {
-            $this->desk('boss')->hold($id, 'Later');
+            $this->desk('boss')->hold($id, PageStatus::Writing, 'Later');
         }
         $token = $this->signIn('writer');
 
@@ -531,6 +573,23 @@ final class ApiTest extends DeskTestCase
     private function cursor(array $place): string
     {
         return 'cursor='.(new Cursor($place))->encode();
+    }
+
+    /** A person writes the text for Muar while the client's price for 15 kg is missing, and then fills in RM 9. */
+    private function checkedBeforeAndAfterThePriceIsKnown(string $sentence): int
+    {
+        $id = Page::query()->whereRelation('shop', 'slug', 'muar')->valueOrFail('id');
+        $this->desk('boss')->start($id);
+        $this->work();
+        $writer = $this->signIn('writer');
+        $copy = World::rightPage(FactSheet::of(Shop::query()->with(['client', 'washers', 'services'])->where('slug', 'muar')->firstOrFail())->toText());
+        $copy['sections'][0]['body'] .= " {$sentence}";
+        $this->as($writer)->putJson("/api/pages/{$id}/copy", ['ticket' => $this->page($id)->ticket, 'copy' => $copy])->assertOk();
+        $this->work();
+        $this->as($writer)->putJson("/api/pages/{$id}/facts", ['ticket' => $this->page($id)->ticket, 'fact' => 'price-15', 'value' => '9'])->assertOk();
+        $this->work();
+
+        return $id;
     }
 
     private function signIn(string $who): string

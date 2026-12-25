@@ -67,6 +67,8 @@ final class CheckDraft implements ShouldQueue
         $missing = ($sheet->gaps()[0] ?? null)?->why;
         $desk->handIn($ticket, function (Page $page) use ($draft, $verdict, $missing, $ticket): void {
             $draft->update(['score' => $verdict->score]);
+            // A text is checked again when the client's answer about a missing fact is in.
+            $draft->findings()->delete();
             $draft->findings()->createMany($verdict->rows());
 
             $next = $missing === null ? $this->decide($page, $draft, $verdict) : PageStatus::Held;
@@ -86,7 +88,7 @@ final class CheckDraft implements ShouldQueue
 
     public function failed(): void
     {
-        app(Desk::class)->hold($this->pageId, 'The check itself failed');
+        app(Desk::class)->hold($this->pageId, PageStatus::Checking, 'The check itself failed');
     }
 
     private function decide(Page $page, Draft $draft, Verdict $verdict): PageStatus

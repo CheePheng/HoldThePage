@@ -60,6 +60,65 @@ final class TicketTest extends DeskTestCase
         $this->assertSame('quick', $this->page()->worker);
     }
 
+    public function test_a_page_is_only_taken_from_a_worker_whose_time_is_up(): void
+    {
+        $this->shops();
+        $this->desk('boss')->start(1);
+        $take = fn (string $worker) => $this->desk($worker, patience: 88)->take(1, PageStatus::Writing);
+        $this->assertNotNull($take('one')); // and then it dies
+
+        $this->travel(87)->seconds();
+        $this->assertNull($take('two'));
+        $this->travel(1)->seconds();
+        $this->assertNotNull($take('two'));
+
+        $this->travel(87)->seconds();
+        $this->assertNull($take('three'), 'The second worker has as much time as the first one had.');
+        $this->assertSame(['two', 1], [$this->page()->worker, $this->page()->deaths]);
+        $this->assertSame(['queued', 'taken', 'taken-over'], $this->history());
+    }
+
+    /** A page can have two jobs: pages:rescue sent one, and then the queue gave the lost one to another worker, too. */
+    public function test_a_second_job_doesnt_disturb_the_worker_that_has_the_page(): void
+    {
+        $this->shops();
+        $this->desk('boss')->start(1);
+        dispatch(new WriteDraft(1));
+        $this->world->answers = [function (array $page): array {
+            // While this worker waits for the AI, another one finds the second job.
+            $this->travel(50)->seconds();
+            $this->app->instance(Desk::class, $this->desk('another', patience: 88));
+            $this->work(jobs: 1);
+
+            return $page;
+        }];
+
+        $this->work();
+
+        $this->assertCount(1, $this->world->asked);
+        $this->assertSame(['queued', 'taken', 'written', 'taken', 'passed', 'taken', 'drawn', 'taken', 'published'], $this->history());
+        $this->assertSame(0, $this->jobs());
+    }
+
+    /** The queue counts in whole seconds, and the page is taken a moment after its job. */
+    public function test_whoever_gets_the_job_of_a_dead_worker_gets_the_page_too(): void
+    {
+        $this->shops();
+        $this->travelTo('2027-01-01 12:00:00.999');
+        $this->desk('boss')->start(1);
+        $this->assertNotNull($this->app->make(Queue::class)->pop('writing'));
+        $this->travelTo('2027-01-01 12:00:01.900');
+        $this->assertNotNull($this->desk('unlucky')->take(1, PageStatus::Writing));
+
+        $this->travelTo('2027-01-01 12:01:29');
+        dispatch(new WriteDraft(1));
+        $this->work();
+        $this->assertSame(['unlucky', 1], [$this->page()->worker, $this->jobs()], 'The new job changes nothing, and the queue still keeps the old one.');
+        $this->travelTo('2027-01-01 12:01:30');
+        $this->work();
+        $this->assertSame(PageStatus::Live, $this->page()->status);
+    }
+
     public function test_a_job_that_arrives_twice_does_nothing_the_second_time(): void
     {
         $this->shops();
@@ -90,6 +149,7 @@ final class TicketTest extends DeskTestCase
         $page = Page::query()->with(['latestDraft', 'shop' => ['client', 'washers', 'services']])->findOrFail(1);
         $press->publish(new PressOrder($page->shop->slug, 1, $this->app->make(PageTemplate::class)->render($page)));
 
+        $this->travel(91)->seconds();
         $this->work();
 
         $this->assertSame(PageStatus::Live, $this->page()->status);
@@ -132,7 +192,7 @@ final class TicketTest extends DeskTestCase
         $this->shops();
         $this->desk('boss')->start(1);
         $ticket = $this->desk('busy')->take(1, PageStatus::Writing);
-        $this->desk('boss')->hold(1, 'Stop');
+        $this->desk('boss')->hold(1, PageStatus::Writing, 'Stop');
 
         $this->assertNotNull($ticket);
         $this->assertOvertaken(fn () => $this->desk('busy')->handIn($ticket, fn () => $this->fail('Nothing may be saved')));
@@ -182,6 +242,41 @@ final class TicketTest extends DeskTestCase
         $this->assertSame(PageStatus::Live, $this->page()->status);
     }
 
+    /** The AI is down, or every worker is busy. One worker died, so nobody may count four later. */
+    public function test_an_interrupted_page_gets_one_new_job_however_long_it_waits(): void
+    {
+        $this->shops();
+        $this->desk('boss')->start(1);
+        $this->assertNotNull($this->app->make(Queue::class)->pop('writing'));
+        $this->assertNotNull($this->desk('unlucky')->take(1, PageStatus::Writing));
+        for ($minute = 0; $minute < 30; $minute++) {
+            $this->travel(1)->minutes();
+            Artisan::call('pages:rescue');
+        }
+        $this->assertSame(2, $this->jobs(), 'The lost one, which the queue still has, and a new one.');
+
+        $this->work();
+        $this->assertSame(['queued', 'taken', 'rescued', 'taken-over', 'written', 'taken', 'passed', 'taken', 'drawn', 'taken', 'published'], $this->history());
+        $this->assertSame(0, $this->jobs());
+    }
+
+    public function test_an_interrupted_page_whose_new_job_vanished_gets_another_one(): void
+    {
+        $this->shops();
+        $this->desk('boss')->start(1);
+        $this->desk('unlucky')->take(1, PageStatus::Writing);
+        foreach (['writing', 'rewriting'] as $queue) {
+            $this->app->make(Queue::class)->clear($queue);
+            $this->travel(190)->seconds();
+            Artisan::call('pages:rescue');
+            Artisan::call('pages:rescue');
+            $this->assertSame(1, $this->jobs());
+        }
+
+        $this->work();
+        $this->assertSame(PageStatus::Live, $this->page()->status);
+    }
+
     public function test_a_waiting_page_whose_job_vanished_is_rescued(): void
     {
         $this->shops();
@@ -221,7 +316,7 @@ final class TicketTest extends DeskTestCase
         $this->world->loseTheReceipt = true;
         $this->work(jobs: 1);
         $this->assertSame(PageStatus::Drawn, $this->page()->status);
-        $this->desk('boss')->hold(1, 'The website never answered');
+        $this->desk('boss')->hold(1, PageStatus::Publishing, 'The website never answered');
 
         $user = User::query()->create(['name' => 'Tan', 'email' => 'tan@wetcat.test', 'role' => 'editor', 'password' => 'x']);
         $page = Page::query()->with('latestDraft')->findOrFail(1);

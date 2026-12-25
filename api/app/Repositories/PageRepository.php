@@ -119,7 +119,7 @@ final class PageRepository
      *
      * @param  CarbonInterface  $unsentSince  they have waited since then, and no job was sent for them
      * @param  CarbonInterface  $unfinishedSince  a worker took them before that, and neither it nor its successor finished
-     * @param  array<PageStatus>  $withoutJobs  states that wait for a worker, while no queue holds a job for them
+     * @param  array<PageStatus>  $withoutJobs  states for whose step no queue holds a job
      * @return Collection<int, Page>
      */
     public function lost(CarbonInterface $unsentSince, CarbonInterface $unfinishedSince, array $withoutJobs): Collection
@@ -133,8 +133,9 @@ final class PageRepository
                 ->where('status_at', '<', $unsentSince))
             ->orWhere(fn (Builder $query) => $query
                 ->whereIn('status', $all->filter(fn (PageStatus $status) => $status->isBeingWorkedOn()))
-                ->where('status_at', '<', $unfinishedSince)
-                ->where(fn (Builder $sent) => $sent->whereNull('job_sent_at')->orWhere('job_sent_at', '<', $unfinishedSince)))
+                // One new job is enough. When nobody gets to it for hours, more of them would only be in each other's way.
+                ->whereNull('job_sent_at')
+                ->where('status_at', '<', $unfinishedSince))
             ->orWhere(fn (Builder $query) => $query
                 ->whereIn('status', $withoutJobs)
                 ->where('job_sent_at', '<', $unfinishedSince))

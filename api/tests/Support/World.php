@@ -6,6 +6,7 @@ use App\Pictures\Coat;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 
 /** The AI and the client's website, as far as the app can see them. */
 final class World
@@ -33,6 +34,9 @@ final class World
 
     /** Whether the website takes the next page and its answer gets lost on the way back. */
     public bool $loseTheReceipt = false;
+
+    /** @var list<int> with which errors the website turns the next requests away */
+    public array $errors = [];
 
     /** @var list<callable(array<string, mixed>): mixed> answers for the next requests: they get the right page and may change it */
     public array $answers = [];
@@ -77,7 +81,9 @@ final class World
     /** The coat it sees is the one that was asked for, unless the test says otherwise. */
     private function look(Request $request): mixed
     {
-        $coats = array_filter(Coat::cases(), fn (Coat $coat) => str_contains((string) end($this->wishes), " of {$coat->value}"));
+        $picture = base64_decode(Str::after((string) data_get($request->data(), 'messages.1.content.1.image_url.url'), 'base64,'));
+        $wish = $this->wishes[(int) Str::afterLast($picture, ' ') - 1];
+        $coats = array_filter(Coat::cases(), fn (Coat $coat) => str_contains($wish, " of {$coat->value}"));
         // "a black cat" is part of "a black cat with white paws": the longest one is meant.
         usort($coats, fn (Coat $a, Coat $b) => strlen($b->value) <=> strlen($a->value));
         $seen = array_shift($this->seen) ?? [];
@@ -92,6 +98,10 @@ final class World
 
     private function print(Request $request): mixed
     {
+        $error = array_shift($this->errors);
+        if ($error !== null) {
+            return Http::response('Not now', $error);
+        }
         if (str_contains($request->url(), '/photos/')) {
             $file = basename($request->url());
             $this->uploads[$file] = ($this->uploads[$file] ?? 0) + 1;

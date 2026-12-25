@@ -41,7 +41,7 @@ final class DeskController extends Controller
             'pages' => PageRow::collection($changed ?? $pages->onTheWall()),
             'events' => EventLine::collection($events),
             'cursor' => $cursor,
-            'aiPausedUntil' => $breaker->pausedUntil(),
+            'aiPausedUntil' => max($breaker->of('texts')->pausedUntil(), $breaker->of('pictures')->pausedUntil()),
         ]);
     }
 

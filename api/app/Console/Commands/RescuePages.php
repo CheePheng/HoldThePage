@@ -23,11 +23,10 @@ final class RescuePages extends Command
             unsentSince: now()->subSeconds(config('desk.rescue_after')),
             // By then the queue has given the job to a second worker, and that one has had its time, too.
             unfinishedSince: now()->subSeconds(2 * self::retryAfter()),
-            withoutJobs: array_filter(PageStatus::cases(), fn (PageStatus $status) => $status->needsWorker() && $jobs($status) === 0),
+            withoutJobs: array_filter(PageStatus::cases(), fn (PageStatus $status) => $status->queues() !== [] && $jobs($status) === 0),
         );
         foreach ($lost as $page) {
-            $page->note('rescued', null, ['waiting_since' => $page->status_at->toIso8601String()]);
-            $desk->sendOn($page);
+            $desk->rescue($page);
         }
         $this->info("{$lost->count()} pages rescued.");
 

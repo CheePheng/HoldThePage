@@ -80,16 +80,19 @@ Each step is a queued job (`app/Jobs`), and any worker may take the next one. Th
 
 - **Tickets** (`app/Desk/Desk.php`). A queue promises that a job runs at least once, not exactly once: when a worker dies or hangs,
   its job goes to another one, and the first may still wake up. So every time a page is taken its ticket number goes up, and work
-  is only accepted with the newest ticket, checked under a row lock in the transaction that saves the work.
+  is only accepted with the newest ticket, checked under a row lock in the transaction that saves the work. While a worker still
+  has time for its page nobody else gets it, so a job that comes twice does no harm.
 - **No page without a job** (`pages:rescue`). A worker can die after saving a page and before sending its next job, and a queue can
-  lose a job. A scheduled command finds such pages and sends them a new job.
+  lose a job. A scheduled command finds such pages and sends each of them one new job.
 - **Checks** (`app/Checking`). Sixteen small classes read a draft and compare its numbers, names, services and promises with the
   fact sheet. Each finding knows where in the text it is and, if the fact sheet says so, what would be right. The dashboard marks
   it and puts the right value in with one click. One mistake stops a page. Remarks about style cost points, and a page needs 75 of
   100. The checks don't understand a story: if the AI changes what happens in the one that a shop's manager told, none of them
   notices.
 - **The AI is a service that fails** (`app/Ai`). Every answer is validated before it is saved. After three failures in a row a circuit
-  breaker makes all workers wait, one of them tries again, and the pause doubles each time.
+  breaker makes all workers wait, one of them tries again, and the pause doubles each time. Texts and pictures come from different
+  models and have a breaker each. A page waits at least twelve hours after its first failed try, then a person decides, or it goes
+  online without a picture.
 - **Pictures** (`app/Pictures`). One model paints the shop's cat, another one looks at the result: one cat, the right coat, no writing,
   no people. Three tries, then the page goes online without a picture.
 - **Publishing twice changes nothing** (`app/Publishing`). Every request carries the page's revision, and the website ignores one that
@@ -125,6 +128,14 @@ The PHP tests run on SQLite, or on MySQL and Redis with the usual Laravel variab
 
 ```sh
 cd api && vendor/bin/phpunit && vendor/bin/phpstan analyse --memory-limit=1G
+```
+
+One of them is a storm (`tests/Desk/StormTest.php`). Four workers, the scheduler and a person are busy with the same four pages,
+and after every query and every request a dice decides who goes on, who is killed or freezes, and whether the AI or the website
+fails. In the end every page has to be online, or held for a true reason. The tests play eight storms. This plays 300:
+
+```sh
+cd api && STORMS=300 vendor/bin/phpunit --filter StormTest
 ```
 
 The pipeline as a server, in three terminals:

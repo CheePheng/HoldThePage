@@ -17,9 +17,10 @@ final readonly class WaitForTheAi
     /** @param Closure(WriteDraft|DrawPicture): void $next */
     public function handle(WriteDraft|DrawPicture $job, Closure $next): void
     {
-        $wait = $this->breaker->wait();
+        $breaker = $this->breaker->of($job instanceof DrawPicture ? 'pictures' : 'texts');
+        $wait = $breaker->wait();
         if ($wait > 0) {
-            $job->release($wait + random_int(0, 2));
+            $job->release($wait + mt_rand(0, 2));
 
             return;
         }
@@ -34,9 +35,9 @@ final readonly class WaitForTheAi
         } finally {
             // Not how the job ended, but how its last request did: some jobs find out that they have nothing to ask.
             match ($this->ai->answered) {
-                true => $this->breaker->answered(),
-                false => $this->breaker->failed($retryAfter),
-                null => $this->breaker->notAsked(),
+                true => $breaker->answered(),
+                false => $breaker->failed($retryAfter),
+                null => $breaker->notAsked(),
             };
         }
     }
@@ -44,6 +45,6 @@ final readonly class WaitForTheAi
     /** At most 2, 4, 8 … 60 seconds, and by chance less, so that the workers don't all come back at the same moment. */
     private function delay(int $attempt): int
     {
-        return random_int(1, min(60, 2 ** min(6, max(1, $attempt))));
+        return mt_rand(1, min(60, 2 ** min(6, max(1, $attempt))));
     }
 }

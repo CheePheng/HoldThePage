@@ -13,7 +13,7 @@ require __DIR__.'/../../vendor/autoload.php';
 /** @var Application $app */
 $app = require __DIR__.'/../../bootstrap/app.php';
 $app->booted(fn () => $app->singleton(Desk::class, fn () => new CarelessDesk(
-    $app->make(ConnectionInterface::class), $app->make(Dispatcher::class), (string) getenv('WORKER_NAME'), 100,
+    $app->make(ConnectionInterface::class), $app->make(Dispatcher::class), (string) getenv('WORKER_NAME'), 100, (int) getenv('QUEUE_RETRY_AFTER') - 2,
 )));
 
 exit($app->handleCommand(new ArgvInput));

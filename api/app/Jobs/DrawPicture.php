@@ -43,7 +43,7 @@ final class DrawPicture implements ShouldQueue
 
     public function retryUntil(): DateTimeInterface
     {
-        return now()->addHours(12);
+        return now()->addHours(Desk::HOURS_TO_WAIT);
     }
 
     /** @return list<object> */
@@ -61,16 +61,51 @@ final class DrawPicture implements ShouldQueue
         if ($ticket === null) {
             return;
         }
-        $page = Page::query()->with(['shop:id,slug,cat_coat', 'photo'])->withCount('photos')->findOrFail($this->pageId);
-        // Only the text changed since the last time: the cat is still the same.
-        if ($page->photo !== null) {
-            $desk->handIn($ticket, function (Page $live): void {
-                $live->moveTo(PageStatus::Drawn);
-            });
 
-            return;
+        try {
+            $page = Page::query()->with(['shop:id,slug,cat_coat', 'photo'])->withCount('photos')->findOrFail($this->pageId);
+            // Only the text changed since the last time: the cat is still the same.
+            $new = $page->photo === null ? $this->draw($page, $painter, $looker, $files) : null;
+        } catch (AiUnavailable $e) {
+            $desk->putBack($ticket, $e->getMessage());
+            throw $e;
+        } catch (Throwable $e) {
+            $desk->putBack($ticket, GaveUp::because($e));
+            throw $e;
         }
 
+        $desk->handIn($ticket, function (Page $live) use ($new, $ticket): void {
+            if ($new === null) {
+                $live->moveTo(PageStatus::Drawn);
+
+                return;
+            }
+            $live->photos()->save($new);
+            $enough = $new->problem === null || $new->number >= config('desk.pictures.max_tries');
+            $live->moveTo($enough ? PageStatus::Drawn : PageStatus::Approved);
+            $live->note($new->problem === null ? 'drawn' : ($enough ? 'no-picture' : 'draw-again'), $ticket->worker, ['picture' => $new->number, 'why' => $new->problem]);
+        });
+    }
+
+    /** Without a picture the page still goes online, with the drawn cat from the logo. */
+    public function failed(?Throwable $why): void
+    {
+        $desk = app(Desk::class);
+        if ($desk->sendAgain($this->pageId, PageStatus::Drawing, $why)) {
+            return;
+        }
+        $ticket = $desk->take($this->pageId, PageStatus::Drawing);
+        if ($ticket !== null) {
+            $desk->handIn($ticket, function (Page $live) use ($ticket, $why): void {
+                $live->moveTo(PageStatus::Drawn);
+                $live->note('no-picture', $ticket->worker, ['why' => GaveUp::because($why)]);
+            });
+        }
+    }
+
+    /** Asks both AIs, and doesn't save the answer yet. */
+    private function draw(Page $page, Painter $painter, Looker $looker, Filesystem $files): Photo
+    {
         $number = (int) $page->photos_count + 1;
         $coat = Coat::from($page->shop->cat_coat);
         $wish = Wish::forShop($page->shop->id, $coat, $number);
@@ -82,38 +117,14 @@ final class DrawPicture implements ShouldQueue
             $problem = $seen->problem($coat);
             // The file first: a row without its file would be a broken picture on the website.
             $file = $problem === null ? $this->keep($files, $picture, $page->shop->slug) : null;
-        } catch (AiUnavailable $e) {
-            $desk->putBack($ticket, $e->getMessage());
-            throw $e;
         } catch (UnusablePicture $e) {
             $problem = $e->getMessage();
-        } catch (Throwable $e) {
-            $desk->putBack($ticket, GaveUp::because($e));
-            throw $e;
         }
 
-        $desk->handIn($ticket, function (Page $live) use ($number, $wish, $picture, $seen, $problem, $file, $ticket): void {
-            $live->photos()->create([
-                'number' => $number, 'file' => $file, 'made_by' => $picture->model ?? 'none', 'wish' => $wish,
-                'seen' => $seen?->toArray(), 'problem' => $problem, 'took_ms' => $picture->tookMs ?? 0,
-            ]);
-            $enough = $problem === null || $number >= config('desk.pictures.max_tries');
-            $live->moveTo($enough ? PageStatus::Drawn : PageStatus::Approved);
-            $live->note($problem === null ? 'drawn' : ($enough ? 'no-picture' : 'draw-again'), $ticket->worker, ['picture' => $number, 'why' => $problem]);
-        });
-    }
-
-    /** Without a picture the page still goes online, with the drawn cat from the logo. */
-    public function failed(?Throwable $why): void
-    {
-        $desk = app(Desk::class);
-        $ticket = $desk->take($this->pageId, PageStatus::Drawing);
-        if ($ticket !== null) {
-            $desk->handIn($ticket, function (Page $live) use ($ticket, $why): void {
-                $live->moveTo(PageStatus::Drawn);
-                $live->note('no-picture', $ticket->worker, ['why' => GaveUp::because($why)]);
-            });
-        }
+        return new Photo([
+            'number' => $number, 'file' => $file, 'made_by' => $picture->model ?? 'none', 'wish' => $wish,
+            'seen' => $seen?->toArray(), 'problem' => $problem, 'took_ms' => $picture->tookMs ?? 0,
+        ]);
     }
 
     private function keep(Filesystem $files, Picture $picture, string $slug): string

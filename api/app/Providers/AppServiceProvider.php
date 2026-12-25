@@ -44,6 +44,9 @@ final class AppServiceProvider extends ServiceProvider
             // The end tells two workers apart, so a long name loses its beginning.
             substr(getenv('WORKER_NAME') ?: gethostname().'-'.getmypid(), -40),
             config('desk.deaths'),
+            // A worker has a page to itself until the queue gives its job to a second one. That one must not come too early, so
+            // this is two seconds less: the queue counts in whole seconds, and the page was taken a moment after its job.
+            max(0, self::retryAfter() - 2),
         ));
 
         $this->app->bind(AiBreaker::class, fn (Application $app) => new AiBreaker(
@@ -89,7 +92,7 @@ final class AppServiceProvider extends ServiceProvider
             'wording' => new Checks\Wording,
         ], config('desk.pass_score')));
 
-        $this->app->when(KeepTheJob::class)->needs('$after')->give(fn () => (int) config('queue.connections.'.config('queue.default').'.retry_after'));
+        $this->app->when(KeepTheJob::class)->needs('$after')->give(self::retryAfter(...));
         $this->app->when(Checks\Copies::class)->needs('$limit')->giveConfig('desk.alike_limit');
 
         $this->app->singleton(Watcher::class, fn (Application $app) => new Watcher([
@@ -114,5 +117,11 @@ final class AppServiceProvider extends ServiceProvider
         JsonResource::withoutWrapping();
         // Pages are paged by the time they changed. Without the milliseconds, a cursor skips those of the same second.
         Carbon::setToStringFormat('Y-m-d H:i:s.v');
+    }
+
+    /** Seconds after which the queue gives a job to another worker. */
+    private static function retryAfter(): int
+    {
+        return (int) config('queue.connections.'.config('queue.default').'.retry_after');
     }
 }

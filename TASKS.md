@@ -8,7 +8,7 @@ What works, what was decided and why, and what is next. Newest decisions first.
 - Four versions of the AI's instructions. Three are measured on 48 shops, the fourth is written but not recorded yet.
 - PHP and four queue workers in the browser, with recorded answers, and four things that can go wrong on request.
 - The dashboard: wall, page, website, test results, how it works.
-- Kill test, database test with 200,000 pages, watcher for real websites.
+- Kill test, storm test, database test with 200,000 pages, watcher for real websites.
 
 ## Next
 
@@ -17,6 +17,22 @@ What works, what was decided and why, and what is next. Newest decisions first.
 
 ## Decisions
 
+- **A storm beside the kill test** (`tests/Desk/StormTest.php`). The kill test runs real processes, but only sees what happens
+  often. The storm stops everybody after every query, so it also finds what rarely happens, and the same seed plays it again. That
+  is why the random waits of the jobs come from `mt_rand`: `random_int` can't be repeated.
+- **A page has at least twelve hours from its first failed try**, not from the moment its job was sent. Behind a long line, or
+  while no worker ran, a page was given up before anybody had asked the AI. Now a new job follows one that was too old, but only
+  once if still nobody tries, so no page goes round for ever.
+- **Texts and pictures have a circuit breaker each.** They come from different models, and one that is down doesn't have to stop
+  the other. The API's `aiPausedUntil` is the later of the two.
+- **An interrupted page gets one new job**, and another one only when no queue holds a job for its step. While no worker was free,
+  a new one came every three minutes, and later they took the page from each other.
+- **Nobody takes a page from a worker that still has time for it** (`Desk::take`). That time is the queue's `retry_after` less two
+  seconds, because the queue counts in whole seconds and a page is taken a moment after its job. So a worker with an error has to
+  put its page back at once, wherever the error is (`Desk::handIn`).
+- **A check replaces the findings of the last one.** A text is checked again when the client's answer about a missing fact is in,
+  and with the old findings still there, one click corrected the same words twice.
+- **An error 408 means "try again later"**, like 429 and 5xx, for the AI and for the client's website.
 - **A board that missed too much starts over** (`startsOver`). When more pages changed than fit on the wall, the answer is the same
   as for a new board: after a night all of them would be too many, and a part of them would leave old states on the wall. The same
   goes for a board that has seen an event which isn't there, because somebody put an older copy of the database back. The server

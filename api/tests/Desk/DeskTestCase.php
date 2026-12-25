@@ -21,7 +21,7 @@ abstract class DeskTestCase extends TestCase
     use RefreshDatabase;
 
     /** In the order in which workers look at them. */
-    private const array QUEUES = ['publishing', 'drawing', 'checking', 'rewriting', 'writing'];
+    protected const array QUEUES = ['publishing', 'drawing', 'checking', 'rewriting', 'writing'];
 
     protected World $world;
 
@@ -76,9 +76,10 @@ abstract class DeskTestCase extends TestCase
         return array_sum(array_map($this->app->make(Queue::class)->size(...), self::QUEUES));
     }
 
-    protected function desk(string $worker): Desk
+    /** Without patience it takes a page from another worker at once, as if that one's time were up. */
+    protected function desk(string $worker, int $patience = 0, int $deaths = 4): Desk
     {
-        return new Desk($this->app->make('db')->connection(), $this->app->make(Dispatcher::class), $worker);
+        return new Desk($this->app->make('db')->connection(), $this->app->make(Dispatcher::class), $worker, $deaths, $patience);
     }
 
     /** @return list<string> */

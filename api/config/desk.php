@@ -9,7 +9,7 @@ return [
         'model' => env('AI_MODEL', 'gemma-4-26b'),
         'timeout' => (int) env('AI_TIMEOUT', 45),
         // After this many failures in a row every worker stops asking for a while. Each time the AI still doesn't answer, the
-        // pause doubles (seconds).
+        // pause doubles (seconds). Texts and pictures are counted separately.
         'failures_before_pause' => 3,
         'pause' => (int) env('AI_PAUSE', 10),
         'longest_pause' => (int) env('AI_LONGEST_PAUSE', 60),

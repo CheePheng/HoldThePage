@@ -43,7 +43,7 @@ final class AiService
             throw new AiUnavailable('The AI didn’t answer.', previous: $e);
         } catch (RequestException $e) {
             $status = $e->response->status();
-            if ($status === 429 || $status >= 500) {
+            if (in_array($status, [408, 429], true) || $status >= 500) {
                 $wait = $e->response->header('Retry-After');
                 throw new AiUnavailable("The AI is busy (error {$status}).", is_numeric($wait) ? (int) $wait : null, $e);
             }

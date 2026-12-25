@@ -28,7 +28,7 @@ jobs:
   api:
     name: PHP tests, on SQLite and on MySQL with Redis
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     services: &databases
       mysql:
         image: mysql:8.4
@@ -63,6 +63,11 @@ jobs:
       - name: Tests on SQLite
         run: vendor/bin/phpunit
         working-directory: api
+      - name: 300 storms (workers, the scheduler and a person at once, and a dice that decides who dies)
+        run: vendor/bin/phpunit --filter StormTest
+        working-directory: api
+        env:
+          STORMS: "300"
       - name: The same tests on MySQL and Redis
         run: vendor/bin/phpunit
         working-directory: api

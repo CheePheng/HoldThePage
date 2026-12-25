@@ -59,6 +59,17 @@ class Page extends Model
         return $this->fill(['status' => $status, 'status_at' => now(), 'job_sent_at' => null]);
     }
 
+    /**
+     * When the page's next step failed for the first time, or when the page got a new job for it. That counts, too, or a page
+     * that nobody ever tries would wait for ever. Null when neither has happened.
+     */
+    public function stuckSince(): ?Carbon
+    {
+        $lastStep = (int) $this->events()->whereNotIn('what', ['taken', 'taken-over', 'refused', 'put-back', 'rescued'])->max('id');
+
+        return $this->events()->whereIn('what', ['put-back', 'rescued'])->firstWhere('id', '>', $lastStep)?->created_at;
+    }
+
     /** @param array<string, mixed> $detail */
     public function note(string $what, ?string $who, array $detail = []): void
     {

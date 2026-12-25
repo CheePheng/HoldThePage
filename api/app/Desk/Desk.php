@@ -5,6 +5,7 @@ namespace App\Desk;
 use App\Enums\PageStatus;
 use App\Jobs\CheckDraft;
 use App\Jobs\DrawPicture;
+use App\Jobs\GaveUp;
 use App\Jobs\PublishPage;
 use App\Jobs\WriteDraft;
 use App\Models\Page;
@@ -12,6 +13,9 @@ use Closure;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Queue\MaxAttemptsExceededException;
+use Illuminate\Queue\TimeoutExceededException;
+use Throwable;
 
 /**
  * Hands pages out to workers and takes finished work back in.
@@ -22,11 +26,16 @@ use Illuminate\Database\ConnectionInterface;
  */
 readonly class Desk
 {
+    /** For so many hours, at least, a page waits for the AI or for the website. */
+    public const int HOURS_TO_WAIT = 12;
+
+    /** @param int $patience seconds in which nobody takes a page from the worker that has it */
     public function __construct(
         private ConnectionInterface $db,
         private Dispatcher $queue,
         public string $worker,
         private int $deaths = 4,
+        private int $patience = 0,
     ) {}
 
     /** Puts pages in the queue to be written, from the start or once more. */
@@ -66,7 +75,8 @@ readonly class Desk
     }
 
     /**
-     * Takes a page for one step. Null when the step is already done, which makes a job that arrives twice harmless.
+     * Takes a page for one step. Null when the step is already done, or while another worker still has time for it. That makes
+     * a job that arrives twice harmless.
      *
      * A page may be the reason why workers die. After a few in a row it is held, or it would stop all of them.
      */
@@ -74,11 +84,11 @@ readonly class Desk
     {
         return $this->db->transaction(function () use ($pageId, $step): ?Ticket {
             $page = Page::query()->lockForUpdate()->find($pageId);
-            if ($page === null || ! in_array($page->status, $step->takenFrom(), true)) {
+            if ($page === null || ! $this->mayTake($page, $step)) {
                 return null;
             }
 
-            $from = $page->status === $step ? $page->worker : null;
+            $from = $page->worker;
             $deaths = $from === null ? 0 : $page->deaths + 1;
             if ($deaths >= $this->deaths) {
                 $this->holdNow($page, "{$deaths} workers stopped in the middle of this page");
@@ -92,6 +102,14 @@ readonly class Desk
         });
     }
 
+    private function mayTake(Page $page, PageStatus $step): bool
+    {
+        // When this worker has the page itself, it was started again, or its job ran out of time.
+        $isFree = in_array($page->worker, [null, $this->worker], true) || ! $page->status_at->addSeconds($this->patience)->isFuture();
+
+        return $isFree && in_array($page->status, $step->takenFrom(), true);
+    }
+
     /**
      * Saves finished work and passes the page on.
      *
@@ -101,19 +119,25 @@ readonly class Desk
      */
     public function handIn(Ticket $ticket, Closure $save): Page
     {
-        $page = $this->db->transaction(function () use ($ticket, $save): ?Page {
-            $page = Page::query()->lockForUpdate()->findOrFail($ticket->pageId);
-            if (! $this->isNewest($page, $ticket)) {
-                $page->note('refused', $ticket->worker, ['ticket' => $ticket->number]);
+        try {
+            $page = $this->db->transaction(function () use ($ticket, $save): ?Page {
+                $page = Page::query()->lockForUpdate()->findOrFail($ticket->pageId);
+                if (! $this->isNewest($page, $ticket)) {
+                    $page->note('refused', $ticket->worker, ['ticket' => $ticket->number]);
 
-                return null;
-            }
-            $page->fill(['worker' => null, 'deaths' => 0]);
-            $save($page);
-            $page->save();
+                    return null;
+                }
+                $page->fill(['worker' => null, 'deaths' => 0]);
+                $save($page);
+                $page->save();
 
-            return $page;
-        });
+                return $page;
+            });
+        } catch (Throwable $e) {
+            // This worker is done with the page. Without this, the others would think that it is still at it.
+            $this->putBack($ticket, GaveUp::because($e));
+            throw $e;
+        }
 
         // Outside the transaction, or the note about it would be taken back.
         if ($page === null) {
@@ -210,15 +234,14 @@ readonly class Desk
         return $page;
     }
 
-    /** Stops the line for this page until a person decides. */
-    public function hold(int $pageId, string $why): void
+    /** Nobody could do this step, so the page waits until a person decides. */
+    public function hold(int $pageId, PageStatus $step, string $why): void
     {
-        $this->db->transaction(function () use ($pageId, $why): void {
+        $this->db->transaction(function () use ($pageId, $step, $why): void {
             $page = Page::query()->lockForUpdate()->findOrFail($pageId);
-            if ($page->status === PageStatus::Live || $page->status === PageStatus::Held) {
-                return;
+            if ($this->mayTake($page, $step)) {
+                $this->holdNow($page, $why);
             }
-            $this->holdNow($page, $why);
         });
     }
 
@@ -230,14 +253,40 @@ readonly class Desk
     }
 
     /**
+     * Sends another job when the last one was too old. False when it wasn't, or when the page has gone on or had its time.
+     *
+     * A job's hours begin when it is sent, but the page may have waited that long behind others, or no worker was running. So
+     * the page's own begin with the first try that failed. Only a job that is too old asks for them, so it can be twice as long.
+     */
+    public function sendAgain(int $pageId, PageStatus $step, ?Throwable $why): bool
+    {
+        // A timeout is one of those exceptions, too, but then a worker was at it.
+        $wasTooOld = $why instanceof MaxAttemptsExceededException && ! $why instanceof TimeoutExceededException;
+        $page = Page::query()->findOrFail($pageId);
+        if (! $wasTooOld || ! $this->mayTake($page, $step) || $page->stuckSince()?->isBefore(now()->subHours(self::HOURS_TO_WAIT))) {
+            return false;
+        }
+        $this->rescue($page);
+
+        return true;
+    }
+
+    /** A page that lost its job gets a new one. It has waited once, so it goes before the others. */
+    public function rescue(Page $page): void
+    {
+        $page->note('rescued', null, ['waiting_since' => $page->status_at->toIso8601String()]);
+        $this->sendOn($page, isFirst: true);
+    }
+
+    /**
      * Puts the job for the page's next step in the queue.
      *
      * The page was saved first and the job is sent after, so a worker that dies in between leaves a page without a job.
      * `job_sent_at` stays empty then, and `pages:rescue` sends it. It also does that for a step that nobody ever finished.
      */
-    public function sendOn(Page $page): bool
+    public function sendOn(Page $page, bool $isFirst = false): bool
     {
-        $job = $this->nextJob($page);
+        $job = $this->nextJob($page, $isFirst);
         if ($job === null) {
             return false;
         }
@@ -248,12 +297,12 @@ readonly class Desk
         return true;
     }
 
-    private function nextJob(Page $page): ?ShouldQueue
+    private function nextJob(Page $page, bool $isFirst): ?ShouldQueue
     {
         return match ($page->status) {
             // A page that already has a draft is nearly done, and one that was being written has waited once: both go before
             // the new ones.
-            PageStatus::Waiting => (new WriteDraft($page->id))->onQueue($page->drafts_written > 0 ? 'rewriting' : 'writing'),
+            PageStatus::Waiting => (new WriteDraft($page->id))->onQueue($isFirst || $page->drafts_written > 0 ? 'rewriting' : 'writing'),
             PageStatus::Writing => (new WriteDraft($page->id))->onQueue('rewriting'),
             PageStatus::Written, PageStatus::Checking => new CheckDraft($page->id),
             PageStatus::Approved, PageStatus::Drawing => new DrawPicture($page->id),

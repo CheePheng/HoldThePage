@@ -24,7 +24,7 @@ final class WriteDraft implements ShouldQueue
 {
     use Queueable;
 
-    /** Must stay below the queue's retry_after, or a slow worker and its replacement would write at the same time. */
+    /** Must stay some seconds below the queue's retry_after, or a slow worker and its replacement would write at the same time. */
     public int $timeout = 60;
 
     /** Without the AI a page waits for hours, but an error in our own code won't go away by trying again. */
@@ -41,7 +41,7 @@ final class WriteDraft implements ShouldQueue
     /** An hour without the AI must not lose pages, so time counts here and not the number of tries. */
     public function retryUntil(): DateTimeInterface
     {
-        return now()->addHours(12);
+        return now()->addHours(Desk::HOURS_TO_WAIT);
     }
 
     /** @return list<object> */
@@ -57,19 +57,12 @@ final class WriteDraft implements ShouldQueue
             return;
         }
 
-        $page = Page::query()
-            ->with(['prompt', 'latestDraft.findings', 'shop' => ['client', 'washers', 'services']])
-            ->findOrFail($this->pageId);
-        $sheet = FactSheet::of($page->shop);
-        $gap = $sheet->gaps()[0] ?? null;
-        if ($gap !== null) {
-            $desk->handIn($ticket, fn (Page $page) => $this->askFirst($page, $gap));
-
-            return;
-        }
-
         try {
-            $written = $writer->write($this->brief($page, $sheet));
+            $page = Page::query()
+                ->with(['prompt', 'latestDraft.findings', 'shop' => ['client', 'washers', 'services']])
+                ->findOrFail($this->pageId);
+            $sheet = FactSheet::of($page->shop);
+            $result = $sheet->gaps()[0] ?? $writer->write($this->brief($page, $sheet));
         } catch (AiUnavailable $e) {
             $desk->putBack($ticket, $e->getMessage());
             throw $e;
@@ -82,12 +75,15 @@ final class WriteDraft implements ShouldQueue
             throw $e;
         }
 
-        $desk->handIn($ticket, fn (Page $page) => $this->save($page, $written));
+        $desk->handIn($ticket, fn (Page $page) => $result instanceof Gap ? $this->askFirst($page, $result) : $this->save($page, $result));
     }
 
     public function failed(?Throwable $why): void
     {
-        app(Desk::class)->hold($this->pageId, GaveUp::because($why));
+        $desk = app(Desk::class);
+        if (! $desk->sendAgain($this->pageId, PageStatus::Writing, $why)) {
+            $desk->hold($this->pageId, PageStatus::Writing, GaveUp::because($why));
+        }
     }
 
     private function brief(Page $page, FactSheet $sheet): Brief

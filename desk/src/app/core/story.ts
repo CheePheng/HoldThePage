@@ -57,7 +57,7 @@ export function tell(event: EventLine, page: PageRow | undefined, planted: Reado
     case 'put-back':
       return line(`${name} waits: ${plain(detail.why)}`, 'odd');
     case 'rescued':
-      return line(`${name} had lost its place in the queue and got a new one`, 'odd');
+      return line(`${name} had lost its place in the queue, or waited too long, and got a new one`, 'odd');
     case 'approved':
       return line(`${event.who} let ${name} through: “${plain(detail.why)}”`, 'good');
     case 'corrected':

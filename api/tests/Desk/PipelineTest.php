@@ -13,15 +13,23 @@ use App\Jobs\CheckDraft;
 use App\Jobs\DrawPicture;
 use App\Jobs\PublishPage;
 use App\Jobs\WriteDraft;
+use App\Models\Draft;
+use App\Models\Photo;
+use App\Models\Publication;
+use App\Models\Shop;
 use App\Publishing\HttpPress;
 use App\Repositories\PageRepository;
 use Closure;
-use Illuminate\Console\Scheduling\Event;
+use Illuminate\Console\Scheduling\Event as Scheduled;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Contracts\Queue\Queue;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
+use PHPUnit\Framework\Attributes\TestWith;
+use RuntimeException;
 use Tests\Support\World;
 use TypeError;
 
@@ -152,6 +160,38 @@ final class PipelineTest extends DeskTestCase
         $this->assertContains('put-back', $this->history());
     }
 
+    /** Some services say it themselves when their model took too long. */
+    public function test_a_timeout_that_the_ai_reports_is_tried_again_too(): void
+    {
+        $this->shops();
+        $this->world->answers = array_fill(0, 3, fn () => Http::response('Request timeout', 408));
+        $this->desk('boss')->start(1);
+        for ($try = 0; $try < 4; $try++) {
+            $this->work();
+            $this->travel(1)->minutes();
+        }
+
+        $this->assertSame([PageStatus::Live, null], [$this->page()->status, $this->page()->held_because]);
+        $this->assertCount(4, $this->world->asked);
+    }
+
+    #[TestWith([408])]
+    #[TestWith([429])]
+    #[TestWith([503])]
+    public function test_a_busy_website_gets_the_page_later(int $error): void
+    {
+        $this->shops();
+        $this->world->errors = array_fill(0, 3, $error);
+        $this->desk('boss')->start(1);
+        for ($try = 0; $try < 4; $try++) {
+            $this->work();
+            $this->travel(1)->minutes();
+        }
+
+        $this->assertSame([PageStatus::Live, null], [$this->page()->status, $this->page()->held_because]);
+        $this->assertSame(['johor-bahru-r1'], $this->world->orders);
+    }
+
     public function test_a_page_that_stops_every_worker_is_held(): void
     {
         $this->shops();
@@ -160,6 +200,7 @@ final class PipelineTest extends DeskTestCase
             $this->assertNotNull($this->desk($worker)->take(1, PageStatus::Writing)); // and then it dies
         }
 
+        $this->travel(91)->seconds();
         $this->work();
 
         $this->assertSame(PageStatus::Held, $this->page()->status);
@@ -228,7 +269,35 @@ final class PipelineTest extends DeskTestCase
         $this->work();
 
         $this->assertCount(3, $this->world->wishes);
-        $this->assertNotNull($this->app->make(AiBreaker::class)->pausedUntil());
+        $this->assertNotNull($this->app->make(AiBreaker::class)->of('pictures')->pausedUntil());
+    }
+
+    public function test_texts_are_written_while_the_ai_for_pictures_is_down(): void
+    {
+        $this->shops(6);
+        $this->desk('boss')->start(1, 2, 3, 4);
+        $this->work(queues: ['checking', 'writing']);
+        $this->desk('boss')->start(5, 6);
+        $this->world->seen = array_fill(0, 50, World::down());
+
+        $this->work();
+
+        $this->assertCount(6, $this->world->asked);
+        $this->assertSame(['approved' => 6], $this->counts());
+    }
+
+    public function test_pictures_are_drawn_while_the_ai_for_texts_is_down(): void
+    {
+        $this->shops(4);
+        $this->desk('boss')->start(1);
+        $this->work(queues: ['checking', 'writing']);
+        $this->desk('boss')->start(2, 3, 4);
+        $this->world->answers = array_fill(0, 50, World::down());
+        $this->work(queues: ['writing']);
+
+        $this->work();
+
+        $this->assertEquals(['live' => 1, 'waiting' => 3], $this->counts());
     }
 
     public function test_a_check_with_a_bug_is_not_a_dead_worker(): void
@@ -251,6 +320,33 @@ final class PipelineTest extends DeskTestCase
         $this->assertSame([PageStatus::Held, 'The check itself failed'], [$this->page()->status, $this->page()->held_because]);
         $this->assertNotContains('taken-over', $this->history());
         $this->assertSame(1, DB::table('failed_jobs')->count());
+    }
+
+    /**
+     * The worker lives on, so nobody has to wait until its time is up, and nobody died.
+     *
+     * @param  list<string>  $broken  what the database can only do every other time, in each of the four steps
+     */
+    #[TestWith([['retrieved: '.Shop::class]], 'reading')]
+    #[TestWith([['creating: '.Draft::class, 'updating: '.Draft::class, 'creating: '.Photo::class, 'creating: '.Publication::class]], 'saving')]
+    public function test_a_worker_with_an_error_gives_the_page_back(array $broken): void
+    {
+        $this->shops();
+        $calls = [];
+        foreach ($broken as $what) {
+            Event::listen("eloquent.{$what}", function () use ($what, &$calls): void {
+                $calls[$what] = ($calls[$what] ?? 0) + 1;
+                throw_if($calls[$what] % 2 === 1, RuntimeException::class, 'The database is busy');
+            });
+        }
+        $this->desk('boss')->start(1);
+        for ($try = 0; $try < 5; $try++) {
+            $this->work();
+            $this->travel(3)->seconds();
+        }
+
+        $this->assertSame(PageStatus::Live, $this->page()->status);
+        $this->assertSame([4, 0], [$this->times('put-back'), $this->times('taken-over')]);
     }
 
     /** Two workers look at two pages that read alike, in the same moment. */
@@ -303,7 +399,7 @@ final class PipelineTest extends DeskTestCase
 
     public function test_a_rescue_that_was_killed_doesnt_stop_the_next_ones(): void
     {
-        $rescue = collect($this->app->make(Schedule::class)->events())->first(fn (Event $event) => str_contains((string) $event->command, 'pages:rescue'));
+        $rescue = collect($this->app->make(Schedule::class)->events())->first(fn (Scheduled $event) => str_contains((string) $event->command, 'pages:rescue'));
 
         $this->assertTrue($rescue?->withoutOverlapping);
         $this->assertSame(1, $rescue->expiresAt, 'minutes');
@@ -346,8 +442,8 @@ final class PipelineTest extends DeskTestCase
     {
         $this->shops(4);
         $states = fn () => array_map(fn (int $id) => $this->page($id)->status->value, [1, 2, 3, 4]);
-        $this->desk('boss')->hold(2, 'Later');
-        $this->desk('boss')->start(3);
+        $this->desk('boss')->start(2, 3);
+        $this->desk('boss')->hold(2, PageStatus::Writing, 'Later');
         // Page 1 is new when the command looks, and online a moment later.
         $this->rightAfter('/^select .id. from .pages./', function (): void {
             $this->desk('boss')->start(1);
@@ -359,6 +455,133 @@ final class PipelineTest extends DeskTestCase
 
         Artisan::call('pages:start', ['--again' => true]);
         $this->assertSame(['waiting', 'waiting', 'waiting', 'waiting'], $states());
+    }
+
+    /**
+     * Thousands of others went first, or no worker ran over the weekend.
+     *
+     * @param  list<string>  $queues  what was worked on before
+     */
+    #[TestWith([['nothing yet']], 'for its text')]
+    #[TestWith([['checking', 'writing']], 'for its picture')]
+    #[TestWith([['drawing', 'checking', 'writing']], 'for the website')]
+    public function test_a_page_that_waited_long_for_its_turn_is_not_given_up(array $queues): void
+    {
+        $this->shops();
+        $this->desk('boss')->start(1);
+        $this->work(queues: $queues);
+
+        $this->travel(13)->hours();
+        $this->work();
+
+        $this->assertSame([PageStatus::Live, null], [$this->page()->status, $this->page()->held_because]);
+        $this->assertNotContains('no-picture', $this->history());
+        $this->assertSame(1, $this->times('rescued'));
+        $this->assertSame(0, $this->jobs());
+    }
+
+    /** The computer was switched off while a worker had the page. Nobody knows whether the AI would have answered. */
+    public function test_a_page_that_was_interrupted_long_ago_is_not_given_up(): void
+    {
+        $this->shops();
+        $this->desk('boss')->start(1);
+        $this->assertNotNull($this->app->make(Queue::class)->pop('writing'));
+        $this->assertNotNull($this->desk('unlucky')->take(1, PageStatus::Writing));
+
+        $this->travel(13)->hours();
+        $this->work();
+
+        $this->assertSame([PageStatus::Live, null], [$this->page()->status, $this->page()->held_because]);
+    }
+
+    /** While the AI is down, workers put most jobs back without asking it. That is no try. */
+    public function test_a_page_that_nobody_asked_the_ai_about_is_not_given_up(): void
+    {
+        $this->shops(5);
+        $this->world->answers = array_fill(0, 3, World::down());
+        $this->desk('boss')->start(1, 2, 3, 4, 5);
+        $this->work();
+        $this->assertCount(3, $this->world->asked);
+
+        $this->travel(13)->hours();
+        $this->work();
+
+        $this->assertSame([PageStatus::Live, PageStatus::Live], [$this->page(4)->status, $this->page(5)->status]);
+    }
+
+    public function test_the_twelve_hours_begin_with_the_first_try(): void
+    {
+        $this->shops();
+        $this->desk('boss')->start(1);
+        $this->travel(11 * 60 + 50)->minutes();
+        $this->world->answers = array_fill(0, 100, World::down());
+        for ($minute = 0; $minute < 60; $minute++) {
+            $this->work();
+            $this->travel(1)->minutes();
+        }
+        $this->assertSame(PageStatus::Waiting, $this->page()->status, (string) $this->page()->held_because);
+
+        $this->world->answers = [];
+        $this->travel(2)->minutes();
+        $this->work();
+        $this->assertSame(PageStatus::Live, $this->page()->status);
+    }
+
+    /**
+     * Its time is only looked at when a job has become too old, so it can be twice as long.
+     *
+     * @param  int  $hours  that it waited for its first try
+     * @param  int  $tries  one an hour
+     */
+    #[TestWith([0, 13])]
+    #[TestWith([13, 13])]
+    #[TestWith([2, 24])]
+    public function test_a_page_is_given_up_after_at_least_twelve_hours_of_tries(int $hours, int $tries): void
+    {
+        $this->freezeTime();
+        $this->shops();
+        $this->desk('boss')->start(1);
+        $this->travel($hours)->hours();
+        $this->world->answers = array_fill(0, 100, World::down());
+        for ($hour = 0; $hour < 30; $hour++) {
+            $this->work();
+            $this->travel(1)->hours();
+        }
+
+        $this->assertSame([PageStatus::Held, 'The AI never answered'], [$this->page()->status, $this->page()->held_because]);
+        $this->assertCount($tries, $this->world->asked);
+    }
+
+    /** The AI is down for good, and whenever a worker may try, another page is first. */
+    public function test_a_page_that_nobody_ever_tries_doesnt_wait_for_ever(): void
+    {
+        $this->shops();
+        $this->desk('boss')->start(1);
+        for ($hour = 0; $hour < 30; $hour++) {
+            foreach (range(1, 3) as $_) {
+                $this->app->make(AiBreaker::class)->failed();
+            }
+            $this->work();
+            $this->travel(1)->hours();
+        }
+
+        $this->assertSame([PageStatus::Held, 'The AI never answered'], [$this->page()->status, $this->page()->held_because]);
+        $this->assertSame([0, 1], [count($this->world->asked), $this->times('rescued')]);
+    }
+
+    public function test_an_old_job_changes_nothing_when_its_page_is_somewhere_else(): void
+    {
+        $this->shops(2);
+        $this->desk('boss')->start(1, 2);
+        dispatch(new WriteDraft(1));
+        $this->work(jobs: 1, queues: ['writing']);
+        $this->travel(13)->hours();
+        $this->assertNotNull($this->desk('busy')->take(2, PageStatus::Writing));
+
+        $this->work(queues: ['rewriting', 'writing']);
+
+        $this->assertSame([PageStatus::Written, PageStatus::Writing], [$this->page(1)->status, $this->page(2)->status]);
+        $this->assertSame(1, $this->jobs(), 'Only the first page’s next one.');
     }
 
     public function test_a_missing_fact_is_asked_for_and_not_made_up(): void
@@ -388,6 +611,11 @@ final class PipelineTest extends DeskTestCase
         $this->assertCount(3, $this->world->asked);
         $this->assertSame(PageStatus::Held, $this->page()->status);
         $this->assertSame('The AI refused the request (error 401)', $this->page()->held_because);
+    }
+
+    private function times(string $what): int
+    {
+        return count(array_keys($this->history(), $what, true));
     }
 
     /** @return array<string, int> */

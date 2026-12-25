@@ -43,7 +43,7 @@ final class PublishPage implements ShouldQueue
     /** The website may be down for a while, too. */
     public function retryUntil(): DateTimeInterface
     {
-        return now()->addHours(12);
+        return now()->addHours(Desk::HOURS_TO_WAIT);
     }
 
     /** @return list<object> */
@@ -67,7 +67,7 @@ final class PublishPage implements ShouldQueue
             $receipt = $press->publish($order);
         } catch (PressUnavailable $e) {
             $desk->putBack($ticket, $e->getMessage());
-            $this->release(random_int(2, 5) * min(12, $this->attempts()));
+            $this->release(mt_rand(2, 5) * min(12, $this->attempts()));
 
             return;
         } catch (Throwable $e) {
@@ -90,6 +90,9 @@ final class PublishPage implements ShouldQueue
 
     public function failed(?Throwable $why): void
     {
-        app(Desk::class)->hold($this->pageId, GaveUp::because($why, 'The website'));
+        $desk = app(Desk::class);
+        if (! $desk->sendAgain($this->pageId, PageStatus::Publishing, $why)) {
+            $desk->hold($this->pageId, PageStatus::Publishing, GaveUp::because($why, 'The website'));
+        }
     }
 }
