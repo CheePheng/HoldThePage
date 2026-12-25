@@ -48,7 +48,7 @@ const CODE = [
   { file: 'api/app/Repositories/PageRepository.php', why: 'Every question the dashboard asks, without one query per row.' },
   { file: 'api/tests/Desk/TicketTest.php', why: 'Workers that die, freeze, come back late or do everything twice.' },
   { file: 'api/tests/Desk/StormTest.php', why: 'Four workers, the scheduler and a person at once. A dice decides who goes on, who dies and what breaks.' },
-  { file: 'scripts/kill-test.mjs', why: 'Kills workers for two minutes and counts what is left.' },
+  { file: 'scripts/kill-test.mjs', why: 'Kills a worker every 0.4 seconds while 1,000 pages are made, and counts what is left.' },
   { file: 'engine/src/crew.ts', why: 'Starts, freezes and kills PHP processes in the browser.' },
 ];
 

@@ -8,20 +8,22 @@ What works, what was decided and why, and what is next. Newest decisions first.
 - Four versions of the AI's instructions, each measured on 48 shops.
 - Seventeen checks, measured with two rounds of mistakes that an AI hid in right pages. The second round was new to them: what
   the first one had taught them says nothing about how good they are.
-- PHP and four queue workers in the browser, with recorded answers, and four things that can go wrong on request.
+- PHP and four queue workers (two on a phone) in the browser, with recorded answers, and four things that can go wrong on request.
 - The dashboard: wall, page, website, test results, how it works.
 - Kill test, storm test, database test with 200,000 pages, watcher for real websites.
 
 ## Next
 
-- First push, first run of the tests and of the watcher on GitHub, first deploy.
+- First run of the tests and of the watcher on GitHub, first deploy.
 
 ## Known limits
 
 - A page that was interrupted, and then finds no worker for more than twelve hours, is held with "The AI never answered", or "The
   website never answered". The same happens when the AI asks for a pause that is longer than that. One click sends it on.
-- No check understands a story. Somebody should still read each page. All five mistakes that round 2 got past the checks are of this
-  kind: a cat that hides somewhere else, a postman who comes every day, a black cat that is really black and white.
+- No check understands a story. Somebody should still read each page. Two of the five mistakes that round 2 got past the checks
+  are of this kind: a cat that hides somewhere else, and a postman who comes every day.
+- The other three changed a plain fact in words that the checks don't read yet: a primary school became a secondary school, a black
+  ear a black spot, and a black and white cat a black one. Teaching them these words needs a round 3 with new mistakes.
 
 ## Decisions
 
@@ -82,5 +84,5 @@ What works, what was decided and why, and what is next. Newest decisions first.
   processes apart.
 - **Recordings instead of a live AI.** The demo costs nothing and shows the same thing every time. The recordings were made by
   this program with real models, and the page says so.
-- **The numbers come from GitHub** (`proof` branch), not from a developer's computer: `scripts/deploy.mjs` refuses to publish
-  results that were measured on other code.
+- **The numbers on the live page come from GitHub** (`proof` branch), not from a developer's computer: `scripts/deploy.mjs`
+  refuses to publish results that were measured on other code.

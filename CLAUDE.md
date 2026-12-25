@@ -22,7 +22,8 @@ with a mistake is held back. It is an independent, open-source showcase project.
 
 - `api/`: Laravel 13 (PHP 8.4 or newer). Runs on MySQL and Redis as a server, and on SQLite inside the browser.
 - `desk/`: the Angular dashboard.
-- `engine/`: starts PHP in the visitor's browser (a web server and four `queue:work` processes) and plays the outside world.
+- `engine/`: starts PHP in the visitor's browser (a web server and four `queue:work` processes, two on a phone) and plays the
+  outside world.
 - `scripts/`: packing, browser checks, the kill test, recording, the README's results, deploy. The database test is in
   `api/tests/BigTable`.
 - `recordings/`: the AI's answers and pictures. `desk/src/proof/`: the measured results that the page shows.

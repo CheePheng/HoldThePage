@@ -9,7 +9,7 @@ held until a person decides.
 ![The wall: 48 pages on their way from the AI to the website](docs/wall.webp)
 
 Laravel, MySQL and Redis on the server, Angular for the marketing team. For the demo, the same Laravel runs inside your browser
-tab, with its database and four real queue workers, so you can kill one and watch another take over.
+tab, with its database and four real queue workers (two on a phone), so you can kill one and watch another take over.
 
 The client, Wet Cat Laundry, is invented, and so are its shops, streets and phone numbers. The towns are real. The AI's answers
 in the demo are recordings of real models.
@@ -42,8 +42,8 @@ results on the [`proof` branch](https://github.com/CheePheng/HoldThePage/tree/pr
 25 more turned out to be no mistakes at all and don’t count.
 
 That was round 2. In round 1 they found 102 of 129 (commit f839a87). Most of the misses were things that the shop
-doesn’t have, slipped into a list: fabric repair, coffee, paying by app. There is a check for that now, and it finds 126 of the same 129.
-But that only shows that it has learned them, so the AI had to hide new ones.
+doesn’t have, slipped into a list: fabric repair, coffee, paying by app. There is a check for that now, and all of them together find 126
+of the same 129. But that only shows that they have learned them, so the AI had to hide new ones.
 
 **Workers killed at random.** 1,000 pages, 8 workers, one of them killed every 400 ms. MySQL 8.4.11, queue in the same database.
 Whoever takes a page gets a ticket with the next number, and only work with the newest ticket is accepted. Both runs also look for
@@ -98,10 +98,10 @@ Each step is a queued job (`app/Jobs`), and any worker may take the next one. Th
   is and, if the fact sheet says so, what would be right. The dashboard marks it and puts the right value in with one click. One
   mistake stops a page. Remarks about style cost points, and a page needs 75 of 100. The checks don't understand a story. The AI
   got the one that a shop's manager told wrong in four of the 48 first drafts with the newest instructions, and none of them noticed.
-- **The AI is a service that fails** (`app/Ai`). Every answer is validated before it is saved. After three failures in a row a circuit
-  breaker makes all workers wait, one of them tries again, and the pause doubles each time. Texts and pictures come from different
-  models and have a breaker each, and so has the client's website. A page waits at least twelve hours after its first failed try,
-  then a person decides, or it goes online without a picture.
+- **The AI is a service that fails** (`app/Ai`). Every answer is validated before it is saved. After three failures in a row a
+  circuit breaker makes all workers wait, one of them tries again, and the pause doubles each time, up to a minute. Texts and
+  pictures come from different models and have a breaker each, and so has the client's website. A page waits at least twelve hours
+  after its first failed try, then a person decides, or it goes online without a picture.
 - **Pictures** (`app/Pictures`). One model paints the shop's cat, another one looks at the result: one cat, the right coat, no writing,
   no people. Three tries, then the page goes online without a picture.
 - **Publishing twice changes nothing** (`app/Publishing`). Every request carries the page's revision, and the website ignores one that
@@ -112,10 +112,10 @@ Each step is a queued job (`app/Jobs`), and any worker may take the next one. Th
 
 ### Laravel in a browser tab
 
-`engine/` runs PHP 8.5, compiled to WebAssembly by [PHP-WASM](https://github.com/WordPress/wordpress-playground), in a Web Worker: one
-instance answers the dashboard's requests, and four more each run a real `php artisan queue:work`. `scripts/pack.mjs` packs the
-same files that would run on a server, plus a filled SQLite database. Angular's `HttpClient` gets another backend
-(`desk/src/app/core/backend.ts`), so the screens send the same requests that a server would get.
+`engine/` runs PHP 8.5, compiled to WebAssembly by [PHP-WASM](https://github.com/WordPress/wordpress-playground), in a Web Worker:
+one instance answers the dashboard's requests, and four more (two on a phone) each run a real `php artisan queue:work`.
+`scripts/pack.mjs` packs the same files that would run on a server, plus a filled SQLite database. Angular's `HttpClient` gets
+another backend (`desk/src/app/core/backend.ts`), so the screens send the same requests that a server would get.
 
 Three things had to be solved. PHP-WASM in a browser grants every file lock, so SQLite couldn't keep two processes apart: only one
 PHP runs at a time, from one answer of the AI to its next question (`engine/src/turn.ts`). A browser has no `kill` for one PHP
@@ -132,7 +132,8 @@ Needs PHP 8.4 or newer, Composer and Node 26.
 npm install && npm install --prefix desk && composer install -d api
 npm run build                      # packs Laravel, builds the engine and the dashboard
 node scripts/serve.mjs             # http://localhost:4300
-npm run check                      # plays the whole demo in Edge (BROWSER=chrome: in Chrome, BROWSER=webkit: in Safari's engine)
+npm run check                      # plays the whole demo in Edge, or with BROWSER=chrome in Chrome
+npx playwright-core install webkit # once, before BROWSER=webkit npm run check (Safari's engine)
 ```
 
 The PHP tests run on SQLite, or on MySQL and Redis with the usual Laravel variables (`DB_CONNECTION`, `QUEUE_CONNECTION`…):

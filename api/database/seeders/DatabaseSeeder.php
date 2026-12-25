@@ -8,7 +8,7 @@ use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    /** The two people of the demo. Their password is no secret: it is printed on the login screen. */
+    /** The two people of the demo. Their password is no secret: it stands in the dashboard's code (session.ts). */
     public const string PASSWORD = 'wet-cat';
 
     public function run(): void

@@ -93,8 +93,8 @@ interface Checks {
             <h3>The first time, it was {{ one.found }} of {{ one.hidden }}</h3>
             <p>
               Most of what the check missed were things that the shop doesn’t have, slipped into a list: fabric repair, coffee, paying by app. So we wrote
-              a check for that, and now it finds {{ one.foundNow }} of the same {{ one.hidden }}. But that only shows that it has learned them. So the AI
-              had to hide new ones, and the number at the top is about those.
+              one more small check for that, and now all of them together find {{ one.foundNow }} of the same {{ one.hidden }}. But that only shows that they
+              have learned them. So the AI had to hide new ones, and the number at the top is about those.
             </p>
           }
           <h3>It was wrong about right pages, too</h3>

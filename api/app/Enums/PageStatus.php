@@ -3,7 +3,7 @@
 namespace App\Enums;
 
 /**
- * Where a page is. Three steps need a worker (write, check, publish), and each has a waiting state before it.
+ * Where a page is. Four steps need a worker (write, check, draw, publish), and each has a waiting state before it.
  */
 enum PageStatus: string
 {

@@ -381,7 +381,6 @@ final class PipelineTest extends DeskTestCase
         $this->assertSame([4, 0], [$this->times('put-back'), $this->times('taken-over')]);
     }
 
-    /** Two workers look at two pages that read alike, in the same moment. */
     /** In MySQL a DELETE that finds nothing locks the gap in which every other check wants to save its marks. */
     public function test_the_first_check_of_a_text_deletes_nothing(): void
     {
@@ -412,6 +411,7 @@ final class PipelineTest extends DeskTestCase
         $this->assertSame(Prompt::query()->where('version', 1)->value('id'), Draft::query()->sole()->prompt_id);
     }
 
+    /** Two workers look at two pages that read alike, in the same moment. */
     public function test_two_copies_cant_slip_past_each_other(): void
     {
         config(['desk.alike_limit' => 0.45]);

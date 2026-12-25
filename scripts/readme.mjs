@@ -23,8 +23,8 @@ ${checks.hidden === 0 ? "" : `
 ${checks.noMistakes} more turned out to be no mistakes at all and don’t count.
 ${checks.earlier.map((one) => `
 That was round ${checks.round}. In round ${one.round} they found ${one.found} of ${one.hidden} (commit ${one.commit}). Most of the misses were things that the shop
-doesn’t have, slipped into a list: fabric repair, coffee, paying by app. There is a check for that now, and it finds ${one.foundNow} of the same ${one.hidden}.
-But that only shows that it has learned them, so the AI had to hide new ones.
+doesn’t have, slipped into a list: fabric repair, coffee, paying by app. There is a check for that now, and all of them together find ${one.foundNow}
+of the same ${one.hidden}. But that only shows that they have learned them, so the AI had to hide new ones.
 `).join("")}`}
 **Workers killed at random.** ${n(kill.pages)} pages, ${kill.workers} workers, one of them killed every 400 ms. ${kill.database}, queue in ${kill.queue}.
 Whoever takes a page gets a ticket with the next number, and only work with the newest ticket is accepted. Both runs also look for
