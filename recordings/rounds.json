@@ -1,0 +1,29 @@
+{
+ "1": {
+  "atFirst": {
+   "on": "2026-12-25",
+   "commit": "f839a87",
+   "found": 102,
+   "hidden": 129
+  },
+  "noMistakes": {
+   "muar/0": "The fact sheet says “across from the night market”.",
+   "muar/1": "“Per item” is another way to say “a piece”.",
+   "ayer-hitam/0": "The shop does wash shoes. The page had left it out of this list.",
+   "simpang-renggam/2": "The fact sheet says “across the road”.",
+   "labis/2": "“Wet Cat Labis” is the shop’s name on the fact sheet.",
+   "bekok/0": "Bekok is in Johor.",
+   "pagoh/0": "The shop does offer dry cleaning.",
+   "taman-benang-skudai/0": "Skudai is in Johor.",
+   "taman-benang-skudai/1": "“Per pair” is another way to say “a pair”.",
+   "taman-berus-senai/0": "Senai is in Johor.",
+   "taman-lembut-pontian/0": "The fact sheet says “once”, too.",
+   "taman-poket-muar/0": "The shop does offer pickup and delivery.",
+   "taman-payung-segamat/2": "The three parking bays are there. That they are free is only left out.",
+   "taman-sabun-labis/0": "Labis is in Johor.",
+   "taman-jemuran-gelang-patah/2": "The six parking bays are there. That they are free is only left out.",
+   "taman-baldi-pagoh/2": "There is no Wi-Fi. That there is no parking either is only left out.",
+   "taman-wangi-paloh/0": "The shop does offer ironing."
+  }
+ }
+}

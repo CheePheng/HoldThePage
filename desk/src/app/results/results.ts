@@ -19,6 +19,15 @@ const STATES: Record<string, string> = { fine: 'Fine', look: 'Look at it', broke
 /** The watcher's newest result, once it has run on GitHub. The one that was built in may be older. */
 const NEWEST = 'https://raw.githubusercontent.com/CheePHeng/HoldThePage/proof/watch.json';
 
+interface Checks {
+  hidden: number;
+  found: number;
+  noMistakes: number;
+  missed: { before: string; after: string }[];
+  /** Rounds from before: what was found at first, and what is found now that the checks have learned from them. */
+  earlier: { round: number; found: number; hidden: number; foundNow: number }[];
+}
+
 /** Everything that was measured, for people who don't want to take somebody's word for it. */
 @Component({
   selector: 'app-results',
@@ -75,22 +84,28 @@ const NEWEST = 'https://raw.githubusercontent.com/CheePHeng/HoldThePage/proof/wa
           <h2>The check found {{ checks.found }} of {{ checks.hidden }} hidden mistakes</h2>
           <p>
             Good pages say nothing about a check. So we asked an AI to hide three mistakes in every finished page, as small and believable as it could,
-            and tried them one at a time.
+            and tried them one at a time. All of them were read first: {{ checks.noMistakes }} turned out to be no mistake at all and don’t count.
           </p>
+          @for (one of checks.earlier; track one.round) {
+            <h3>The first time, it was {{ one.found }} of {{ one.hidden }}</h3>
+            <p>
+              Most of what the check missed were services that a shop doesn’t have, slipped into the middle of a list. So we wrote a check for those, and
+              now it finds {{ one.foundNow }} of the same {{ one.hidden }}. But that only shows that it has learned them. So the AI had to hide new ones,
+              and the number at the top is about those.
+            </p>
+          }
+          <h3>It was wrong about right pages, too</h3>
           <p>
-            All of them were read first: {{ checks.noMistakes }} turned out to be no mistake at all and don’t count.
-          </p>
-          <h3>Two false alarms</h3>
-          <p>
-            Two pages said “9 machines, 11 dryers”, which was right. The check took the dryers for washers and called it a mistake, and one time the AI then
-            “corrected” the right number to a wrong one. We noticed when we read the held page beside its fact sheet. Now there is a test for it.
+            Two pages said “9 machines, 11 dryers”. The check took the dryers for washers, and one time the AI then “corrected” the right number to a wrong
+            one. Another page said “Washers from RM 5.50 and dryers from RM 1”. The check took RM 5.50 for the price of drying, the AI wrote the same right
+            sentence three times, and the page was held. We noticed when we read the held pages beside their fact sheets. Now there are tests for both.
           </p>
         </div>
         <div>
           <h3>What it missed</h3>
           <ul class="missed typed">
             @for (one of checks.missed; track $index) {
-              <li><s>{{ one.before }}</s> {{ one.after }} <span class="soft">{{ one.what }}</span></li>
+              <li><s>{{ one.before }}</s> {{ one.after }}</li>
             }
           </ul>
         </div>
@@ -238,7 +253,7 @@ const NEWEST = 'https://raw.githubusercontent.com/CheePHeng/HoldThePage/proof/wa
       font-size: 17px;
     }
     h1 {
-      font-size: clamp(30px, 3.300vw, 46px);
+      font-size: clamp(30px, 3.3vw, 46px);
       font-weight: 850;
     }
     section {
@@ -252,7 +267,7 @@ const NEWEST = 'https://raw.githubusercontent.com/CheePHeng/HoldThePage/proof/wa
     }
     h2 {
       margin-bottom: 14px;
-      font-size: clamp(23px, 2.200vw, 30px);
+      font-size: clamp(23px, 2.2vw, 30px);
     }
     h3 {
       margin-top: 22px;
@@ -397,9 +412,6 @@ const NEWEST = 'https://raw.githubusercontent.com/CheePHeng/HoldThePage/proof/wa
       padding-left: 14px;
       border-left: 3px solid var(--red);
     }
-    .missed .soft {
-      display: block;
-    }
 
     @media (max-width: 1000px) {
       section {
@@ -434,7 +446,7 @@ export class Results {
   protected readonly second = this.versions[1]!;
   protected readonly best = this.versions.at(-1)!;
 
-  protected readonly checks = checks as { hidden: number; found: number; noMistakes: number; missed: { before: string; after: string; what: string }[] };
+  protected readonly checks: Checks = checks;
 
   protected readonly kill = kill;
   protected readonly careless = careless;

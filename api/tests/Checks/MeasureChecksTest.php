@@ -30,7 +30,10 @@ final class MeasureChecksTest extends TestCase
             'kluang/v4/1/wrong' => ['answer' => ['mistakes' => [$this->mistake('Call 07-555 9999 and say hello.'), $this->mistake('Call us and say hi.')]]],
             'kluang/v4/1/wrong/2' => ['answer' => ['mistakes' => [$this->mistake('Call us on 07-555 0000.')]]],
         ]));
-        file_put_contents("{$this->folder}/no-mistakes.json", json_encode(['1' => ['kluang/1' => 'The same in other words.']]));
+        file_put_contents("{$this->folder}/rounds.json", json_encode(['1' => [
+            'atFirst' => ['on' => '2026-12-25', 'commit' => 'f839a87', 'found' => 0, 'hidden' => 1],
+            'noMistakes' => ['kluang/1' => 'The same in other words.'],
+        ]]));
     }
 
     protected function tearDown(): void
@@ -46,6 +49,12 @@ final class MeasureChecksTest extends TestCase
         $this->measure(['--round' => 1])->expectsOutputToContain('Round 1: 1 of 1 hidden mistakes found on 1 pages. 1 were none')->assertOk();
 
         $this->assertSame([2, 1, 1], array_values(array_intersect_key($this->written(['--round' => 2]), ['round' => 0, 'hidden' => 0, 'found' => 0])));
+    }
+
+    public function test_an_earlier_round_is_told_with_what_was_found_at_first_and_what_is_found_now(): void
+    {
+        $this->assertSame([['round' => 1, 'on' => '2026-12-25', 'commit' => 'f839a87', 'found' => 0, 'hidden' => 1, 'foundNow' => 1]], $this->written([])['earlier']);
+        $this->assertSame([], $this->written(['--round' => 1])['earlier']);
     }
 
     public function test_a_new_round_gets_mistakes_that_nobody_has_used(): void

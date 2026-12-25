@@ -21,7 +21,11 @@ ${measured.map((one) => `| ${one.version}. ${one.label} | ${one.passed} of ${one
 ${checks.hidden === 0 ? "" : `
 **The checks.** An AI was asked to hide three mistakes in every finished page. The checks found ${checks.found} of ${checks.hidden}.
 ${checks.noMistakes} more turned out to be no mistakes at all and don’t count.
-`}
+${checks.earlier.map((one) => `
+That was round ${checks.round}. In round ${one.round} they found ${one.found} of ${one.hidden} (commit ${one.commit}). Most of the misses were services that a shop doesn’t
+have, slipped into the middle of a list. There is a check for those now, and it finds ${one.foundNow} of the same ${one.hidden}. But that only shows that it
+has learned them, so the AI had to hide new ones.
+`).join("")}`}
 **Workers killed at random.** ${n(kill.pages)} pages, ${kill.workers} workers, one of them killed every 400 ms. ${kill.database}, queue in ${kill.queue}.
 Whoever takes a page gets a ticket with the next number, and only work with the newest ticket is accepted. Both runs also look for
 pages that lost their job, so the tickets are the only difference.${careless.tries > 1 ? ` The run without them is number ${careless.tries}: before it, nothing had happened twice.` : ""}
