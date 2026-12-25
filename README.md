@@ -84,11 +84,12 @@ Each step is a queued job (`app/Jobs`), and any worker may take the next one. Th
   has time for its page nobody else gets it, so a job that comes twice does no harm.
 - **No page without a job** (`pages:rescue`). A worker can die after saving a page and before sending its next job, and a queue can
   lose a job. A scheduled command finds such pages and sends each of them one new job.
-- **Checks** (`app/Checking`). Sixteen small classes read a draft and compare its numbers, names, services and promises with the
-  fact sheet. Each finding knows where in the text it is and, if the fact sheet says so, what would be right. The dashboard marks
-  it and puts the right value in with one click. One mistake stops a page. Remarks about style cost points, and a page needs 75 of
-  100. The checks don't understand a story: if the AI changes what happens in the one that a shop's manager told, none of them
-  notices.
+- **Checks** (`app/Checking`). Seventeen small classes read a draft and compare its numbers, names, services and promises with the
+  fact sheet. Nobody can list everything that a shop doesn't have, so one of them (`Extras`) works the other way round: it knows the
+  words that may stand in a list of what the shop offers, and every other one is a mistake. Each finding knows where in the text it
+  is and, if the fact sheet says so, what would be right. The dashboard marks it and puts the right value in with one click. One
+  mistake stops a page. Remarks about style cost points, and a page needs 75 of 100. The checks don't understand a story: if the AI
+  changes what happens in the one that a shop's manager told, none of them notices.
 - **The AI is a service that fails** (`app/Ai`). Every answer is validated before it is saved. After three failures in a row a circuit
   breaker makes all workers wait, one of them tries again, and the pause doubles each time. Texts and pictures come from different
   models and have a breaker each. A page waits at least twelve hours after its first failed try, then a person decides, or it goes

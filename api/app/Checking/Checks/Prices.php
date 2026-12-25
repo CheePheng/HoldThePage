@@ -13,12 +13,16 @@ use App\Writing\FactSheet;
 /** Every price must be on the fact sheet, and belong to the thing the sentence is about. */
 final class Prices implements Check
 {
-    /** What a price buys, right after it: "per kg", "a piece", "for each load". */
-    private const string UNIT = '/^\s*(?:(?:for )?(?:per|an?|each|every|one)|\/)\s?(kg|kilo(?:gram)?|piece|item|garment|shirt|pair|shoe|trip|load|wash|bag|person|hour|day)\b/i';
+    private const string MEASURE = '(?:kg|kilo(?:gram(?:me)?)?|piece|item|garment|shirt|pair|shoe|trip|way(?! or)|load|wash|bag|set|basket|bundle|person|minute|hour|day)\b';
+
+    /** What a price buys, right after it: "per kg", "a piece", "for each load". Whatever follows a "per" is meant as one: "per suitcase", "per small basket". */
+    private const string UNIT = '/^\s*(?:(?:for )?per (?:(?:[\p{L}-]+ ){0,2}?'.self::MEASURE.'|[\p{L}-]+)|(?:(?:for )?(?:an?|each|every|one)|\/)\s?'.self::MEASURE.')/iu';
 
     /** Other words for the units on the fact sheet. Drying is paid by the minute, so none of these fit. */
     private const array SAME_UNIT = [
-        'per kg' => ['kg', 'kilo', 'kilogram'], 'a piece' => ['piece', 'item', 'garment', 'shirt'], 'a pair' => ['pair'], 'a trip' => ['trip'], 'a load' => ['load', 'wash', 'bag'],
+        'per kg' => 'kg|kilo(?:gram(?:me)?)?', 'a pair' => 'pair', 'a trip' => 'trip|ride|run|visit|pick-?up|collection|delivery',
+        'a load' => 'load|wash|cycle|spin|machine|washer|drum|use|run|go|turn|round|batch|bag|basket|bundle|pile|set',
+        'a piece' => 'piece|item|garment|article|shirt|blouse|dress|skirt|suit|jacket|blazer|coat|gown|robe|uniform|costume|baju|kurung|kebaya|sari|pair of (?:trousers|pants|jeans|shorts)|tie|scarf|sheet|tablecloth|towel|blanket|duvet|cover|curtain',
     ];
 
     /** Beside a price, these are about the service even where they promise nothing: "if you need to iron, it is RM 4". */
@@ -62,10 +66,19 @@ final class Prices implements Check
     private function unit(string $field, string $text, Number $price, array $thing): iterable
     {
         [$what, , $unit] = $thing;
-        if ($unit !== null && preg_match(self::UNIT, substr($text, $price->end()), $match) === 1 && ! in_array(strtolower($match[1]), self::SAME_UNIT[$unit] ?? [], true)) {
+        $after = substr($text, $price->end());
+        if ($unit !== null && preg_match(self::UNIT, $after, $match) === 1 && ! $this->isUnit($unit, $after)) {
             $said = ltrim($match[0]);
             yield Spotted::mistake($field, $text, $price->end() + strlen($match[0]) - strlen($said), $said, "The page says “{$said}” for {$what}. The price is {$unit}.", $unit);
         }
+    }
+
+    /** "Per large load" is a load, and "per cycle of 8 minutes" is paid by the minute. */
+    private function isUnit(string $unit, string $after): bool
+    {
+        return isset(self::SAME_UNIT[$unit])
+            ? preg_match('/^\W*(?:(?!'.self::MEASURE.')[\p{L}-]+ ){0,3}?(?:'.self::SAME_UNIT[$unit].')s?\b/iu', $after) === 1
+            : NumberReader::first(substr($after, 0, 40)) === NumberReader::first($unit);
     }
 
     /**
@@ -166,7 +179,8 @@ final class Prices implements Check
         if ($prices === []) {
             return [];
         }
-        $byTheLoad = preg_match(self::UNIT, substr($sentence, $at + strlen($price->text)), $match) !== 1 || in_array(strtolower($match[1]), self::SAME_UNIT['a load'], true);
+        $after = substr($sentence, $at + strlen($price->text));
+        $byTheLoad = preg_match(self::UNIT, $after) !== 1 || $this->isUnit('a load', $after);
 
         $washing = [];
         preg_match_all(self::WASHING, $sentence, $found, PREG_OFFSET_CAPTURE);

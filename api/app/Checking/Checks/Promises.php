@@ -15,7 +15,7 @@ final class Promises implements Check
         .'|\bgerm[\s-]free\b|\bsaniti[sz](?:e|es|ed|ing)\b|\bhygienic(?:ally)?\b|\beco[\s-]friendly\b|\balways available\b|\bspotless(?:ly)?\b'
         .'|\bthe only (?:laundry|laundromat|shop)\b|\b(?:oldest|newest|busiest) (?:laundry|laundromat|shop)\b|\b(?:family|locally)[\s-](?:run|owned)\b|\bfavou?rite (?:laundry|laundromat)\b/i';
 
-    private const string SOFT = '/\bstate[\s-]of[\s-]the[\s-]art\b|\bhigh[\s-](?:quality|efficiency|performance|capacity)\b|\bpremium\b|\bperfect(?:ly)?\b'
+    public const string SOFT = '/\bstate[\s-]of[\s-]the[\s-]art\b|\bhigh[\s-](?:quality|efficiency|performance|capacity)\b|\bpremium\b|\bperfect(?:ly)?\b'
         .'|\bworld[\s-]class\b|\b(?:super |very )?affordable\b|\bwell[\s-]maintained\b|\bmodern\b|\bpowerful\b|\bprofessional(?:ly)?\b|\bfresh(?:ly)? and clean\b'
         .'|\bclean(?=,? (?:and |modern|friendly|cos|coz|comfortable|safe|bright|space|shop|place|environment|experience))|\bco[sz]y\b|\bhigh[\s-](?:speed|powered|end)\b'
         .'|\bheavy[\s-]duty\b|\bspeciali[sz]ed\b|\bexpert(?:ly|s)?\b|\breliable\b|\befficient(?:ly)?\b|\bcomfortabl[ey]\b|\bfriendly\b(?! (?:cat|shop cat|resident|feline))|\bconvenien(?:t|tly|ce)\b|\bquality\b/i';

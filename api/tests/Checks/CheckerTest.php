@@ -120,6 +120,14 @@ final class CheckerTest extends TestCase
 
         yield 'the only one' => ['We are the only laundry in Kluang.', 'the only laundry', null, 'promises'];
         yield 'a family' => ['We are a family-run shop.', 'family-run', null, 'promises'];
+
+        yield 'something new beside the services' => ['Wash and fold and fabric repair are also provided at RM 4 per kg.', 'fabric repair', null, 'extras'];
+        yield 'something new at the end of a list' => ['We have 12 washers, free Wi-Fi, and a coffee corner for everybody.', 'coffee corner', null, 'extras'];
+        yield 'something new with a price' => ['Wash and fold is RM 4 per kg and steam cleaning is RM 5 a load.', 'steam cleaning', null, 'extras'];
+        yield 'a new way to pay' => ['We accept coins, e-wallets, and bank transfers.', 'bank transfers', null, 'extras'];
+        yield 'cash is more than coins' => ['We accept coins, e-wallets, and cash.', 'cash', null, 'offers'];
+        yield 'a fee for paying' => ['You can pay by e-wallet for a small fee.', 'for a small fee', null, 'offers'];
+        yield 'a price for a unit nobody knows' => ['Wash and fold costs RM 4 per full basket.', 'per full basket', 'per kg', 'prices'];
     }
 
     #[DataProvider('fine')]
@@ -207,6 +215,9 @@ final class CheckerTest extends TestCase
         yield 'a hassle-free pickup' => ['We offer hassle-free pickup.', Sheets::kluang(['services' => ['pickup' => ['name' => 'Pickup and delivery', 'unit' => 'a trip', 'sen' => 500]]])];
         yield 'when it suits you' => ['Come whenever it suits you best.', $sheet];
         yield 'somebody folds' => ['Too busy to DIY? Let our team do the folding.', $sheet];
+        yield 'everything on the sheet in one list' => ['We offer washers, dryers, wash and fold, four parking bays, free Wi-Fi and a cat.', $sheet];
+        yield 'what else comes with washing' => ['There is room for you and your basket, and plenty of time for the wet market.', $sheet];
+        yield 'both ways to pay' => ['We accept coins and e-wallets, and there is no extra fee.', $sheet];
     }
 
     /** @return iterable<string, array{string, string, bool, FactSheet}> */

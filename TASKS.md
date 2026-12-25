@@ -17,6 +17,10 @@ What works, what was decided and why, and what is next. Newest decisions first.
 
 ## Decisions
 
+- **One check knows what may be on a page, not what may not** (`Checks/Extras.php`). Nobody can list everything a shop doesn't have.
+  So in a list of what the shop offers or takes, every word has to be on its fact sheet or among a few hundred ordinary ones. The
+  price is a false alarm when a page uses a harmless word that isn't among them. Then the word goes into `Checking/Vocabulary.php`,
+  with a sentence in `tests/Checks/sentences.jsonl`.
 - **A storm beside the kill test** (`tests/Desk/StormTest.php`). The kill test runs real processes, but only sees what happens
   often. The storm stops everybody after every query, so it also finds what rarely happens, and the same seed plays it again. That
   is why the random waits of the jobs come from `mt_rand`: `random_int` can't be repeated.

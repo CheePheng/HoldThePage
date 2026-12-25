@@ -143,7 +143,7 @@ final class Proof
         [$sentence, $start] = self::sentence($text, $at);
         [$before, $after] = self::around($text, $at, $length);
         if (preg_match('/^[^,;:.?]{0,40}(?:(?:\bnot|n[’\']t)\b(?! (?:an? )?(?:problem|issue|only))|\b(?:unavailable|no use|lack)\b)|^\s*[:–-]\s*(?:none|no)\b/iu', $after) === 1
-            || preg_match('/^\?\s+(?:no|none|not|sorry|there (?:is|are) (?:no|none))\b/i', substr($text, $at + $length)) === 1
+            || preg_match('/^\?\s+(?:no|none|not|never|sorry|there (?:is|are) (?:no|none))\b/i', substr($text, $at + $length)) === 1
             || preg_match('/\b(?:what \w+ (?:don|won|doesn)[’\']t (?:have|find|offer|get)|missing)\b[^.;:]*:[^.;:]*$/iu', $before) === 1) {
             return true;
         }

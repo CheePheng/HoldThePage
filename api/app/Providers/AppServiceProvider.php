@@ -85,6 +85,7 @@ final class AppServiceProvider extends ServiceProvider
             'nearby' => new Checks\Nearby,
             'cat' => new Checks\Cat,
             'names' => new Checks\Names,
+            'extras' => new Checks\Extras,
             'promises' => new Checks\Promises,
             'copies' => $app->make(Checks\Copies::class),
             'basics' => new Checks\Basics,
