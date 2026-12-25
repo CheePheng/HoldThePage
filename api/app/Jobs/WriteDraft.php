@@ -61,6 +61,7 @@ final class WriteDraft implements ShouldQueue
             $page = Page::query()
                 ->with(['prompt', 'latestDraft.findings', 'shop' => ['client', 'washers', 'services']])
                 ->findOrFail($this->pageId);
+            $promptId = $page->prompt_id;
             $sheet = FactSheet::of($page->shop);
             $result = $sheet->gaps()[0] ?? $writer->write($this->brief($page, $sheet));
         } catch (AiUnavailable $e) {
@@ -75,7 +76,7 @@ final class WriteDraft implements ShouldQueue
             throw $e;
         }
 
-        $desk->handIn($ticket, fn (Page $page) => $result instanceof Gap ? $this->askFirst($page, $result) : $this->save($page, $result));
+        $desk->handIn($ticket, fn (Page $page) => $result instanceof Gap ? $this->askFirst($page, $result) : $this->save($page, $result, $promptId));
     }
 
     public function failed(?Throwable $why): void
@@ -102,12 +103,13 @@ final class WriteDraft implements ShouldQueue
         );
     }
 
-    private function save(Page $page, WrittenDraft $written): void
+    /** @param int $promptId the instructions the AI got. The page may have other ones by now. */
+    private function save(Page $page, WrittenDraft $written, int $promptId): void
     {
         $number = $page->drafts_written + 1;
         $page->drafts()->create([
             'number' => $number,
-            'prompt_id' => $page->prompt_id,
+            'prompt_id' => $promptId,
             'written_by' => $written->model,
             'copy' => $written->copy->jsonSerialize(),
             'tokens_in' => $written->tokensIn,

@@ -66,9 +66,12 @@ final class CheckDraft implements ShouldQueue
         // Whoever wrote it: without this fact it can't be right.
         $missing = ($sheet->gaps()[0] ?? null)?->why;
         $desk->handIn($ticket, function (Page $page) use ($draft, $verdict, $missing, $ticket): void {
+            // A text is checked again when the client's answer about a missing fact is in. Without old marks nothing is deleted:
+            // in MySQL that would lock the gap where other workers save theirs.
+            if ($draft->score !== null) {
+                $draft->findings()->delete();
+            }
             $draft->update(['score' => $verdict->score]);
-            // A text is checked again when the client's answer about a missing fact is in.
-            $draft->findings()->delete();
             $draft->findings()->createMany($verdict->rows());
 
             $next = $missing === null ? $this->decide($page, $draft, $verdict) : PageStatus::Held;

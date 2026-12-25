@@ -2,7 +2,6 @@
 
 namespace Tests\Desk;
 
-use App\Ai\AiBreaker;
 use App\Checking\Check;
 use App\Checking\Checker;
 use App\Checking\Checks\Copies;
@@ -14,15 +13,20 @@ use App\Jobs\DrawPicture;
 use App\Jobs\PublishPage;
 use App\Jobs\WriteDraft;
 use App\Models\Draft;
+use App\Models\Page;
 use App\Models\Photo;
+use App\Models\Prompt;
 use App\Models\Publication;
 use App\Models\Shop;
 use App\Publishing\HttpPress;
 use App\Repositories\PageRepository;
+use App\Support\Breaker;
 use Closure;
 use Illuminate\Console\Scheduling\Event as Scheduled;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Queue\Queue;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Http\Client\Events\RequestSending;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -133,7 +137,7 @@ final class PipelineTest extends DeskTestCase
 
     public function test_the_pause_grows_but_never_past_its_limit(): void
     {
-        $breaker = new AiBreaker(Cache::store('array'), limit: 3, pause: 10, longestPause: 25);
+        $breaker = new Breaker(Cache::store('array'), limit: 3, pause: 10, longestPause: 25);
         $pauses = [];
         for ($failure = 1; $failure <= 6; $failure++) {
             $breaker->failed();
@@ -143,6 +147,18 @@ final class PipelineTest extends DeskTestCase
         $this->assertSame([0, 0, 10, 20, 25, 25], $pauses);
         $breaker->answered();
         $this->assertSame(0, $breaker->wait());
+    }
+
+    /** An AI whose free answers are used up says "come back in an hour". */
+    public function test_a_long_pause_isnt_forgotten(): void
+    {
+        $breaker = $this->app->make(Breaker::class);
+        foreach (range(1, 3) as $_) {
+            $breaker->failed(3600);
+        }
+        $this->travel(50)->minutes();
+
+        $this->assertGreaterThan(500, $breaker->wait());
     }
 
     public function test_a_timeout_is_tried_again(): void
@@ -192,6 +208,22 @@ final class PipelineTest extends DeskTestCase
         $this->assertSame(['johor-bahru-r1'], $this->world->orders);
     }
 
+    /** It takes 20 seconds to hear nothing, and finished pages go before new ones. */
+    public function test_a_website_that_hangs_doesnt_stop_the_writing(): void
+    {
+        $this->shops(12);
+        $this->world->errors = array_fill(0, 1000, 503);
+        Event::listen(RequestSending::class, fn (RequestSending $sending) => $this->travel(str_contains($sending->request->url(), 'press.test') ? 20 : 5)->seconds());
+        $this->desk('boss')->start(...range(1, 12));
+        $until = now()->addMinutes(10);
+        while (now()->isBefore($until)) {
+            $this->work(jobs: 1);
+            $this->travel(1)->seconds();
+        }
+
+        $this->assertSame(12, Page::query()->where('drafts_written', '>', 0)->count());
+    }
+
     public function test_a_page_that_stops_every_worker_is_held(): void
     {
         $this->shops();
@@ -212,7 +244,7 @@ final class PipelineTest extends DeskTestCase
     {
         $this->shops(2);
         $this->page()->shop()->firstOrFail()->washers()->where('kg', 18)->update(['price_sen' => null]);
-        $breaker = $this->app->make(AiBreaker::class);
+        $breaker = $this->app->make(Breaker::class);
         foreach (range(1, 3) as $_) {
             $breaker->failed();
         }
@@ -232,7 +264,7 @@ final class PipelineTest extends DeskTestCase
     public function test_a_refusal_is_an_answer_too(): void
     {
         $this->shops();
-        $breaker = $this->app->make(AiBreaker::class);
+        $breaker = $this->app->make(Breaker::class);
         foreach (range(1, 3) as $_) {
             $breaker->failed();
         }
@@ -269,7 +301,7 @@ final class PipelineTest extends DeskTestCase
         $this->work();
 
         $this->assertCount(3, $this->world->wishes);
-        $this->assertNotNull($this->app->make(AiBreaker::class)->of('pictures')->pausedUntil());
+        $this->assertNotNull($this->app->make(Breaker::class)->of('pictures')->pausedUntil());
     }
 
     public function test_texts_are_written_while_the_ai_for_pictures_is_down(): void
@@ -350,6 +382,36 @@ final class PipelineTest extends DeskTestCase
     }
 
     /** Two workers look at two pages that read alike, in the same moment. */
+    /** In MySQL a DELETE that finds nothing locks the gap in which every other check wants to save its marks. */
+    public function test_the_first_check_of_a_text_deletes_nothing(): void
+    {
+        $this->shops();
+        $this->desk('boss')->start(1);
+        $this->work(jobs: 1);
+        $deleted = [];
+        DB::listen(function (QueryExecuted $asked) use (&$deleted): void {
+            if (preg_match('/^delete from .findings/', $asked->sql) === 1) {
+                $deleted[] = $asked->sql;
+            }
+        });
+        $this->work(jobs: 1);
+
+        $this->assertSame([PageStatus::Approved, []], [$this->page()->status, $deleted]);
+    }
+
+    public function test_a_draft_knows_the_instructions_it_was_written_with(): void
+    {
+        $this->shops();
+        Artisan::call('pages:start', ['--prompt' => 1]);
+        // Somebody chooses other instructions while the AI is being asked.
+        $this->rightAfter('/from .prompts/', fn () => Page::query()->update(['prompt_id' => Prompt::query()->where('version', 4)->value('id')]));
+        $this->work(jobs: 1);
+
+        $told = data_get($this->world->asked[0], 'messages.0.content');
+        $this->assertSame(Prompt::query()->where('body', $told)->value('id'), Draft::query()->sole()->prompt_id);
+        $this->assertSame(Prompt::query()->where('version', 1)->value('id'), Draft::query()->sole()->prompt_id);
+    }
+
     public function test_two_copies_cant_slip_past_each_other(): void
     {
         config(['desk.alike_limit' => 0.45]);
@@ -559,7 +621,7 @@ final class PipelineTest extends DeskTestCase
         $this->desk('boss')->start(1);
         for ($hour = 0; $hour < 30; $hour++) {
             foreach (range(1, 3) as $_) {
-                $this->app->make(AiBreaker::class)->failed();
+                $this->app->make(Breaker::class)->failed();
             }
             $this->work();
             $this->travel(1)->hours();

@@ -2,11 +2,11 @@
 
 namespace Tests\Api;
 
-use App\Ai\AiBreaker;
 use App\Enums\PageStatus;
 use App\Models\Page;
 use App\Models\PageEvent;
 use App\Models\Shop;
+use App\Support\Breaker;
 use App\Writing\FactSheet;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Pagination\Cursor;
@@ -144,7 +144,7 @@ final class ApiTest extends DeskTestCase
         $this->assertNull($until());
 
         foreach ($pauses as $what => $seconds) {
-            $breaker = $this->app->make(AiBreaker::class)->of($what);
+            $breaker = $this->app->make(Breaker::class)->of($what);
             $breaker->failed();
             $breaker->failed();
             $breaker->failed($seconds);

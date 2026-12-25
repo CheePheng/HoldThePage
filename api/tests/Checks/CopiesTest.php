@@ -35,6 +35,16 @@ final class CopiesTest extends TestCase
         $this->assertSame(['85% of this page is word for word the page for Wet Cat Johor Bahru.'], array_column($verdict->mistakes(), 'message'));
     }
 
+    /** The whole intro is marked for it, and that place may be taken. */
+    public function test_a_word_of_praise_in_its_intro_doesnt_hide_a_copy(): void
+    {
+        $answer = World::rightPage($this->sheet(2)->toText());
+        $answer['intro'] .= ' It is a modern shop.';
+        $verdict = $this->app->make(Checker::class)->check(new Proof(PageCopy::fromArray($answer), $this->sheet(2), 2));
+
+        $this->assertSame(['copies'], array_column($verdict->mistakes(), 'check'));
+    }
+
     public function test_a_page_in_its_own_words_is_not(): void
     {
         $verdict = $this->app->make(Lookalikes::class)->closest(new Proof(PageCopy::fromArray([

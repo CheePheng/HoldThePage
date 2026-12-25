@@ -2,7 +2,6 @@
 
 namespace App\Providers;
 
-use App\Ai\AiBreaker;
 use App\Ai\AiService;
 use App\Checking\Checker;
 use App\Checking\Checks;
@@ -15,6 +14,7 @@ use App\Pictures\Painter;
 use App\Pictures\VisionChat;
 use App\Publishing\HttpPress;
 use App\Publishing\Press;
+use App\Support\Breaker;
 use App\Support\BrowserHttp;
 use App\Support\BrowserWorker;
 use App\Watching\Probes;
@@ -49,7 +49,7 @@ final class AppServiceProvider extends ServiceProvider
             max(0, self::retryAfter() - 2),
         ));
 
-        $this->app->bind(AiBreaker::class, fn (Application $app) => new AiBreaker(
+        $this->app->bind(Breaker::class, fn (Application $app) => new Breaker(
             $app->make('cache')->store(),
             config('desk.ai.failures_before_pause'),
             config('desk.ai.pause'),

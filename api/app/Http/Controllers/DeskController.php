@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Ai\AiBreaker;
 use App\Desk\Desk;
 use App\Enums\PageStatus;
 use App\Http\Resources\EventLine;
@@ -10,6 +9,7 @@ use App\Http\Resources\PageRow;
 use App\Models\Page;
 use App\Models\Prompt;
 use App\Repositories\PageRepository;
+use App\Support\Breaker;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -21,7 +21,7 @@ final class DeskController extends Controller
      *
      * A board starts over when it missed too much, and when it has seen an event that isn't there.
      */
-    public function show(Request $request, PageRepository $pages, AiBreaker $breaker): JsonResponse
+    public function show(Request $request, PageRepository $pages, Breaker $breaker): JsonResponse
     {
         $since = max(0, $request->integer('since'));
         // The pages last: what is saved while all this is read then shows up again next time, instead of never.

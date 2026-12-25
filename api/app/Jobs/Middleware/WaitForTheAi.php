@@ -2,17 +2,17 @@
 
 namespace App\Jobs\Middleware;
 
-use App\Ai\AiBreaker;
 use App\Ai\AiService;
 use App\Ai\AiUnavailable;
 use App\Jobs\DrawPicture;
 use App\Jobs\WriteDraft;
+use App\Support\Breaker;
 use Closure;
 
 /** Sends a job back to the queue for a while when the AI doesn't answer, instead of failing it. */
 final readonly class WaitForTheAi
 {
-    public function __construct(private AiBreaker $breaker, private AiService $ai) {}
+    public function __construct(private Breaker $breaker, private AiService $ai) {}
 
     /** @param Closure(WriteDraft|DrawPicture): void $next */
     public function handle(WriteDraft|DrawPicture $job, Closure $next): void

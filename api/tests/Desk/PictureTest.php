@@ -2,7 +2,6 @@
 
 namespace Tests\Desk;
 
-use App\Ai\AiBreaker;
 use App\Desk\Desk;
 use App\Enums\PageStatus;
 use App\Jobs\DrawPicture;
@@ -10,6 +9,7 @@ use App\Pictures\Coat;
 use App\Pictures\Picture;
 use App\Pictures\Seen;
 use App\Pictures\Wish;
+use App\Support\Breaker;
 use Illuminate\Contracts\Queue\Queue;
 use Illuminate\Queue\TimeoutExceededException;
 use Illuminate\Support\Facades\Http;
@@ -156,7 +156,7 @@ final class PictureTest extends DeskTestCase
         $this->assertSame(PageStatus::Drawn, $this->page()->status);
         $this->page()->moveTo(PageStatus::Approved)->save();
         $this->desk('boss')->sendOn($this->page());
-        $breaker = $this->app->make(AiBreaker::class)->of('pictures');
+        $breaker = $this->app->make(Breaker::class)->of('pictures');
         foreach (range(1, 3) as $_) {
             $breaker->failed(300);
         }

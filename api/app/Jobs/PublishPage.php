@@ -10,6 +10,7 @@ use App\Publishing\PageTemplate;
 use App\Publishing\Press;
 use App\Publishing\PressOrder;
 use App\Publishing\PressUnavailable;
+use App\Support\Breaker;
 use DateTimeInterface;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -52,10 +53,20 @@ final class PublishPage implements ShouldQueue
         return [app(KeepTheJob::class)];
     }
 
-    public function handle(Desk $desk, Press $press, PageTemplate $template, Filesystem $files): void
+    public function handle(Desk $desk, Press $press, PageTemplate $template, Filesystem $files, Breaker $breaker): void
     {
+        // Finished pages go before new ones. So when the website hangs, all workers would wait for it and nobody would write.
+        $website = $breaker->of('website');
+        $wait = $website->wait();
+        if ($wait > 0) {
+            $this->release($wait + mt_rand(0, 2));
+
+            return;
+        }
         $ticket = $desk->take($this->pageId, PageStatus::Publishing);
         if ($ticket === null) {
+            $website->notAsked();
+
             return;
         }
 
@@ -65,12 +76,15 @@ final class PublishPage implements ShouldQueue
             $html = $template->render($page, $photo);
             $order = new PressOrder(slug: $page->shop->slug, revision: $desk->revisionFor($ticket, $html), html: $html);
             $receipt = $press->publish($order);
+            $website->answered();
         } catch (PressUnavailable $e) {
+            $website->failed();
             $desk->putBack($ticket, $e->getMessage());
             $this->release(mt_rand(2, 5) * min(12, $this->attempts()));
 
             return;
         } catch (Throwable $e) {
+            $website->notAsked();
             $desk->putBack($ticket, GaveUp::because($e, 'The website'));
             throw $e;
         }
