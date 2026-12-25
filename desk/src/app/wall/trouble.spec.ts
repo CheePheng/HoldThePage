@@ -199,6 +199,21 @@ describe('Trouble', () => {
     expect(onEvent.size).toBe(1);
   });
 
+  it('waits for the failures of this outage, and not for a pause that the last one left behind', async () => {
+    const { trouble, texts, aiPausedUntil, happens, log } = setUp(['muar', 'labis', 'kluang', 'segamat'].map((slug) => page(slug, 'waiting')));
+    aiPausedUntil.set(Date.now() / 1000 - 60);
+    void trouble.start('outage');
+    await wait(15_000);
+    expect(texts().map((step) => step[0]).join('')).toBe('xooo');
+    aiPausedUntil.set(Date.now() / 1000 + 10);
+    await wait(12_000);
+    expect(texts().map((step) => step[0]).join('')).toBe('xxxo');
+    expect(log).toEqual(['outage true', 'outage false']);
+    happens('muar', 'written');
+    expect(texts().at(-1)).toBe('x The AI is back, and every page that waited goes on. None was lost');
+    expect(trouble.isOver()).toBe(true);
+  });
+
   it('switches the AI on again, even when the next story is chosen while it goes off', async () => {
     const { trouble, log, engine, texts } = setUp(['muar', 'labis', 'kluang', 'segamat'].map((slug) => page(slug, 'waiting')));
     void trouble.start('outage');

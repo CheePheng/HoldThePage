@@ -108,12 +108,13 @@ export class Trouble {
   }
 
   private async outage(): Promise<void> {
-    this.show('The AI service is down', 'After three failed requests, all workers stop asking', 'Every few seconds one of them tries again', 'The AI is back, and the work goes on');
+    this.show('The AI service is down', 'After three failures in a row, no worker asks that AI any more', 'Every few seconds one of them tries again', 'The AI is back, and the work goes on');
     this.tick(0);
     let pausedSince: number | null = null;
     let isBack = false;
     const timer = setInterval(() => {
-      if (pausedSince === null && this.desk.aiPausedUntil() !== null) {
+      // The last outage may have left a pause behind that is long over.
+      if (pausedSince === null && (this.desk.aiPausedUntil() ?? 0) * 1000 > Date.now()) {
         pausedSince = Date.now();
         this.tick(1);
       }
