@@ -26,7 +26,7 @@ in the demo are recordings of real models.
 
 <!-- results: written by scripts/readme.mjs -->
 
-Measured on 26 December 2026 by [a test run on GitHub](https://github.com/CheePheng/HoldThePage/actions/runs/51845181797). The tests on GitHub measure all of it again after every push and keep the
+Measured on 26 December 2026 by [a test run on GitHub](https://github.com/CheePheng/HoldThePage/actions/runs/51851425391). The tests on GitHub measure all of it again after every push and keep the
 results on the [`proof` branch](https://github.com/CheePheng/HoldThePage/tree/proof). The live page is built with those.
 
 **Better instructions.** The same AI wrote a first draft for all 48 shops, once with each version of its instructions.
@@ -51,10 +51,10 @@ pages that lost their job, so the tickets are the only difference.
 
 | | With tickets | Without |
 |---|---|---|
-| Workers killed | 268 | 195 |
-| Late workers turned away | 22 | 0 |
-| Pages with two first drafts | 0 | 4 |
-| Pages that went online twice | 0 | 4 |
+| Workers killed | 212 | 241 |
+| Late workers turned away | 26 | 0 |
+| Pages with two first drafts | 0 | 12 |
+| Pages that went online twice | 0 | 12 |
 | Pages lost | 0 | 0 |
 
 **200,000 pages in the database.** What MySQL 8.4.13 reads for each question, and how long it takes. The dashboard asks the first four.
@@ -65,14 +65,14 @@ The others are about a list for clients with more pages than fit on a wall. The 
 | The wall opens: the first 500 pages with their shops and pictures | 1,971 | 1.99 ms |
 | The wall opens: the newest lines of the history | 101 | 0.06 ms |
 | While it is open: what is new | 138 | 0.18 ms |
-| Every time: how many pages are in each state | 200,002 | 43 ms |
+| Every time: how many pages are in each state | 200,002 | 42 ms |
 | A list of the pages online, newest first, 50 a screen | 204 | 0.4 ms |
-| The same without its index | 200,156 | 147 ms |
-| Screen 3,600 of that list, with a cursor | 205 | 0.42 ms |
-| The same with an offset | 180,204 | 291 ms |
+| The same without its index | 200,156 | 134 ms |
+| Screen 3,600 of that list, with a cursor | 205 | 0.5 ms |
+| The same with an offset | 180,204 | 325 ms |
 
-MySQL can add an index while people save: the longest save took 37.3 ms. If it has to copy the table, as some other
-changes do, nobody can save for 1.8 seconds.
+MySQL can add an index while people save: the longest save took 76.1 ms. If it has to copy the table, as some other
+changes do, nobody can save for 2.1 seconds.
 
 <!-- /results -->
 

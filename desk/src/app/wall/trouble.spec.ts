@@ -173,6 +173,16 @@ describe('Trouble', () => {
     expect(texts()[2]).toBe('x Worker 2 started again and took muar over');
   });
 
+  it.each(['published', 'held'] as const)('says so when nobody was free before the frozen worker woke up, and the page is %s', async (end) => {
+    const { trouble, workers, happens, texts, onEvent } = setUp(['muar', 'labis', 'kluang', 'segamat'].map((slug) => page(slug, 'writing')));
+    workers.set([asking(1, 'muar/v3/1')]);
+    void trouble.start('freeze');
+    await wait();
+    happens('muar', end);
+    expect(texts()).toEqual(['x Worker 1 froze while it was working on muar', 'x No other worker was free in time. Worker 1 woke up and handed in its work. It counted: the page was still its page']);
+    expect([trouble.isOver(), onEvent.size]).toEqual([true, 0]);
+  });
+
   it('has pages written once more when the others only wait for their picture, or got done without it', async () => {
     const { trouble, pages, log } = setUp([...['muar', 'labis', 'kluang', 'segamat'].map((slug) => page(slug, 'approved', 1)), page('pontian', 'live', 1)]);
     void trouble.start('kill');

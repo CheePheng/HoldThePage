@@ -102,6 +102,11 @@ export class Trouble {
       }
       if (event.what === 'refused') this.tick(3, `${who} woke up and handed in its work. It was refused: the page is no longer its page`);
       const last = this.steps().length - 1;
+      // The queue gives the page away after 8 seconds, but the sleeper wakes up after 11. On a slow phone nobody may be free in between.
+      if (kind === 'freeze' && !this.steps()[1]?.done && (event.what === 'published' || event.what === 'held')) {
+        this.end(`No other worker was free in time. ${who} woke up and handed in its work. It counted: the page was still its page`, true);
+        return;
+      }
       if (event.what === 'published') this.tick(last, kind === 'kill' ? `${name} is online. Nothing was lost` : `${name} went online once, not twice`);
       if (event.what === 'held') this.tick(last, `${name} got as far as its check. It is held because of what it says, not because of the worker`);
     });

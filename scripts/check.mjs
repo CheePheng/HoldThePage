@@ -120,15 +120,19 @@ const checks = {
       window.hurt = [];
       window.engine.addEventListener("message", ({ data }) => ["dead", "frozen"].includes(data.news?.state) && window.hurt.push(data.news.state));
     });
+    const steps = () => page.locator("app-what-if ol li").allInnerTexts();
+    const hurt = [];
     for (const [question, time] of [["a worker dies in the middle of a page?", 30_000], ["a worker freezes, and wakes up too late?", 40_000]]) {
       await page.locator("app-what-if button", { hasText: question }).dblclick();
       await trouble(question, time);
+      hurt.push(await page.evaluate(() => window.hurt.splice(0).join(", ")));
+      // On a slow machine nobody may be free before the frozen worker wakes up. The story says so. Then it is played once more.
+      for (let i = 0; i < 3 && (await steps()).at(-1).includes("No other worker was free"); i++) await trouble(question, time);
     }
-    const hurt = await page.evaluate(() => window.hurt.join(", "));
-    expect(hurt === "dead, frozen", `one worker died and one froze: ${hurt}`);
-    const steps = await page.locator("app-what-if ol li").allInnerTexts();
-    expect(steps.some((step) => step.includes("refused")), "the late worker is refused");
-    expect(steps.at(-1).includes("once, not twice"), "the page went online once");
+    expect(hurt.join(", ") === "dead, frozen", `one worker died and one froze: ${hurt.join(", ")}`);
+    const story = await steps();
+    expect(story.some((step) => step.includes("refused")), `the late worker is refused: ${story.join(" / ")}`);
+    expect(story.at(-1).includes("once, not twice"), `the page went online once: ${story.at(-1)}`);
     const tickets = await ticketProblems(page);
     expect(tickets.length === 0, `no ticket is used twice: ${tickets.slice(0, 5).join(", ")} (${tickets.length})`);
     await page.screenshot({ path: picture("trouble"), fullPage: true });
@@ -407,6 +411,8 @@ async function run(name) {
   const trouble = async (question, timeout) => {
     const row = page.locator("app-what-if li", { hasText: question }).first();
     await row.getByRole("button").click();
+    // Until the next frame, the story before this one is still there, and it has an end.
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve))));
     await row.getByText("Try it again").waitFor({ timeout: ms(timeout) }).catch(async () => {
       throw new Error(`"${question}" stopped at: ${JSON.stringify(await row.locator("ol li").evaluateAll((all) => all.map((one) => `${one.className} ${one.textContent}`)))}`);
     });
