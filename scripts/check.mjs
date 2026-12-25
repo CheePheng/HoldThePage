@@ -88,7 +88,8 @@ const checks = {
     await page.screenshot({ path: picture("missing"), fullPage: true });
     const price = page.getByLabel("Price in RM");
     await price.fill("cheap");
-    await page.getByRole("button", { name: /^Save it/ }).click();
+    // With the keyboard: Safari doesn't move it to a button that is clicked with a mouse.
+    await page.getByRole("button", { name: /^Save it/ }).press("Enter");
     await page.getByText("A price looks like 8 or 8.50.").waitFor();
     expect(await hasFocus(page.getByRole("button", { name: /^Save it/ })), "a refusal leaves the keyboard where it was");
     await price.fill("9");
@@ -243,9 +244,9 @@ const checks = {
       ["The same without signing in", 401, /Unauthenticated/], ["Work on an old copy", 409, /This page/],
     ]) {
       await page.getByRole("button", { name: question }).click();
-      await page.locator("app-ask .numbers").waitFor();
+      const fits = await page.locator("app-ask pre", { hasText: answer }).waitFor({ timeout: ms(10_000) }).then(() => true, () => false);
+      expect(fits, `${question}: the answer fits`);
       expect((await page.locator("app-ask .numbers b").innerText()) === String(status), `${question}: ${status}`);
-      expect(answer.test(await page.locator("app-ask pre").innerText()), `${question}: the answer fits`);
     }
     await page.getByRole("button", { name: "One page with everything about it" }).click();
     await page.locator("app-ask summary").click();
@@ -306,8 +307,9 @@ const checks = {
       const isHonest = await page.waitForFunction(() => !/Starting PHP|still starting|in your browser…/.test(document.querySelector("main").innerText), null, { timeout: ms(2000) }).then(() => true, () => false);
       expect(isHonest, `/${hash} doesn't claim to be starting`);
     }
-    await page.unroute("**/app.json*.gz");
     await page.goto(`${site.url}/#/page/1`);
+    await message.getByText("The demo didn’t load completely").waitFor();
+    await page.unroute("**/app.json*.gz");
     await page.getByRole("button", { name: "Try again" }).click();
     await page.getByRole("heading", { name: "Johor Bahru" }).waitFor();
     expect(await message.count() === 0, "the message is gone");

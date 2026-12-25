@@ -163,6 +163,11 @@ jobs:
         env:
           BROWSER: chrome
           PATIENCE: "3"
+      - name: Play it (Safari's engine)
+        run: npx playwright-core install --with-deps webkit && npm run check
+        env:
+          BROWSER: webkit
+          PATIENCE: "3"
       - name: Keep the pictures of what went wrong
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
