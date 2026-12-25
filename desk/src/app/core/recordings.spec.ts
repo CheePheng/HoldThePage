@@ -1,5 +1,5 @@
 import { plantable } from '../../../../engine/src/plants';
-import { find, missing, type Recording } from '../../../../engine/src/recordings';
+import { find, forTheBrowser, missing, type Recording } from '../../../../engine/src/recordings';
 
 /** The engine runs in a Web Worker and is built on its own. What is only logic is tested here, with the dashboard. */
 const draft = (body = 'The 12 kg washer is RM 6.50 a load.', more: Partial<Recording> = {}): Recording => ({ model: 'Gemma', ms: 9000, answer: { title: 'Muar', sections: [{ heading: 'Prices', body }] }, ...more });
@@ -52,6 +52,16 @@ describe('find', () => {
 
   it('has nothing for a shop that was never recorded, and doesn’t show a refused picture again', () => {
     for (const key of ['labis/v4/1', 'labis/v4/2/new', 'labis/cat/1', 'muar/cat/2', 'muar/cat/2/look']) expect(find(recordings, key)).toBeUndefined();
+  });
+});
+
+describe('forTheBrowser', () => {
+  it('leaves out the hidden mistakes, and what only the recorder needs', () => {
+    const kept = { hash: '354aa1b972d71e0e', at: '2026-12-25T07:36Z' };
+    const hidden = { ...draft(), ...kept, answer: { mistakes: [] } };
+    expect(forTheBrowser({
+      'muar/v4/1': { ...draft(), ...kept }, 'muar/v4/1/wrong': hidden, 'muar/v4/1/wrong/2': hidden, 'muar/v4/2': { ...corrected, ...kept }, 'muar/cat/1': { ...picture, ...kept },
+    })).toEqual({ 'muar/v4/1': draft(), 'muar/v4/2': corrected, 'muar/cat/1': picture });
   });
 });
 

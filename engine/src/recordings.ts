@@ -25,5 +25,9 @@ export function find(recordings: Recordings, key: string): Recording | undefined
   return earlier && { ...earlier, model: `${earlier.model} (played again)` };
 }
 
+/** What visitors download: without the hidden mistakes that test the checks, and without what only the recorder needs. */
+export const forTheBrowser = (recordings: Record<string, Recording & { hash?: string; at?: string }>): Recordings =>
+  Object.fromEntries(Object.entries(recordings).filter(([key]) => !key.includes("/wrong")).map(([key, { hash, at, ...recording }]) => [key, recording]));
+
 /** What the AI service says when there is nothing to play. The desk shows it to people. */
 export const missing = (key: string) => ({ error: { message: `no ${isPicture(key) ? "picture" : "draft"} was recorded for this shop` } });

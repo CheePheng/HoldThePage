@@ -1,6 +1,7 @@
-import { readdirSync, rmSync } from "node:fs";
+import { readdirSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { defineConfig } from "vite";
+import { forTheBrowser } from "./src/recordings";
 
 const out = join(import.meta.dirname, "../desk/public/engine");
 
@@ -25,6 +26,10 @@ export default defineConfig({
     },
   },
   plugins: [
+    {
+      name: "recordings-for-the-browser",
+      load: (id) => (id.endsWith("/recordings/drafts.json") ? JSON.stringify(forTheBrowser(JSON.parse(readFileSync(id, "utf8")))) : null),
+    },
     {
       // PHP's optional extension for languages is never loaded here.
       name: "leave-out-intl",
