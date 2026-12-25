@@ -22,19 +22,20 @@ ${checks.hidden === 0 ? "" : `
 **The checks.** An AI was asked to hide three mistakes in every finished page. The checks found ${checks.found} of ${checks.hidden}.
 ${checks.noMistakes} more turned out to be no mistakes at all and don’t count.
 `}
-**Workers killed at random.** ${n(kill.pages)} pages, ${kill.workers} workers, one of them killed every 400 ms. ${kill.database}, queue in ${kill.queue}. Both runs
-also look for pages that lost their job, so the tickets are the only difference.${careless.tries > 1 ? ` The run without them is number ${careless.tries}: before it, nothing had happened twice.` : ""}
+**Workers killed at random.** ${n(kill.pages)} pages, ${kill.workers} workers, one of them killed every 400 ms. ${kill.database}, queue in ${kill.queue}.
+Whoever takes a page gets a ticket with the next number, and only work with the newest ticket is accepted. Both runs also look for
+pages that lost their job, so the tickets are the only difference.${careless.tries > 1 ? ` The run without them is number ${careless.tries}: before it, nothing had happened twice.` : ""}
 
 | | With tickets | Without |
 |---|---|---|
 | Workers killed | ${kill.kills} | ${careless.kills} |
 | Late workers turned away | ${kill.refused} | ${careless.refused} |
-| Pages written twice | ${kill.pagesWithTwoFirstDrafts} | ${careless.pagesWithTwoFirstDrafts} |
+| Pages with two first drafts | ${kill.pagesWithTwoFirstDrafts} | ${careless.pagesWithTwoFirstDrafts} |
 | Pages that went online twice | ${kill.website.changedTwice} | ${careless.website.changedTwice} |
 | Pages lost | ${kill.pages - kill.live} | ${careless.pages - careless.live} |
 
-**${n(table.pages)} pages in the database.** What ${table.database} reads for each question, and how long that takes it. The dashboard asks the first
-four. The others are about a list for clients with more pages than fit on a wall. The server has it, the dashboard doesn’t use it.
+**${n(table.pages)} pages in the database.** What ${table.database} reads for each question, and how long it takes. The dashboard asks the first four.
+The others are about a list for clients with more pages than fit on a wall. The server has it, the dashboard doesn’t use it.
 
 | | Rows read | Time |
 |---|---|---|

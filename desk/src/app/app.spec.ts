@@ -35,6 +35,8 @@ describe('isLostDownload', () => {
     'Load failed',
     'The network connection was lost.',
     'Importing a module script failed.',
+    "Unexpected response MIME type. Expected 'application/wasm'",
+    'Incomplete compressed input.',
     // our own engine
     'The engine could not be loaded.',
     "The app didn't load (404).",

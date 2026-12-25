@@ -115,6 +115,7 @@ describe('Proof', () => {
     engine.pages = [row(1, 'waiting')];
     await press('Ask the AI for another draft');
     expect(document.activeElement).toBe(element.querySelector('h1'));
+    expect(said(element.querySelector('[role=status]'))).toBe('Waiting for the AI');
   });
 
   it('goes on from there, too, when somebody else was faster and the button is gone', async () => {

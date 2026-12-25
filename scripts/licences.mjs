@@ -13,7 +13,7 @@ const textIn = (folder) => {
 
 const parts = [];
 for (const [where, names] of [
-  ["node_modules", ["@php-wasm/web-8-5", "@php-wasm/universal", "@php-wasm/logger", "@php-wasm/progress", "@php-wasm/stream-compression", "@php-wasm/util", "fflate"]],
+  ["node_modules", ["@php-wasm/web-8-5", "@php-wasm/universal", "@php-wasm/logger", "@php-wasm/progress", "@php-wasm/stream-compression", "@php-wasm/util", "ini", "wasm-feature-detect", "fflate"]],
   ["desk/node_modules", ["@angular/core", "@angular/common", "@angular/forms", "@angular/platform-browser", "@angular/router", "rxjs", "tslib", "@fontsource-variable/libre-franklin", "@fontsource/courier-prime", "@fontsource/lilita-one"]],
 ]) {
   for (const name of names) {

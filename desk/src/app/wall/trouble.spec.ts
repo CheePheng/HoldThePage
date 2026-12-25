@@ -35,10 +35,12 @@ function setUp(rows: PageRow[], { plantable = [] as string[], prompt = 3 } = {})
     aiPausedUntil,
     bySlug: computed(() => new Map(pages().map((one) => [one.slug, one]))),
     count: () => ({ fresh: pages().filter((one) => one.status === 'new').length }),
+    isWorking: () => pages().some((one) => !['new', 'live', 'held'].includes(one.status)),
     usedPrompt: () => prompt,
     startAll: vi.fn(() => Promise.resolve()),
     writeAgain: vi.fn((one: PageRow) => {
       log.push(`again ${one.slug}`);
+      pages.update((all) => all.map((other) => (other.slug === one.slug ? { ...other, status: 'waiting' } : other)));
       return Promise.resolve(one);
     }),
     onEvent: (listener: (event: EventLine) => void) => add(onEvent, listener),
@@ -158,6 +160,16 @@ describe('Trouble', () => {
     void trouble.start('kill');
     await wait();
     expect(log).toEqual(['kill muar/v3/1', 'kill muar/v3/1']);
+  });
+
+  it('has pages written once more when the others only wait for their picture, or got done without it', async () => {
+    const { trouble, pages, log } = setUp([...['muar', 'labis', 'kluang', 'segamat'].map((slug) => page(slug, 'approved', 1)), page('pontian', 'live', 1)]);
+    void trouble.start('kill');
+    await wait();
+    expect(log).toEqual(['again pontian']);
+    pages.update((all) => all.map((one) => ({ ...one, status: 'live' })));
+    await wait();
+    expect(log.slice(1)).toEqual(['again muar', 'again labis', 'again kluang', 'again segamat', 'again pontian']);
   });
 
   it('starts a story once more that has been stuck for a minute', async () => {

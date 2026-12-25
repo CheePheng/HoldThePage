@@ -37,19 +37,20 @@ results on the [`proof` branch](https://github.com/CheePHeng/HoldThePage/tree/pr
 | 2. After reading what went wrong | 46 of 48 | 37% |
 | 3. Right, and nicer to read | 48 of 48 | 26% |
 
-**Workers killed at random.** 1,000 pages, 8 workers, one of them killed every 400 ms. MySQL 8.4.11, queue in the same database. Both runs
-also look for pages that lost their job, so the tickets are the only difference.
+**Workers killed at random.** 1,000 pages, 8 workers, one of them killed every 400 ms. MySQL 8.4.11, queue in the same database.
+Whoever takes a page gets a ticket with the next number, and only work with the newest ticket is accepted. Both runs also look for
+pages that lost their job, so the tickets are the only difference.
 
 | | With tickets | Without |
 |---|---|---|
 | Workers killed | 493 | 423 |
 | Late workers turned away | 15 | 0 |
-| Pages written twice | 0 | 8 |
+| Pages with two first drafts | 0 | 8 |
 | Pages that went online twice | 0 | 7 |
 | Pages lost | 0 | 0 |
 
-**200,000 pages in the database.** What MySQL 8.4.11 reads for each question, and how long that takes it. The dashboard asks the first
-four. The others are about a list for clients with more pages than fit on a wall. The server has it, the dashboard doesn’t use it.
+**200,000 pages in the database.** What MySQL 8.4.11 reads for each question, and how long it takes. The dashboard asks the first four.
+The others are about a list for clients with more pages than fit on a wall. The server has it, the dashboard doesn’t use it.
 
 | | Rows read | Time |
 |---|---|---|
@@ -82,10 +83,11 @@ Each step is a queued job (`app/Jobs`), and any worker may take the next one. Th
   is only accepted with the newest ticket, checked under a row lock in the transaction that saves the work.
 - **No page without a job** (`pages:rescue`). A worker can die after saving a page and before sending its next job, and a queue can
   lose a job. A scheduled command finds such pages and sends them a new job.
-- **Checks** (`app/Checking`). Sixteen small classes compare the numbers, names, services and promises in a draft with the fact
-  sheet. Each finding knows where in the text it is and, if the fact sheet says so, what would be right. The dashboard marks it
-  and puts the right value in with one click. One mistake stops a page. Remarks about style cost points, and a page needs 75 of
-  100. The checks don't understand a story: if the AI changes a detail in what a shop's manager told, none of them finds it.
+- **Checks** (`app/Checking`). Sixteen small classes read a draft and compare its numbers, names, services and promises with the
+  fact sheet. Each finding knows where in the text it is and, if the fact sheet says so, what would be right. The dashboard marks
+  it and puts the right value in with one click. One mistake stops a page. Remarks about style cost points, and a page needs 75 of
+  100. The checks don't understand a story: if the AI changes what happens in the one that a shop's manager told, none of them
+  notices.
 - **The AI is a service that fails** (`app/Ai`). Every answer is validated before it is saved. After three failures in a row a circuit
   breaker makes all workers wait, one of them tries again, and the pause doubles each time.
 - **Pictures** (`app/Pictures`). One model paints the shop's cat, another one looks at the result: one cat, the right coat, no writing,
@@ -104,8 +106,8 @@ same files that would run on a server, plus a filled SQLite database. Angular's 
 
 Two things had to be solved. PHP-WASM in a browser grants every file lock, so SQLite couldn't keep two processes apart: only one
 PHP runs at a time, from one answer of the AI to its next question (`engine/src/turn.ts`). And a browser has no `kill` for one PHP
-among others. But a worker stands still until it gets an answer, and one possible answer is "die": it ends on the spot, in the
-middle of its job (`engine/src/crew.ts`).
+among others. But a worker waits whenever it asks the AI or the website something, and the answer can be "die": then it ends on
+the spot, in the middle of its job (`engine/src/crew.ts`).
 
 ## Run it
 

@@ -129,7 +129,6 @@ const NEWEST = 'https://raw.githubusercontent.com/CheePHeng/HoldThePage/proof/wa
                 <td><b [class]="row.without === 0 ? 'good' : 'bad'">{{ row.without }}</b></td>
               </tr>
             }
-            <tr><th scope="row">Time</th><td>{{ kill.seconds }} s</td><td>{{ careless.seconds }} s</td></tr>
           </tbody>
         </table>
         <details>
@@ -441,7 +440,7 @@ export class Results {
   protected readonly careless = careless;
   protected readonly database = kill.database.split(' ')[0];
   protected readonly mishaps = [
-    { what: 'Pages written twice', tickets: kill.pagesWithTwoFirstDrafts, without: careless.pagesWithTwoFirstDrafts },
+    { what: 'Pages with two first drafts', tickets: kill.pagesWithTwoFirstDrafts, without: careless.pagesWithTwoFirstDrafts },
     { what: 'Pages that went online twice', tickets: kill.website.changedTwice, without: careless.website.changedTwice },
     { what: 'Pages lost', tickets: kill.pages - kill.live, without: careless.pages - careless.live },
   ];

@@ -6,8 +6,8 @@ import { short, worker as workerName } from '../core/story';
 import type { EventLine, PageRow, Status } from '../core/types';
 
 export type Kind = 'kill' | 'freeze' | 'outage' | 'price';
-/** A page in one of these still needs the AI. */
-const BEFORE_THE_PRESS: Status[] = ['waiting', 'writing', 'written', 'checking', 'approved', 'drawing'];
+/** A page in one of these still needs a text from the AI. One that only waits for its picture may be done in a moment. */
+const NEEDS_TEXT: Status[] = ['waiting', 'writing'];
 export interface Step {
   text: string;
   done: boolean;
@@ -64,7 +64,7 @@ export class Trouble {
   /** Nearly everything done already? Then some pages are written once more. */
   private async haveWork(story: number): Promise<void> {
     const pages = this.desk.pages();
-    if (pages.filter((page) => BEFORE_THE_PRESS.includes(page.status)).length >= 4) return;
+    if (pages.filter((page) => NEEDS_TEXT.includes(page.status)).length >= 4) return;
     for (const page of pages.filter((one) => one.status === 'live').slice(0, 8)) {
       // Refused when the page went back a moment ago. That is work, too.
       await this.desk.writeAgain(page).catch(() => undefined);
@@ -77,6 +77,8 @@ export class Trouble {
     let victim = this.victim();
     while (victim === undefined || !(await this.engine.call(kind, { worker: victim.worker, during: victim.key }))) {
       await pause();
+      // The last pages may be done before a worker is caught with one.
+      if (story === this.newest && !this.desk.isWorking()) await this.haveWork(story);
       if (story !== this.newest) return;
       victim = this.victim();
     }

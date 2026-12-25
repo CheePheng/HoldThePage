@@ -7,7 +7,7 @@ import { Engine } from './core/engine';
 import { Session } from './core/session';
 
 /** What Chrome, Firefox and Safari say, and our engine. "window" is what a worker complains about when a module of it is missing. */
-const LOST = /failed to fetch|network ?error|network connection|\bload failed|HTTP status code|(?:loading|importing) .*module|could not be loaded|didn.t load|window is not defined/i;
+const LOST = /failed to fetch|network ?error|network connection|\bload failed|HTTP status code|MIME type|compressed input|(?:loading|importing) .*module|could not be loaded|didn.t load|window is not defined/i;
 /** A download that didn't arrive can be tried again. Everything else is up to the browser. */
 export const isLostDownload = (problem: string): boolean => LOST.test(problem);
 
