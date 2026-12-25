@@ -32,16 +32,20 @@ final readonly class HiddenMistakes
 
     public function __construct(private AiService $ai, private string $model) {}
 
-    /** @return list<array{field: string, before: string, after: string, what: string}> */
-    public function ask(string $about, FactSheet $sheet, PageCopy $copy): array
+    /**
+     * @param  list<array{field: string, before: string, after: string, what: string}>  $used  mistakes of earlier rounds
+     * @return list<array{field: string, before: string, after: string, what: string}>
+     */
+    public function ask(string $about, FactSheet $sheet, PageCopy $copy, array $used = []): array
     {
+        $others = $used === [] ? '' : "\n\nThese were used before, so hide others:\n".implode("\n", array_map(fn (array $mistake) => "- {$mistake['after']}", $used));
         $page = implode("\n", array_map(fn (string $field, string $text) => "{$field}: {$text}", array_keys($copy->fields()), $copy->fields()));
         $text = ['type' => 'string'];
         $answer = $this->ai->post('/chat/completions', $about, [
             'model' => $this->model,
             'messages' => [
                 ['role' => 'system', 'content' => self::TASK],
-                ['role' => 'user', 'content' => "Fact sheet:\n{$sheet->toText()}\n\nThe page:\n{$page}"],
+                ['role' => 'user', 'content' => "Fact sheet:\n{$sheet->toText()}\n\nThe page:\n{$page}{$others}"],
             ],
             'max_tokens' => 700,
             'temperature' => 0.8,
