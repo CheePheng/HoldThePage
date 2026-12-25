@@ -27,7 +27,7 @@ in the demo are recordings of real models.
 <!-- results: written by scripts/readme.mjs -->
 
 Measured on 25 December 2026 on the developer’s own computer. The tests on GitHub measure all of it again after every push and keep the
-results on the [`proof` branch](https://github.com/CheePHeng/HoldThePage/tree/proof). The live page is built with those.
+results on the [`proof` branch](https://github.com/CheePheng/HoldThePage/tree/proof). The live page is built with those.
 
 **Better instructions.** The same AI wrote a first draft for all 48 shops, once with each version of its instructions.
 

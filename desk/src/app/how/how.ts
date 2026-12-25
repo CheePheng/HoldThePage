@@ -40,7 +40,7 @@ const REAL = [
   { what: 'The client’s website', here: 'Kept in this tab', server: 'Another server with an API' },
 ];
 
-const REPO = 'https://github.com/CheePHeng/HoldThePage/blob/main/';
+const REPO = 'https://github.com/CheePheng/HoldThePage/blob/main/';
 const CODE = [
   { file: 'api/app/Desk/Desk.php', why: 'The tickets: a row lock, a counter, and who may hand in what.' },
   { file: 'api/app/Jobs/Middleware/KeepTheJob.php', why: 'Ten lines that keep a page alive when a late worker and its successor both fail.' },

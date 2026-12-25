@@ -11,7 +11,7 @@ const measured = prompts.filter((one) => one.drafts > 0);
 const row = (question, { rowsRead, ms }) => `| ${question} | ${n(rowsRead)} | ${ms < 10 ? ms : Math.round(ms)} ms |`;
 
 const text = `Measured on ${day} ${run.url === null ? `on ${run.where}` : `by [${run.where}](${run.url})`}. The tests on GitHub measure all of it again after every push and keep the
-results on the [\`proof\` branch](https://github.com/CheePHeng/HoldThePage/tree/proof). The live page is built with those.
+results on the [\`proof\` branch](https://github.com/CheePheng/HoldThePage/tree/proof). The live page is built with those.
 
 **Better instructions.** The same AI wrote a first draft for all 48 shops, once with each version of its instructions.
 

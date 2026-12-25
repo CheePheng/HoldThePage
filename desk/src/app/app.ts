@@ -54,7 +54,7 @@ export const isLostDownload = (problem: string): boolean => LOST.test(problem);
       </p>
       <p>
         Built by <a href="https://portfolio.doctorwilddoctorwild.workers.dev" target="_blank" rel="noopener">Ng Chee Pheng</a>.
-        <a href="https://github.com/CheePHeng/HoldThePage" target="_blank" rel="noopener">Read the code on GitHub</a>.
+        <a href="https://github.com/CheePheng/HoldThePage" target="_blank" rel="noopener">Read the code on GitHub</a>.
       </p>
     </footer>
   `,

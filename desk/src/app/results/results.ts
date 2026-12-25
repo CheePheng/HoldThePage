@@ -18,7 +18,7 @@ const WHATS_NEW = [
 ];
 const STATES: Record<string, string> = { fine: 'Fine', look: 'Look at it', broken: 'Broken' };
 /** The watcher's newest result, once it has run on GitHub. The one that was built in may be older. */
-const NEWEST = 'https://raw.githubusercontent.com/CheePHeng/HoldThePage/proof/watch.json';
+const NEWEST = 'https://raw.githubusercontent.com/CheePheng/HoldThePage/proof/watch.json';
 
 interface Checks {
   hidden: number;

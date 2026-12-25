@@ -35,10 +35,10 @@ writeFileSync(
   join(root, "desk/public/licences.txt"),
   `Hold the Page
 Copyright (c) 2026 Ng Chee Pheng. The code written for this project is under the MIT licence:
-https://github.com/CheePHeng/HoldThePage
+https://github.com/CheePheng/HoldThePage
 
 The files under /engine/ contain PHP-WASM by the WordPress Playground contributors, so as a whole they are under the GNU General
-Public License, version 2 or later. Their source code: https://github.com/CheePHeng/HoldThePage (folders engine and api) and
+Public License, version 2 or later. Their source code: https://github.com/CheePheng/HoldThePage (folders engine and api) and
 https://github.com/WordPress/wordpress-playground (release ${parts[0].version}).
 
 This product includes PHP software, freely available from <http://www.php.net/software/>.
