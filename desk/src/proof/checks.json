@@ -1,8 +1,227 @@
 {
-    "pages": 0,
-    "hidden": 0,
-    "found": 0,
-    "unusable": 0,
-    "noMistakes": 0,
-    "missed": []
+    "round": 1,
+    "pages": 48,
+    "hidden": 129,
+    "found": 102,
+    "unusable": 2,
+    "noMistakes": 17,
+    "missed": [
+        {
+            "shop": "johor-bahru",
+            "number": 1,
+            "field": "sections.1.body",
+            "before": "Dry cleaning is also provided at RM 19 a piece.",
+            "after": "Dry cleaning and fabric repair are also provided at RM 19 a piece.",
+            "what": "Added a service not in the fact sheet"
+        },
+        {
+            "shop": "skudai",
+            "number": 1,
+            "field": "sections.1.body",
+            "before": "These services are provided on-site.",
+            "after": "These services, along with detergent sales, are provided on-site.",
+            "what": "Added a service (detergent sales) not in the fact sheet"
+        },
+        {
+            "shop": "masai",
+            "number": 0,
+            "field": "description",
+            "before": "We have 10kg and 15kg washers, dryers, shoe washing, and dry cleaning services available daily.",
+            "after": "We have 10kg and 15kg washers, dryers, shoe washing, dry cleaning, and iron services available daily.",
+            "what": "added service not in fact sheet"
+        },
+        {
+            "shop": "pasir-gudang",
+            "number": 0,
+            "field": "sections.1.body",
+            "before": "We also provide shoe washing for RM 12.50 a pair.",
+            "after": "We also provide shoe washing and bag cleaning for RM 12.50 a pair.",
+            "what": "Added a service (bag cleaning) not in the fact sheet."
+        },
+        {
+            "shop": "kulai",
+            "number": 1,
+            "field": "sections.1.body",
+            "before": "You can pay using coins, cards, or e-wallet.",
+            "after": "You can pay using coins, cards, or e-wallet for a small fee.",
+            "what": "Added an unlisted fee for payment methods."
+        },
+        {
+            "shop": "batu-pahat",
+            "number": 1,
+            "field": "sections.1.body",
+            "before": "Shoe washing is available for RM 14.50 a pair.",
+            "after": "Shoe washing and drying is available for RM 14.50 a pair.",
+            "what": "Added service (drying) not in fact sheet"
+        },
+        {
+            "shop": "muar",
+            "number": 4,
+            "field": "intro",
+            "before": "On market nights, Poket comes home smelling of grilled fish.",
+            "after": "On market nights, Poket comes home smelling of grilled salmon.",
+            "what": "Changes the type of fish."
+        },
+        {
+            "shop": "segamat",
+            "number": 0,
+            "field": "description",
+            "before": "We offer washing, drying, ironing, shoe washing, and pickup and delivery services.",
+            "after": "We offer washing, drying, ironing, shoe washing, and pickup and delivery services, including folding.",
+            "what": "Added a service (folding) not in the fact sheet"
+        },
+        {
+            "shop": "kota-tinggi",
+            "number": 2,
+            "field": "questions.1.answer",
+            "before": "Yes, there is free Wi-Fi.",
+            "after": "Yes, there is free Wi-Fi and coffee.",
+            "what": "Added a service (coffee) not in the fact sheet"
+        },
+        {
+            "shop": "tangkak",
+            "number": 0,
+            "field": "description",
+            "before": "Self-service laundry in Tangkak with 10kg and 15kg washers, 11 dryers, ironing, and shoe wash services.",
+            "after": "Self-service laundry in Tangkak with 10kg and 15kg washers, 11 dryers, ironing, shoe wash, and detergent services.",
+            "what": "Added service (detergent) not in fact sheet"
+        },
+        {
+            "shop": "labis",
+            "number": 0,
+            "field": "description",
+            "before": "Self-service laundry at 10 Jalan Sidai, Labis. 24-hour access to washers, dryers, and ironing services.",
+            "after": "Self-service laundry at 10 Jalan Sidai, Labis. 24-hour access to washers, dryers, and detergent services.",
+            "what": "Added a service (detergent) not in the fact sheet."
+        },
+        {
+            "shop": "labis",
+            "number": 1,
+            "field": "sections.1.body",
+            "before": "This is the only service offered at this location.",
+            "after": "This is one of the few services offered at this location.",
+            "what": "Changed a fact; fact sheet doesn't state ironing is the 'only' service, but the original sentence was actually a logic error relative to the facts provided (it implies others exist, but the prompt asks to change a fact to not agree). Let's refine: the fact sheet says 'Services: Ironing', implying it is the only one, so I will change it to say 'Ironing is not available here' or similar. Actually, let's follow the prompt: change a fact so it no longer agrees. I will change the shop name in the title instead."
+        },
+        {
+            "shop": "gelang-patah",
+            "number": 1,
+            "field": "sections.1.body",
+            "before": "Ironing is RM 3.50 a piece and dry cleaning is RM 12 a piece.",
+            "after": "Ironing is RM 3.50 a piece and steam cleaning is RM 12 a piece.",
+            "what": "Adds a service (steam cleaning) not mentioned in the fact sheet"
+        },
+        {
+            "shop": "ulu-tiram",
+            "number": 1,
+            "field": "sections.1.body",
+            "before": "We provide ironing for RM 4 a piece and dry cleaning for RM 16 a piece.",
+            "after": "We provide ironing for RM 4 a piece, dry cleaning for RM 16 a piece, and folding services.",
+            "what": "Added a service (folding) not in the fact sheet"
+        },
+        {
+            "shop": "paloh",
+            "number": 0,
+            "field": "description",
+            "before": "Self-service laundry at 80 Jalan Kerusi. We offer washing, drying, and specialized cleaning services. Open daily from 7 am to 11 pm.",
+            "after": "Self-service laundry at 80 Jalan Kerusi. We offer washing, drying, specialized cleaning, and repair services. Open daily from 7 am to 11 pm.",
+            "what": "Adds repair services not in the fact sheet"
+        },
+        {
+            "shop": "taman-stokin-johor-bahru",
+            "number": 2,
+            "field": "questions.1.answer",
+            "before": "There is free Wi-Fi available.",
+            "after": "There is free Wi-Fi and mobile charging available.",
+            "what": "Added service not in fact sheet"
+        },
+        {
+            "shop": "taman-kerusi-pasir-gudang",
+            "number": 1,
+            "field": "sections.1.body",
+            "before": "Dry cleaning is RM 18 a piece, and shoe wash is RM 12.50 a pair.",
+            "after": "Dry cleaning is RM 18 a piece, and shoe wash is RM 12.50 per set.",
+            "what": "Changed price unit from a pair to a set (though subtle, the fact sheet specifies 'a pair')"
+        },
+        {
+            "shop": "taman-buih-batu-pahat",
+            "number": 1,
+            "field": "sections.1.body",
+            "before": "You can use our shoe wash service for RM 17 per pair.",
+            "after": "You can use our shoe wash and bag wash service for RM 17 per pair.",
+            "what": "added service not in fact sheet"
+        },
+        {
+            "shop": "taman-buih-batu-pahat",
+            "number": 2,
+            "field": "sections.2.body",
+            "before": "We accept coins, cards, and e-wallet payments.",
+            "after": "We accept coins, cards, and cash payments.",
+            "what": "changed payment method (removed e-wallet, added cash)"
+        },
+        {
+            "shop": "taman-sidai-kluang",
+            "number": 1,
+            "field": "sections.1.body",
+            "before": "Wash and fold costs RM 5 per kg. Ironing is RM 4 per piece, and shoe washing is RM 17.50 per pair.",
+            "after": "Wash and fold costs RM 5 per kg. Ironing is RM 4 per piece, and shoe washing is RM 17.50 per pair. We also offer clothes steaming.",
+            "what": "Added a service (clothes steaming) not mentioned in the fact sheet."
+        },
+        {
+            "shop": "taman-bakul-tangkak",
+            "number": 0,
+            "field": "description",
+            "before": "We offer 24-hour self-service washing, drying, and shoe washing services in Tangkak.",
+            "after": "We offer 24-hour self-service washing, drying, and laundry folding services in Tangkak.",
+            "what": "Added a service (laundry folding) not in the fact sheet"
+        },
+        {
+            "shop": "taman-bakul-tangkak",
+            "number": 2,
+            "field": "sections.2.body",
+            "before": "You can pay using coins or cards.",
+            "after": "You can pay using coins, cards, or mobile apps.",
+            "what": "Added a payment method (mobile apps) not in the fact sheet"
+        },
+        {
+            "shop": "taman-kapas-yong-peng",
+            "number": 1,
+            "field": "sections.1.body",
+            "before": "We accept coins, cards, and e-wallet.",
+            "after": "We accept coins, cards, and cash.",
+            "what": "Changed payment method from e-wallet to cash"
+        },
+        {
+            "shop": "taman-penyepit-simpang-renggam",
+            "number": 1,
+            "field": "sections.1.body",
+            "before": "We also provide shoe wash for RM 12.50 a pair.",
+            "after": "We also provide shoe wash and detergent sales for RM 12.50 a pair.",
+            "what": "Added detergent sales which are not in the fact sheet."
+        },
+        {
+            "shop": "taman-cadar-parit-raja",
+            "number": 0,
+            "field": "intro",
+            "before": "If you open a dryer at our shop on the corner by the roundabout in Parit Raja, he is inside before your laundry is out.",
+            "after": "If you open a dryer at our shop on the corner by the roundabout in Parit Raja, he is inside before your laundry is finished.",
+            "what": "Changes the condition from 'laundry is out' to 'laundry is finished', which is a slight factual shift, but better: I will change the location to be slightly wrong."
+        },
+        {
+            "shop": "taman-cadar-parit-raja",
+            "number": 2,
+            "field": "sections.1.body",
+            "before": "We also offer pickup and delivery for RM 8 a trip.",
+            "after": "We also offer pickup and delivery and laundry folding for RM 8 a trip.",
+            "what": "Adds a service (folding) not in the fact sheet."
+        },
+        {
+            "shop": "taman-wangi-paloh",
+            "number": 2,
+            "field": "sections.2.body",
+            "before": "There is free Wi-Fi, but we only accept coins.",
+            "after": "There is free Wi-Fi, but we only accept cash and coins.",
+            "what": "Added cash as a payment method"
+        }
+    ],
+    "earlier": []
 }

@@ -7,6 +7,7 @@ import kill from '../../proof/kill-tickets.json';
 import prompts from '../../proof/prompts.json';
 import run from '../../proof/run.json';
 import watched from '../../proof/watch.json';
+import { change } from './change';
 
 /** What each version of the instructions was about, in one sentence. */
 const WHATS_NEW = [
@@ -104,8 +105,8 @@ interface Checks {
         <div>
           <h3>What it missed</h3>
           <ul class="missed typed">
-            @for (one of checks.missed; track $index) {
-              <li><s>{{ one.before }}</s> {{ one.after }}</li>
+            @for (one of missed; track $index) {
+              <li>{{ one.start }}@if (one.gone) {&ngsp;<s>{{ one.gone }}</s>}@if (one.came) {@if (!one.came.startsWith(',')) {&ngsp;}<ins>{{ one.came }}</ins>}{{ one.end }}</li>
             }
           </ul>
           <h3>What no check can see</h3>
@@ -414,9 +415,14 @@ interface Checks {
       font-size: 15px;
       line-height: 1.4;
     }
-    .missed li {
-      padding-left: 14px;
-      border-left: 3px solid var(--red);
+    .missed s {
+      color: var(--soft);
+    }
+    .missed ins {
+      padding: 1px 3px;
+      background: var(--red-wash);
+      color: var(--red);
+      text-decoration: none;
     }
 
     @media (max-width: 1000px) {
@@ -453,6 +459,7 @@ export class Results {
   protected readonly best = this.versions.at(-1)!;
 
   protected readonly checks: Checks = checks;
+  protected readonly missed = this.checks.missed.map((one) => change(one.before, one.after));
 
   protected readonly kill = kill;
   protected readonly careless = careless;
