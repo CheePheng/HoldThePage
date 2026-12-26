@@ -1,0 +1,213 @@
+{
+    "at": "2026-12-26T02:28:16+00:00",
+    "sites": [
+        {
+            "name": "Portfolio",
+            "url": "https://portfolio.doctorwilddoctorwild.workers.dev/",
+            "state": "fine",
+            "says": [],
+            "names": {
+                "addresses": 2
+            },
+            "registration": {
+                "until": "2028-02-08",
+                "days": 409,
+                "registrar": "CloudFlare, Inc."
+            },
+            "certificate": {
+                "until": "2027-02-16",
+                "days": 52,
+                "from": "Google Trust Services"
+            },
+            "browser": {
+                "status": 200,
+                "title": "Ng Chee Pheng — Full Stack Developer",
+                "largestMs": 1076,
+                "kilobytes": 209
+            }
+        },
+        {
+            "name": "The old address",
+            "url": "https://cheepheng.github.io/",
+            "state": "fine",
+            "says": [],
+            "names": {
+                "addresses": 4
+            },
+            "registration": [],
+            "certificate": {
+                "until": "2027-02-26",
+                "days": 62,
+                "from": "Let's Encrypt"
+            },
+            "browser": {
+                "status": 200,
+                "title": "Ng Chee Pheng — Full Stack Developer",
+                "largestMs": 320,
+                "kilobytes": 274
+            }
+        },
+        {
+            "name": "Flagdown",
+            "url": "https://flagdown.doctorwilddoctorwild.workers.dev/",
+            "state": "fine",
+            "says": [],
+            "names": {
+                "addresses": 2
+            },
+            "registration": {
+                "until": "2028-02-08",
+                "days": 409,
+                "registrar": "CloudFlare, Inc."
+            },
+            "certificate": {
+                "until": "2027-02-16",
+                "days": 52,
+                "from": "Google Trust Services"
+            },
+            "browser": {
+                "status": 200,
+                "title": "Flagdown: why a ride app doesn't always send the nearest car",
+                "largestMs": 760,
+                "kilobytes": 1532
+            }
+        },
+        {
+            "name": "SeatRush",
+            "url": "https://seat-rush.doctorwilddoctorwild.workers.dev/",
+            "state": "fine",
+            "says": [],
+            "names": {
+                "addresses": 2
+            },
+            "registration": {
+                "until": "2028-02-08",
+                "days": 409,
+                "registrar": "CloudFlare, Inc."
+            },
+            "certificate": {
+                "until": "2027-02-16",
+                "days": 52,
+                "from": "Google Trust Services"
+            },
+            "browser": {
+                "status": 200,
+                "title": "Ng Chee Pheng — Full Stack Developer",
+                "largestMs": 580,
+                "kilobytes": 592
+            }
+        },
+        {
+            "name": "Countercheck",
+            "url": "https://countercheck.doctorwilddoctorwild.workers.dev/",
+            "state": "fine",
+            "says": [],
+            "names": {
+                "addresses": 2
+            },
+            "registration": {
+                "until": "2028-02-08",
+                "days": 409,
+                "registrar": "CloudFlare, Inc."
+            },
+            "certificate": {
+                "until": "2027-02-16",
+                "days": 52,
+                "from": "Google Trust Services"
+            },
+            "browser": {
+                "status": 200,
+                "title": "Countercheck: invoices checked before they're paid",
+                "largestMs": 644,
+                "kilobytes": 195
+            }
+        },
+        {
+            "name": "Bothways",
+            "url": "https://bothways.doctorwilddoctorwild.workers.dev/",
+            "state": "fine",
+            "says": [],
+            "names": {
+                "addresses": 2
+            },
+            "registration": {
+                "until": "2028-02-08",
+                "days": 409,
+                "registrar": "CloudFlare, Inc."
+            },
+            "certificate": {
+                "until": "2027-02-16",
+                "days": 52,
+                "from": "Google Trust Services"
+            },
+            "browser": {
+                "status": 200,
+                "title": "Bothways: a two-way sync you can try to break",
+                "largestMs": 848,
+                "kilobytes": 167
+            }
+        },
+        {
+            "name": "Ask the Shelf",
+            "url": "https://ask-the-shelf.doctorwilddoctorwild.workers.dev/",
+            "state": "fine",
+            "says": [],
+            "names": {
+                "addresses": 2
+            },
+            "registration": {
+                "until": "2028-02-08",
+                "days": 409,
+                "registrar": "CloudFlare, Inc."
+            },
+            "certificate": {
+                "until": "2027-02-16",
+                "days": 52,
+                "from": "Google Trust Services"
+            },
+            "browser": {
+                "status": 200,
+                "title": "Ask the Shelf: grocery prices in Malaysia",
+                "largestMs": 868,
+                "kilobytes": 343
+            }
+        },
+        {
+            "name": "IncidentLens",
+            "url": "https://incidentlens.doctorwilddoctorwild.workers.dev/",
+            "state": "fine",
+            "says": [],
+            "names": {
+                "addresses": 2
+            },
+            "registration": {
+                "until": "2028-02-08",
+                "days": 409,
+                "registrar": "CloudFlare, Inc."
+            },
+            "certificate": {
+                "until": "2027-02-16",
+                "days": 52,
+                "from": "Google Trust Services"
+            },
+            "browser": {
+                "status": 200,
+                "title": "IncidentLens: AI incident investigation",
+                "largestMs": 572,
+                "kilobytes": 162
+            }
+        }
+    ],
+    "days": {
+        "2026-12-26": {
+            "Portfolio": "fine",
+            "The old address": "fine",
+            "Flagdown": "fine",
+            "SeatRush": "fine",
+            "Countercheck": "fine",
+            "Bothways": "fine",
+            "Ask the Shelf": "fine",
+            "IncidentLens": "fine"
+        }
+    }
+}
