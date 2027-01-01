@@ -1,5 +1,5 @@
 {
-    "at": "2026-12-31T02:51:29+00:00",
+    "at": "2027-01-01T02:55:15+00:00",
     "sites": [
         {
             "name": "Portfolio",
@@ -11,19 +11,19 @@
             },
             "registration": {
                 "until": "2028-02-08",
-                "days": 404,
+                "days": 403,
                 "registrar": "CloudFlare, Inc."
             },
             "certificate": {
                 "until": "2027-02-16",
-                "days": 47,
+                "days": 46,
                 "from": "Google Trust Services"
             },
             "browser": {
                 "status": 200,
                 "title": "Ng Chee Pheng — Full Stack Developer",
-                "largestMs": 1204,
-                "kilobytes": 210
+                "largestMs": 952,
+                "kilobytes": 227
             }
         },
         {
@@ -37,39 +37,41 @@
             "registration": [],
             "certificate": {
                 "until": "2027-02-26",
-                "days": 57,
+                "days": 56,
                 "from": "Let's Encrypt"
             },
             "browser": {
                 "status": 200,
                 "title": "Ng Chee Pheng — Full Stack Developer",
-                "largestMs": 260,
-                "kilobytes": 276
+                "largestMs": 336,
+                "kilobytes": 238
             }
         },
         {
             "name": "Flagdown",
             "url": "https://flagdown.doctorwilddoctorwild.workers.dev/",
-            "state": "fine",
-            "says": [],
+            "state": "look",
+            "says": [
+                "The page weighs 1532 KB. The last time it was 57 KB."
+            ],
             "names": {
                 "addresses": 2
             },
             "registration": {
                 "until": "2028-02-08",
-                "days": 404,
+                "days": 403,
                 "registrar": "CloudFlare, Inc."
             },
             "certificate": {
                 "until": "2027-02-16",
-                "days": 47,
+                "days": 46,
                 "from": "Google Trust Services"
             },
             "browser": {
                 "status": 200,
                 "title": "Flagdown: why a ride app doesn't always send the nearest car",
-                "largestMs": 564,
-                "kilobytes": 57
+                "largestMs": 384,
+                "kilobytes": 1532
             }
         },
         {
@@ -82,19 +84,19 @@
             },
             "registration": {
                 "until": "2028-02-08",
-                "days": 404,
+                "days": 403,
                 "registrar": "CloudFlare, Inc."
             },
             "certificate": {
                 "until": "2027-02-16",
-                "days": 47,
+                "days": 46,
                 "from": "Google Trust Services"
             },
             "browser": {
                 "status": 200,
                 "title": "Ng Chee Pheng — Full Stack Developer",
-                "largestMs": 396,
-                "kilobytes": 596
+                "largestMs": 528,
+                "kilobytes": 407
             }
         },
         {
@@ -107,19 +109,19 @@
             },
             "registration": {
                 "until": "2028-02-08",
-                "days": 404,
+                "days": 403,
                 "registrar": "CloudFlare, Inc."
             },
             "certificate": {
                 "until": "2027-02-16",
-                "days": 47,
+                "days": 46,
                 "from": "Google Trust Services"
             },
             "browser": {
                 "status": 200,
                 "title": "Countercheck: invoices checked before they're paid",
-                "largestMs": 940,
-                "kilobytes": 195
+                "largestMs": 548,
+                "kilobytes": 151
             }
         },
         {
@@ -132,18 +134,18 @@
             },
             "registration": {
                 "until": "2028-02-08",
-                "days": 404,
+                "days": 403,
                 "registrar": "CloudFlare, Inc."
             },
             "certificate": {
                 "until": "2027-02-16",
-                "days": 47,
+                "days": 46,
                 "from": "Google Trust Services"
             },
             "browser": {
                 "status": 200,
                 "title": "Bothways: a two-way sync you can try to break",
-                "largestMs": 980,
+                "largestMs": 508,
                 "kilobytes": 167
             }
         },
@@ -157,18 +159,18 @@
             },
             "registration": {
                 "until": "2028-02-08",
-                "days": 404,
+                "days": 403,
                 "registrar": "CloudFlare, Inc."
             },
             "certificate": {
                 "until": "2027-02-16",
-                "days": 47,
+                "days": 46,
                 "from": "Google Trust Services"
             },
             "browser": {
                 "status": 200,
                 "title": "Ask the Shelf: grocery prices in Malaysia",
-                "largestMs": 716,
+                "largestMs": 448,
                 "kilobytes": 343
             }
         },
@@ -182,18 +184,18 @@
             },
             "registration": {
                 "until": "2028-02-08",
-                "days": 404,
+                "days": 403,
                 "registrar": "CloudFlare, Inc."
             },
             "certificate": {
                 "until": "2027-02-16",
-                "days": 47,
+                "days": 46,
                 "from": "Google Trust Services"
             },
             "browser": {
                 "status": 200,
                 "title": "IncidentLens: AI incident investigation",
-                "largestMs": 768,
+                "largestMs": 396,
                 "kilobytes": 162
             }
         }
@@ -253,6 +255,16 @@
             "Portfolio": "fine",
             "The old address": "fine",
             "Flagdown": "fine",
+            "SeatRush": "fine",
+            "Countercheck": "fine",
+            "Bothways": "fine",
+            "Ask the Shelf": "fine",
+            "IncidentLens": "fine"
+        },
+        "2027-01-01": {
+            "Portfolio": "fine",
+            "The old address": "fine",
+            "Flagdown": "look",
             "SeatRush": "fine",
             "Countercheck": "fine",
             "Bothways": "fine",
