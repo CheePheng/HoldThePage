@@ -1,5 +1,5 @@
 {
-    "at": "2027-01-01T02:55:15+00:00",
+    "at": "2027-01-02T02:46:19+00:00",
     "sites": [
         {
             "name": "Portfolio",
@@ -11,19 +11,19 @@
             },
             "registration": {
                 "until": "2028-02-08",
-                "days": 403,
+                "days": 402,
                 "registrar": "CloudFlare, Inc."
             },
             "certificate": {
                 "until": "2027-02-16",
-                "days": 46,
+                "days": 45,
                 "from": "Google Trust Services"
             },
             "browser": {
                 "status": 200,
                 "title": "Ng Chee Pheng — Full Stack Developer",
-                "largestMs": 952,
-                "kilobytes": 227
+                "largestMs": 656,
+                "kilobytes": 206
             }
         },
         {
@@ -37,66 +37,68 @@
             "registration": [],
             "certificate": {
                 "until": "2027-02-26",
-                "days": 56,
+                "days": 55,
                 "from": "Let's Encrypt"
             },
             "browser": {
                 "status": 200,
                 "title": "Ng Chee Pheng — Full Stack Developer",
-                "largestMs": 336,
-                "kilobytes": 238
+                "largestMs": 276,
+                "kilobytes": 284
             }
         },
         {
             "name": "Flagdown",
             "url": "https://flagdown.doctorwilddoctorwild.workers.dev/",
-            "state": "look",
+            "state": "broken",
             "says": [
-                "The page weighs 1532 KB. The last time it was 57 KB."
+                "flagdown.doctorwilddoctorwild.workers.dev leads nowhere (asked Cloudflare)."
             ],
             "names": {
                 "addresses": 2
             },
             "registration": {
                 "until": "2028-02-08",
-                "days": 403,
+                "days": 402,
                 "registrar": "CloudFlare, Inc."
             },
             "certificate": {
                 "until": "2027-02-16",
-                "days": 46,
+                "days": 45,
                 "from": "Google Trust Services"
             },
             "browser": {
                 "status": 200,
                 "title": "Flagdown: why a ride app doesn't always send the nearest car",
-                "largestMs": 384,
-                "kilobytes": 1532
+                "largestMs": 300,
+                "kilobytes": 1533
             }
         },
         {
             "name": "SeatRush",
             "url": "https://seat-rush.doctorwilddoctorwild.workers.dev/",
-            "state": "fine",
-            "says": [],
+            "state": "broken",
+            "says": [
+                "seat-rush.doctorwilddoctorwild.workers.dev leads nowhere (asked Cloudflare)."
+            ],
             "names": {
                 "addresses": 2
             },
             "registration": {
                 "until": "2028-02-08",
-                "days": 403,
+                "days": 402,
                 "registrar": "CloudFlare, Inc."
             },
             "certificate": {
                 "until": "2027-02-16",
-                "days": 46,
+                "days": 45,
                 "from": "Google Trust Services"
             },
             "browser": {
                 "status": 200,
                 "title": "Ng Chee Pheng — Full Stack Developer",
-                "largestMs": 528,
-                "kilobytes": 407
+                "largestMs": 404,
+                "kilobytes": 657
             }
         },
         {
@@ -109,43 +111,45 @@
             },
             "registration": {
                 "until": "2028-02-08",
-                "days": 403,
+                "days": 402,
                 "registrar": "CloudFlare, Inc."
             },
             "certificate": {
                 "until": "2027-02-16",
-                "days": 46,
+                "days": 45,
                 "from": "Google Trust Services"
             },
             "browser": {
                 "status": 200,
                 "title": "Countercheck: invoices checked before they're paid",
-                "largestMs": 548,
-                "kilobytes": 151
+                "largestMs": 564,
+                "kilobytes": 191
             }
         },
         {
             "name": "Bothways",
             "url": "https://bothways.doctorwilddoctorwild.workers.dev/",
-            "state": "fine",
-            "says": [],
+            "state": "broken",
+            "says": [
+                "bothways.doctorwilddoctorwild.workers.dev leads nowhere (asked Cloudflare)."
+            ],
             "names": {
                 "addresses": 2
             },
             "registration": {
                 "until": "2028-02-08",
-                "days": 403,
+                "days": 402,
                 "registrar": "CloudFlare, Inc."
             },
             "certificate": {
                 "until": "2027-02-16",
-                "days": 46,
+                "days": 45,
                 "from": "Google Trust Services"
             },
             "browser": {
                 "status": 200,
                 "title": "Bothways: a two-way sync you can try to break",
-                "largestMs": 508,
+                "largestMs": 456,
                 "kilobytes": 167
             }
         },
@@ -159,43 +163,45 @@
             },
             "registration": {
                 "until": "2028-02-08",
-                "days": 403,
+                "days": 402,
                 "registrar": "CloudFlare, Inc."
             },
             "certificate": {
                 "until": "2027-02-16",
-                "days": 46,
+                "days": 45,
                 "from": "Google Trust Services"
             },
             "browser": {
                 "status": 200,
                 "title": "Ask the Shelf: grocery prices in Malaysia",
-                "largestMs": 448,
-                "kilobytes": 343
+                "largestMs": 412,
+                "kilobytes": 344
             }
         },
         {
             "name": "IncidentLens",
             "url": "https://incidentlens.doctorwilddoctorwild.workers.dev/",
-            "state": "fine",
-            "says": [],
+            "state": "broken",
+            "says": [
+                "incidentlens.doctorwilddoctorwild.workers.dev leads nowhere (asked Cloudflare)."
+            ],
             "names": {
                 "addresses": 2
             },
             "registration": {
                 "until": "2028-02-08",
-                "days": 403,
+                "days": 402,
                 "registrar": "CloudFlare, Inc."
             },
             "certificate": {
                 "until": "2027-02-16",
-                "days": 46,
+                "days": 45,
                 "from": "Google Trust Services"
             },
             "browser": {
                 "status": 200,
                 "title": "IncidentLens: AI incident investigation",
-                "largestMs": 396,
+                "largestMs": 296,
                 "kilobytes": 162
             }
         }
@@ -270,6 +276,16 @@
             "Bothways": "fine",
             "Ask the Shelf": "fine",
             "IncidentLens": "fine"
+        },
+        "2027-01-02": {
+            "Portfolio": "fine",
+            "The old address": "fine",
+            "Flagdown": "broken",
+            "SeatRush": "broken",
+            "Countercheck": "fine",
+            "Bothways": "broken",
+            "Ask the Shelf": "fine",
+            "IncidentLens": "broken"
         }
     }
 }
